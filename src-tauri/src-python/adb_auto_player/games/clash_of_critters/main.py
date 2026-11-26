@@ -9,6 +9,7 @@ import cv2
 import numpy as np
 from adb_auto_player.decorators import register_command, register_game
 from adb_auto_player.games.clash_of_critters.badge_dojo import BadgeDojoMixin
+from adb_auto_player.games.clash_of_critters.clone_farming import CloneFarmingMixin
 from adb_auto_player.games.clash_of_critters.settings import Settings
 from adb_auto_player.models.decorators import GameGUIMetadata, GUIMetadata
 from adb_auto_player.models.device import Resolution
@@ -376,7 +377,7 @@ def fishing_button_state(screenshot: np.ndarray) -> str | None:
     settings_file="ClashOfCritters.toml",
     gui_metadata=GameGUIMetadata(settings_class=Settings),
 )
-class ClashOfCritters(BadgeDojoMixin):
+class ClashOfCritters(CloneFarmingMixin, BadgeDojoMixin):
     def __init__(self) -> None:
         """Initialize ClashOfCritters."""
         super().__init__()
@@ -481,15 +482,13 @@ class ClashOfCritters(BadgeDojoMixin):
             label="Clone Farming",
             category="Clones",
             tooltip=(
-                "Farm a fresh account up to 17k pinball (F2P). Step 1: start the game."
+                "Farm a fresh account up to 17k pinball (F2P): start the game, play "
+                "the tutorial, then the stages."
             ),
         )
     )
     def clone_farming(self) -> None:
-        # Step 1: open_eyes launches the game when it is not running and raises
-        # when it cannot be started.
-        self.open_eyes(device_streaming=False)
-        logging.info("Clone Farming step 1 done: the game is running.")
+        self._clone_farming()
 
     @register_command(
         gui=GUIMetadata(

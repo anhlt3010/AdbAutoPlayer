@@ -8,6 +8,7 @@ next step does. When every step was lost the auto battle stops.
 """
 
 import logging
+from collections.abc import Callable
 from time import monotonic, sleep
 
 from adb_auto_player.games.clash_of_critters.deploy import DeployMixin
@@ -100,8 +101,13 @@ class AutoBattleMixin(DeployMixin):
         """Tap a button that may appear on any screen (see ``ClashOfCritters``)."""
         raise NotImplementedError
 
-    def _run_auto_battle(self) -> None:
-        """Play until the game stops making progress or an attempt limit is hit."""
+    def _run_auto_battle(self, extra_step: Callable[[], bool] | None = None) -> None:
+        """Play until the game stops making progress or an attempt limit is hit.
+
+        Args:
+            extra_step: Looks at the screen before the auto battle does; True when
+                it handled the screen (the auto battle then waits for the next poll).
+        """
         self.open_eyes(device_streaming=False)
         self._prep_phase = None
         self._formation_in_use = False
@@ -114,7 +120,12 @@ class AutoBattleMixin(DeployMixin):
         self._idle_since = None
         self._same_screen = None
         self._same_screen_polls = 0
-        while self._auto_battle_step():
+        while True:
+            if extra_step is not None and extra_step():
+                self._idle_since = None
+                self._same_screen = None
+            elif not self._auto_battle_step():
+                break
             sleep(self.settings.auto_battle.poll_interval_seconds)
         logging.info("Auto battle stopped.")
 
