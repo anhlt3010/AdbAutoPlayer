@@ -14,6 +14,9 @@ AdvanceCount = Annotated[int, Field(ge=1, le=1000)]
 TrayPollSeconds = Annotated[float, Field(ge=0.1, le=5)]
 CardTeachingWaitSeconds = Annotated[int, Field(ge=10, le=3600)]
 TapLeadSeconds = Annotated[float, Field(ge=0.0, le=0.5)]
+BlockedLosses = Annotated[int, Field(ge=1, le=20)]
+LaunchBi = Annotated[int, Field(ge=0, le=100_000)]
+TatariLevel = Annotated[int, Field(ge=1, le=200)]
 
 
 class AutoBattleSettings(BaseModel):
@@ -107,6 +110,45 @@ class FishingContestSettings(BaseModel):
     )
 
 
+class CloneFarmingSettings(BaseModel):
+    """Settings for the Clone Farming task."""
+
+    blocked_stage_losses: BlockedLosses = Field(
+        default=3,
+        title="Losses Before Upgrading",
+        description=(
+            "After this many losses in a row on a stage, stop retrying it and "
+            "launch pinball for candies (tatari levels), then fight again."
+        ),
+    )
+    max_launch_bi_per_block: LaunchBi = Field(
+        default=20_000,
+        title="Max Bi Per Upgrade",
+        description="Most bi spent on pinball launches for one blocked stage.",
+    )
+    max_launch_bi_per_run: LaunchBi = Field(
+        default=20_000,
+        title="Max Bi Per Run",
+        description=(
+            "Most bi spent on pinball launches in one run. When a stage is still "
+            "blocked after that, the run stops."
+        ),
+    )
+    min_bi_balance: LaunchBi = Field(
+        default=0,
+        title="Min Bi Balance",
+        description="Launches never take the bi balance below this.",
+    )
+    target_tatari_level: TatariLevel = Field(
+        default=70,
+        title="Target Tatari Level",
+        description=(
+            "An upgrade launches pinball until the shared tatari level reaches "
+            "this (or the bi budget is used)."
+        ),
+    )
+
+
 class Settings(TomlSettings):
     """Clash of Critters Settings model."""
 
@@ -118,4 +160,7 @@ class Settings(TomlSettings):
     )
     fishing_contest: FishingContestSettings = Field(
         default_factory=FishingContestSettings, title="Cuộc Thi Câu Cá"
+    )
+    clone_farming: CloneFarmingSettings = Field(
+        default_factory=CloneFarmingSettings, title="Clone Farming"
     )

@@ -96,6 +96,8 @@ class AutoBattleMixin(DeployMixin):
     # The same known screen seen again and again means the taps do nothing.
     _same_screen: str | None = None
     _same_screen_polls: int = 0
+    # Set by an ``extra_step`` to end the run after it returns.
+    _stop_requested: bool = False
 
     def _tap_common_button(self) -> bool:
         """Tap a button that may appear on any screen (see ``ClashOfCritters``)."""
@@ -120,8 +122,11 @@ class AutoBattleMixin(DeployMixin):
         self._idle_since = None
         self._same_screen = None
         self._same_screen_polls = 0
+        self._stop_requested = False
         while True:
             if extra_step is not None and extra_step():
+                if self._stop_requested:
+                    break
                 self._idle_since = None
                 self._same_screen = None
             elif not self._auto_battle_step():

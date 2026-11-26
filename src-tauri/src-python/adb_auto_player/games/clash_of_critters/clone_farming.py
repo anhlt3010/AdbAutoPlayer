@@ -4,18 +4,27 @@ Step 1 starts the game (``open_eyes``). Step 2 is the tutorial of a new account:
 `_tutorial_step` handles its screens and the auto battle handles every other screen
 (camp, stage map, the normal "Tiếp Tục" victory), so the run goes on into the
 stages once the tutorial is over. Measured on 1080x1920 captures of a new account.
+
+A stage lost ``blocked_stage_losses`` times in a row is blocked: the bot launches
+pinball for candies (shared tatari exp, the level goes up by itself) until the
+``target_tatari_level`` or the end of the bi budget, evolves the tatari that can
+evolve, and fights again. Still blocked with no budget left: the run stops.
 """
 
 import logging
 import re
+from time import sleep
 
 from adb_auto_player.games.clash_of_critters.auto_battle import (
+    DEFEAT_TITLE,
     FIGHT_BUTTON,
     QUICK_DEPLOY_BUTTON,
     STAGE_MAP_MARKER,
+    VICTORY_TITLE,
     AutoBattleMixin,
 )
 from adb_auto_player.games.clash_of_critters.badge_dojo import master_dialog_shown
+from adb_auto_player.games.clash_of_critters.settings import CloneFarmingSettings
 from adb_auto_player.models.geometry import Point
 from adb_auto_player.ocr import RapidOCRBackend
 
@@ -44,6 +53,11 @@ _AUTO_BACK_TAP = Point(540, 1825)
 # shown under the balls). The camp scrolls, so the bubble is tapped where it is found.
 CAMP_DIG_PINBALL = "camp_dig_pinball.png"
 _PREP_FIGHT_TAP = Point(540, 1805)
+# "...thể triển khai thêm 3 Tatari. Tiếp tục chứ?" after Chiến Đấu when the field has
+# free slots (stage 1-10): "Xác Nhận" fights with the units on the field.
+# shortcut: the free slots stay empty; deploy tray cards there once drags are mapped.
+DEPLOY_MORE_POPUP = "clone_deploy_more_popup.png"
+_DEPLOY_MORE_CONFIRM = Point(795, 1117)
 # Tabs of the bottom bar (same files as ``main.PINBALL_TAB`` / ``main.CAMP_TAB``):
 # "Pinball" shows on the camp screen, "Trại" on the pinball screen.
 PINBALL_TAB = "pinball_tab.png"
@@ -53,6 +67,54 @@ CAMP_TAB = "camp_tab.png"
 # number after it (181/180 was seen).
 _BI_BALANCE_BOX = (370, 1625, 710, 1680)
 _BI_BALANCE_PATTERN = re.compile(r"(\d+)\s*/\s*\d+")
+# Level badge and exp bar at the top of the pinball screen, OCR "6 1540/4000": the
+# shared tatari level goes up by itself when the candies reach the number after /.
+_LEVEL_BOX = (25, 45, 480, 110)
+_LEVEL_PATTERN = re.compile(r"(\d+)\s+\d+\s*/\s*\d+")
+# "Nâng Cấp" of the defeat screen: opens the pinball screen.
+_DEFEAT_UPGRADE_TAP = Point(845, 1660)
+# Launch button of the pinball screen; a hold launches balls (1 bi each), and a
+# short hold already spent several bi, so the balance is read after every hold.
+_LAUNCH_POINT = Point(540, 1530)
+_LAUNCH_HOLD_SECONDS = 3.0
+_SHORT_HOLD_SECONDS = 1.0
+_SHORT_HOLD_BI = 15  # budget left under which the short hold is used
+_SETTLE_SECONDS = 3.0
+# Screens a launch can open: tapped where found. "Xác Nhận" of a new tatari (and of
+# an evolution), "Tiến hóa!" of an evolution, "Quay lại" of a raid result.
+CONFIRM_BUTTON = "clone_confirm_button.png"
+EVOLVE_BUTTON = "clone_evolve_button.png"
+RAID_BACK_BUTTON = "clone_raid_back.png"
+# Tatari catch machine (opened by a "Xây Lại" milestone, "Rương Tatari" label): the
+# drop button (540, 1650) drops one free catch ball. Out of balls it offers to trade
+# 5 pinball for 5 balls: "Bỏ cuộc" refuses. "OK" closes "Đã Bắt Được!".
+CATCH_MACHINE = "clone_catch_machine.png"
+CATCH_GIVE_UP_BUTTON = "clone_catch_give_up.png"
+OK_BUTTON = "ok_button.png"
+_CATCH_DROP = Point(540, 1650)
+_CATCH_DROP_SECONDS = 6.0
+_POPUP_BUTTONS = [
+    CONFIRM_BUTTON,
+    EVOLVE_BUTTON,
+    RAID_BACK_BUTTON,
+    CATCH_GIVE_UP_BUTTON,
+    OK_BUTTON,
+]
+# Reward cards ("Thưởng Bất Ngờ!", a new tatari) close on a tap of the top area;
+# event screens (the "Diệt Trừ Zobo" ranking opened after a level up) on the X of
+# the bottom bar. Unknown screens get both, in turn.
+_TOP_TAP = Point(540, 200)
+_BOTTOM_CLOSE = Point(540, 1845)
+_POPUP_TAPS = 40  # a catch machine round can take 30 drops
+_POPUP_WAIT_SECONDS = 2.0
+# Tatari collection: the filter button marks it; the green arrow + green "1/1" bar
+# under a card means it can evolve (the card is above and right of the arrow).
+TATARI_FILTER = "clone_tatari_filter.png"
+EVOLVE_ARROW = "clone_evolve_arrow.png"
+_EVOLVE_CARD_OFFSET = Point(84, -172)
+_TATARI_TAB = Point(750, 1860)
+_COLLECTION_CLOSE = Point(540, 1845)
+_MAX_EVOLUTIONS = 6
 
 # Tutorial screens answered with one tap: template -> (point, log message).
 _TUTORIAL_TAPS = {
@@ -60,6 +122,7 @@ _TUTORIAL_TAPS = {
     TUTORIAL_GOAL_POPUP: (_GOAL_POPUP_CLOSE, "Stage goal popup, closing it."),
     TUTORIAL_AUTO_FIGHT_TIP: (_AUTO_FIGHT_TAP, "Tutorial: auto fight on."),
     TUTORIAL_AUTO_BACK_BUTTON: (_AUTO_BACK_TAP, "Tutorial: back to the camp."),
+    DEPLOY_MORE_POPUP: (_DEPLOY_MORE_CONFIRM, "Free field slots, fighting anyway."),
 }
 _TUTORIAL_ONCE = {TUTORIAL_AUTO_BACK_BUTTON}
 # Tutorial screens answered with one drag: template -> (from, to, log message).
@@ -91,10 +154,24 @@ class CloneFarmingMixin(AutoBattleMixin):
     _tutorial_used: set[str]
     # The pinball screen was seen in this run (its bi balance was logged).
     _balance_checked: bool
+    # Losses in a row (a win resets it), and whether the last poll was a defeat
+    # screen (a defeat screen seen on two polls is one loss).
+    _losses: int
+    _on_defeat: bool
+    # A blocked stage sent the bot to the pinball screen to upgrade.
+    _upgrade_pending: bool
+    # Bi spent on launches in this run; the last upgrade could spend nothing.
+    _launch_spent: int
+    _out_of_budget: bool
 
     def _clone_farming(self) -> None:
         self._tutorial_used = set()
         self._balance_checked = False
+        self._losses = 0
+        self._on_defeat = False
+        self._upgrade_pending = False
+        self._launch_spent = 0
+        self._out_of_budget = False
         # Step 1: open_eyes (in _run_auto_battle) starts the game when it is not
         # running and raises when it cannot be started.
         self._run_auto_battle(extra_step=self._clone_step)
@@ -105,7 +182,156 @@ class CloneFarmingMixin(AutoBattleMixin):
         Returns:
             True when the screen was handled here.
         """
-        return self._tutorial_step() or self._dig_step() or self._balance_step()
+        return (
+            self._tutorial_step()
+            or self._dig_step()
+            or self._loss_step()
+            or self._upgrade_step()
+            or self._balance_step()
+        )
+
+    def _loss_step(self) -> bool:
+        """Count losses in a row; a blocked stage goes to the upgrade or stops.
+
+        Returns:
+            True when the defeat screen was handled here ("Nâng Cấp" pressed or
+            the run stopped); False lets the auto battle press "Thử Lại".
+        """
+        screen = self.find_any_template([DEFEAT_TITLE, VICTORY_TITLE])
+        defeat = screen is not None and screen.template == DEFEAT_TITLE
+        if screen is not None and not defeat:
+            self._losses = 0
+        new_loss = defeat and not self._on_defeat
+        self._on_defeat = defeat
+        if not new_loss:
+            return False
+        self._losses += 1
+        cfg = self.settings.clone_farming
+        logging.info(f"Loss {self._losses}/{cfg.blocked_stage_losses} in a row.")
+        if self._losses < cfg.blocked_stage_losses:
+            return False
+        self._losses = 0
+        if self._out_of_budget or self._launch_spent >= cfg.max_launch_bi_per_run:
+            logging.warning(
+                "Stage still blocked and the launch budget is used up "
+                f"({self._launch_spent} bi spent in this run), stopping."
+            )
+            self._stop_requested = True
+            return True
+        logging.info("Stage blocked, opening the pinball screen to upgrade.")
+        self._upgrade_pending = True
+        self.tap(_DEFEAT_UPGRADE_TAP, log=False)
+        return True
+
+    def _upgrade_step(self) -> bool:
+        """On the pinball screen after a blocked stage: launch, then evolve.
+
+        Returns:
+            True when the upgrade ran.
+        """
+        if not self._upgrade_pending or self.find_any_template([CAMP_TAB]) is None:
+            return False
+        self._upgrade_pending = False
+        if self._launch_for_level() == 0:
+            self._out_of_budget = True
+        self._evolve_tatari()
+        return True
+
+    def _launch_for_level(self) -> int:
+        """Launch pinball until the target tatari level or the end of the budget.
+
+        Returns:
+            The bi spent.
+        """
+        cfg = self.settings.clone_farming
+        level = self._read_level()
+        if level is not None and level >= cfg.target_tatari_level:
+            logging.info(f"Tatari level {level} reached the target, no launch.")
+            return 0
+        start = self.read_bi_balance()
+        if start is None:
+            logging.warning("Bi balance unreadable, no launch.")
+            return 0
+        budget = launch_budget(start, self._launch_spent, cfg)
+        if budget <= 0:
+            logging.warning(f"No launch budget left (balance {start}).")
+            return 0
+        logging.info(f"Tatari level {level}, launching pinball (budget {budget} bi).")
+        balance = start
+        while start - balance < budget:
+            left = budget - (start - balance)
+            short = left <= _SHORT_HOLD_BI
+            hold = _SHORT_HOLD_SECONDS if short else _LAUNCH_HOLD_SECONDS
+            self.hold(_LAUNCH_POINT, duration=hold, log=False)
+            sleep(_SETTLE_SECONDS)
+            if not self._clear_popups(CAMP_TAB):
+                logging.warning("Pinball screen not back after a launch.")
+                break
+            read = self.read_bi_balance()
+            if read is None:
+                break
+            balance = read
+            new_level = self._read_level()
+            if new_level is not None and new_level != level:
+                logging.info(f"Tatari level {new_level}.")
+                level = new_level
+            if level is not None and level >= cfg.target_tatari_level:
+                break
+        spent = start - balance
+        self._launch_spent += spent
+        logging.info(
+            f"Launched pinball for {spent} bi (balance {start} -> {balance}, "
+            f"{self._launch_spent} bi in this run)."
+        )
+        return spent
+
+    def _read_level(self) -> int | None:
+        """Read the shared tatari level from the pinball screen ("6 1540/4000")."""
+        left, top, right, bottom = _LEVEL_BOX
+        crop = self.get_screenshot()[top:bottom, left:right]
+        return parse_level(RapidOCRBackend().extract_text(crop))
+
+    def _clear_popups(self, home: str) -> bool:
+        """Tap through reward cards, dialogs and confirm buttons until ``home``.
+
+        Returns:
+            False when ``home`` did not show again.
+        """
+        for attempt in range(_POPUP_TAPS):
+            if self.find_any_template([home]) is not None:
+                return True
+            button = self.find_any_template(_POPUP_BUTTONS)
+            if button is not None:
+                self.tap(button, log=False)
+            elif self.find_any_template([CATCH_MACHINE]) is not None:
+                self.tap(_CATCH_DROP, log=False)
+                sleep(_CATCH_DROP_SECONDS)
+            elif master_dialog_shown(self.get_screenshot()):
+                self.tap(_DIALOG_TAP, log=False)
+            else:
+                self.tap(_BOTTOM_CLOSE if attempt % 2 else _TOP_TAP, log=False)
+            sleep(_POPUP_WAIT_SECONDS)
+        return self.find_any_template([home]) is not None
+
+    def _evolve_tatari(self) -> None:
+        """Evolve every tatari whose card shows the green arrow, then close."""
+        self.tap(_TATARI_TAB, log=False)
+        sleep(_POPUP_WAIT_SECONDS)
+        if self.find_any_template([TATARI_FILTER]) is None:
+            return
+        for _ in range(_MAX_EVOLUTIONS):
+            arrow = self.find_any_template([EVOLVE_ARROW])
+            if arrow is None:
+                break
+            logging.info("Tatari can evolve, evolving it.")
+            self.tap(
+                Point(arrow.x + _EVOLVE_CARD_OFFSET.x, arrow.y + _EVOLVE_CARD_OFFSET.y),
+                log=False,
+            )
+            sleep(_POPUP_WAIT_SECONDS)
+            if not self._clear_popups(TATARI_FILTER):
+                return
+        self.tap(_COLLECTION_CLOSE, log=False)
 
     def _balance_step(self) -> bool:
         """Log the bi balance once per run (the pinball screen shows it).
@@ -193,6 +419,40 @@ class CloneFarmingMixin(AutoBattleMixin):
             self.tap(_PREP_FIGHT_TAP, log=False)
             return True
         return False
+
+
+def launch_budget(balance: int, spent: int, cfg: CloneFarmingSettings) -> int:
+    """Bi that one upgrade may spend on launches.
+
+    Args:
+        balance: Bi balance now.
+        spent: Bi already spent on launches in this run.
+        cfg: Clone Farming settings (per-upgrade cap, per-run cap, floor).
+
+    Returns:
+        The budget, 0 when nothing may be spent.
+    """
+    return max(
+        0,
+        min(
+            cfg.max_launch_bi_per_block,
+            cfg.max_launch_bi_per_run - spent,
+            balance - cfg.min_bi_balance,
+        ),
+    )
+
+
+def parse_level(text: str) -> int | None:
+    """Get the tatari level from the OCR text of the level badge and exp bar.
+
+    Args:
+        text: OCR text, like "6 1540/4000".
+
+    Returns:
+        The level, or None when the text does not show it.
+    """
+    match = _LEVEL_PATTERN.search(text)
+    return int(match.group(1)) if match else None
 
 
 def parse_bi_balance(text: str) -> int | None:

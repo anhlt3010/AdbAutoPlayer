@@ -72,6 +72,41 @@ and 1-8 gave **0 bi**.
 - The bot reads the balance by OCR on box (370, 1625, 710, 1680): RapidOCR gives
   `150/180` (`read_bi_balance`, test capture `tests/.../clone_farming/pinball.png`).
 
+## Tatari level-up (2026-11-26, stage 1-9)
+
+- **Level-ups are automatic**: candies fill the shared exp bar at the top of the
+  pinball screen ("940/2300") and the level badge goes up by itself, several levels at
+  once (no button, no popup). The top-right arrow (1010, 75) only opens the "Cấp Tatari"
+  info popup (close X (540, 1820)); its three "TĂNG" element boosts were not touched.
+- Exp needed: 1800 (lv1), 2300 (lv2), 3800 (lv5), 4000 (lv6).
+- Launch speed: a 10 s hold spent 15 bi, a 3 s `input swipe` hold also 15 bi; the
+  bot reads the balance after every short hold.
+- "?" bin outcomes seen: "Thưởng Bất Ngờ!" card with **1500 candies** (closes on a tap
+  of (540, 200)); a **raid** of another player's camp: dialog boxes (Tiến Sĩ Looney,
+  "Nhấn vào Tatari để phát động một cuộc đột kích!"), then tap one of the ringed
+  tatari -> "Đã Nhận Được 4000" candies -> "Quay lại" (540, 1810). The rings rotate, so
+  the bot has no template for the target choice yet.
+- 30 bi of launches (150 -> 120) took the account from level 1 (860/1800) to level 6:
+  most of it came from the surprise card and the raid. Level 6 then won 1-9.
+- No pinball tutorial started on this account when the launch button was used.
+- Level 6 -> 11 took 135 bi of launches (~27 bi per level here); exp needed grows
+  (4900 at lv10).
+- Xây Lại milestone opens the **catch machine** ("Rương Tatari" label): 5 free catch
+  balls (drop button (540, 1650), ~6 s each); out of balls it offers "Không đủ
+  pinball! Đổi 5 quả để tiếp tục?" (trade 5 bi): "Bỏ cuộc" (285, 1232) refuses, then
+  new-tatari cards (tap (540, 200)) and "Đã Bắt Được! 3/5" "OK" (540, 1770).
+- A level-up opened the **Diệt Trừ Zobo** event (ranking by stage, new card under
+  Xây Lại on the pinball screen, closed by the bottom X (540, 1845), not by Back).
+  Its "Thưởng Vượt Lần Đầu" tab gives first-clear rewards per stage milestone
+  (15 catch balls + 2200 to 5940 candies; "Nhận" claimed one by hand).
+- Stage 1-10 (boss) prep: pressing Chiến Đấu with free slots shows "Bạn có thể triển
+  khai thêm 3 Tatari. Tiếp tục chứ?" (Hủy (285, 1117) / Xác Nhận (795, 1117)). The
+  bot presses Xác Nhận, so it fights with 3 units and loses.
+- Evolution needs duplicates from the catch machine: the bot evolved Zapooch again
+  (2 stars, next 0/3).
+- Captures: `tests/.../clone_farming/` `pinball_level_6`, `surprise_reward`,
+  `raid_dialog`, `raid_result`, `defeat`, `tatari_collection*`.
+
 ## Tatari menu (evolution)
 
 - "Tatari" tab (750, 1860) -> `tatari_collection.png`. A card with `1/1` and a green

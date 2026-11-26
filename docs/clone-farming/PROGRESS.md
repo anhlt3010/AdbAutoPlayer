@@ -26,6 +26,7 @@ the next action. Findings files from investigations live next to it.
 | 4 | Write the farming scenario (`plan.md`) | ✅ done; bot work items 3a-9 listed there |
 | 5 | Read the bi balance by OCR (`read_bi_balance`, logged once per run) | ✅ done, live-tested (`Bi balance: 150`) |
 | 5b | Pinball Tree collector | ⛔ blocked: no tree in the camp at stage 1-9 (see `research-game.md`) |
+| 6 | Blocked stage -> pinball launches for tatari levels (target 70) + evolutions, clean stop when out of bi; catch machine, raid result, surprise card, "deploy 3 more" popup | ✅ done, live-tested: 1-9 passed, lv 1 -> 11, stopped cleanly at 1-10 with 0 bi |
 | 6+ | Implement the scenario step by step (one commit per step, each live-tested) | ⏳ |
 
 ## Decisions
@@ -38,10 +39,15 @@ the next action. Findings files from investigations live next to it.
   **Pinball Tree(s) in the camp**, which must be collected. The regen measurement
   (plan item 3a) is dropped.
 
+- 2026-11-26 (user): **spend bi on pinball freely now; phase goal: level ~70**
+  (taken as the shared tatari level, since candies level all tatari). The 17k-held
+  target comes after this phase (plan phases C-D).
+
 ## Known facts
 
-- Live account on `emulator-5554` (MuMu, 1080x1920): stage 1-9 (lost, enemy level 6),
-  **150 bi** ("150/180" on the pinball screen), 6 tatari, level 1 (860/1800 candies).
+- Live account on `emulator-5554` (MuMu, 1080x1920): stage **1-10 boss** (lost 9
+  times with 3 of 6 field slots used), **0 bi**, 8 tatari, shared level **11**,
+  Zapooch evolved twice.
 - Pinball rewards seen: goal popup "Giai Đoạn Vượt Ải 1-10" (45 bi + 1 tatari, 60 min
   timer), chapter 1 completion reward (240 bi + others), camp dig spot (30 bi, costs
   1 shovel; stage wins give shovels).
@@ -49,9 +55,11 @@ the next action. Findings files from investigations live next to it.
 
 ## Next action
 
-Find when the Pinball Tree unlocks (pass 1-9 and later stages: plan item 5, tatari
-upgrades / evolutions, or item 4 with a small budget), then build the tree collector
-from real captures. The balance reader is ready for the stop condition.
+Out of bi at 1-10. Fill the free field slots: the "Bạn có thể triển khai thêm 3
+Tatari" popup is answered with "Xác Nhận" (fight with 3 units); press "Hủy" instead
+and drag tray cards onto the empty slots (map the slots on the 1-10 prep screen).
+Then find more bi (chapter 1 reward 240 at 1-10, Diệt Trừ Zobo first-clear rewards,
+Pinball Tree when it unlocks).
 
 ## Log
 
@@ -61,3 +69,11 @@ from real captures. The balance reader is ready for the stop condition.
   no bi back. `plan.md` written.
 - 2026-11-26: bi balance OCR added and live-tested (150). Camp fully panned: no
   Pinball Tree yet at stage 1-9; tree step not built.
+- 2026-11-26: blocked-stage upgrade added (settings `clone_farming.*`, target level
+  70, floor 0). By hand 30 bi took level 1 -> 6 (surprise card 1500 candies + a raid
+  4000); the bot then won 1-9 and was blocked at the 1-10 boss: 3 upgrades spent
+  45 + 60 + 30 = 135 bi (120 -> 0 with a first-clear reward of the Diệt Trừ Zobo
+  event claimed by hand), level 6 -> 11, one evolution done by the bot, catch machine
+  played (5 free balls, the trade-5-bi offer refused). Run stopped cleanly:
+  "Stage still blocked and the launch budget is used up". Total bi spent this session:
+  150 -> 0.
