@@ -7,6 +7,7 @@ stages once the tutorial is over. Measured on 1080x1920 captures of a new accoun
 """
 
 import logging
+import re
 
 from adb_auto_player.games.clash_of_critters.auto_battle import (
     FIGHT_BUTTON,
@@ -16,6 +17,7 @@ from adb_auto_player.games.clash_of_critters.auto_battle import (
 )
 from adb_auto_player.games.clash_of_critters.badge_dojo import master_dialog_shown
 from adb_auto_player.models.geometry import Point
+from adb_auto_player.ocr import RapidOCRBackend
 
 # Speech box of the tutorial (white box across the bottom, like the Võ Đường master).
 _DIALOG_TAP = Point(540, 1760)
@@ -42,6 +44,15 @@ _AUTO_BACK_TAP = Point(540, 1825)
 # shown under the balls). The camp scrolls, so the bubble is tapped where it is found.
 CAMP_DIG_PINBALL = "camp_dig_pinball.png"
 _PREP_FIGHT_TAP = Point(540, 1805)
+# Tabs of the bottom bar (same files as ``main.PINBALL_TAB`` / ``main.CAMP_TAB``):
+# "Pinball" shows on the camp screen, "Trại" on the pinball screen.
+PINBALL_TAB = "pinball_tab.png"
+CAMP_TAB = "camp_tab.png"
+# Bi balance under the launch button of the pinball screen, "150/180" (left, top,
+# right, bottom). The balance is the number before the slash; it can go over the
+# number after it (181/180 was seen).
+_BI_BALANCE_BOX = (370, 1625, 710, 1680)
+_BI_BALANCE_PATTERN = re.compile(r"(\d+)\s*/\s*\d+")
 
 # Tutorial screens answered with one tap: template -> (point, log message).
 _TUTORIAL_TAPS = {
@@ -78,9 +89,12 @@ class CloneFarmingMixin(AutoBattleMixin):
 
     # Templates of `_TUTORIAL_ONCE` already pressed in this run.
     _tutorial_used: set[str]
+    # The pinball screen was seen in this run (its bi balance was logged).
+    _balance_checked: bool
 
     def _clone_farming(self) -> None:
         self._tutorial_used = set()
+        self._balance_checked = False
         # Step 1: open_eyes (in _run_auto_battle) starts the game when it is not
         # running and raises when it cannot be started.
         self._run_auto_battle(extra_step=self._clone_step)
@@ -91,7 +105,41 @@ class CloneFarmingMixin(AutoBattleMixin):
         Returns:
             True when the screen was handled here.
         """
-        return self._tutorial_step() or self._dig_step()
+        return self._tutorial_step() or self._dig_step() or self._balance_step()
+
+    def _balance_step(self) -> bool:
+        """Log the bi balance once per run (the pinball screen shows it).
+
+        On the camp screen the pinball screen is opened once; there the balance is
+        read and the auto battle goes on (it presses "Chiến Đấu" of that screen).
+        Never touches the launch button.
+
+        Returns:
+            True when the pinball screen was opened here.
+        """
+        if self._balance_checked:
+            return False
+        if self.find_any_template([CAMP_TAB]) is not None:
+            self._balance_checked = True
+            balance = self.read_bi_balance()
+            logging.info(f"Bi balance: {balance if balance is not None else '?'}")
+            return False
+        pinball = self.find_any_template([PINBALL_TAB])
+        if pinball is None:
+            return False
+        logging.info("Opening the pinball screen to read the bi balance.")
+        self.tap(pinball, log=False)
+        return True
+
+    def read_bi_balance(self) -> int | None:
+        """Read the bi balance from the pinball screen.
+
+        Returns:
+            The balance, or None when it could not be read.
+        """
+        left, top, right, bottom = _BI_BALANCE_BOX
+        crop = self.get_screenshot()[top:bottom, left:right]
+        return parse_bi_balance(RapidOCRBackend().extract_text(crop))
 
     def _dig_step(self) -> bool:
         """Dig a camp spot that gives pinball (needs a shovel; won stages give them).
@@ -145,3 +193,16 @@ class CloneFarmingMixin(AutoBattleMixin):
             self.tap(_PREP_FIGHT_TAP, log=False)
             return True
         return False
+
+
+def parse_bi_balance(text: str) -> int | None:
+    """Get the balance from the OCR text of the pinball counter ("150/180").
+
+    Args:
+        text: OCR text of the counter.
+
+    Returns:
+        The number before the slash, or None when there is none.
+    """
+    match = _BI_BALANCE_PATTERN.search(text)
+    return int(match.group(1)) if match else None

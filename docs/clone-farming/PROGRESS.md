@@ -24,7 +24,9 @@ the next action. Findings files from investigations live next to it.
 | 2 | New-account tutorial (stages 1-1 to 1-3), dialogs, goal popup, prep screens without Quick Deploy, camp dig spots with pinball | ✅ done, live-tested (commit `a1754086`) |
 | 3 | Investigate game features and pinball sources (web + emulator) | ✅ done (`research-web.md`, `research-game.md`, 27 screens) |
 | 4 | Write the farming scenario (`plan.md`) | ✅ done; bot work items 3a-9 listed there |
-| 5+ | Implement the scenario step by step (one commit per step, each live-tested) | ⏳ |
+| 5 | Read the bi balance by OCR (`read_bi_balance`, logged once per run) | ✅ done, live-tested (`Bi balance: 150`) |
+| 5b | Pinball Tree collector | ⛔ blocked: no tree in the camp at stage 1-9 (see `research-game.md`) |
+| 6+ | Implement the scenario step by step (one commit per step, each live-tested) | ⏳ |
 
 ## Decisions
 
@@ -47,8 +49,9 @@ the next action. Findings files from investigations live next to it.
 
 ## Next action
 
-`plan.md` item 3b + Pinball Tree: read the bi balance by OCR, find the camp Pinball
-Tree(s) (location, timer, yield, upgrade) and collect them in `_clone_step`.
+Find when the Pinball Tree unlocks (pass 1-9 and later stages: plan item 5, tatari
+upgrades / evolutions, or item 4 with a small budget), then build the tree collector
+from real captures. The balance reader is ready for the stop condition.
 
 ## Log
 
@@ -56,3 +59,5 @@ Tree(s) (location, timer, yield, upgrade) and collect them in `_clone_step`.
 - 2026-11-26: web + emulator investigations done; stage 1-6 to 1-8 passed by hand
   (catch machine of the Xây Lại event, evolutions, fire vs grass); 31 launches gave
   no bi back. `plan.md` written.
+- 2026-11-26: bi balance OCR added and live-tested (150). Camp fully panned: no
+  Pinball Tree yet at stage 1-9; tree step not built.

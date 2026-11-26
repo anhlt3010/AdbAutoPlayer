@@ -16,6 +16,8 @@ from adb_auto_player.games.clash_of_critters.auto_battle import (
 from adb_auto_player.games.clash_of_critters.badge_dojo import master_dialog_shown
 from adb_auto_player.games.clash_of_critters.clone_farming import (
     CAMP_DIG_PINBALL,
+    CAMP_TAB,
+    PINBALL_TAB,
     TUTORIAL_AUTO_BACK_BUTTON,
     TUTORIAL_AUTO_FIGHT_TIP,
     TUTORIAL_BACK_BUTTON,
@@ -23,6 +25,7 @@ from adb_auto_player.games.clash_of_critters.clone_farming import (
     TUTORIAL_DRAG_SECOND_TIP,
     TUTORIAL_FRONT_LINE_TIP,
     TUTORIAL_GOAL_POPUP,
+    parse_bi_balance,
 )
 from adb_auto_player.games.clash_of_critters.main import ClashOfCritters
 from adb_auto_player.registries import COMMAND_REGISTRY
@@ -44,6 +47,7 @@ SCREENS = [
     "tut_auto_back",
     "camp_dig",
     "camp_after_dig",
+    "pinball",
 ]
 SHOWN_ON = [
     (TUTORIAL_DRAG_FIRST_TIP, {"tut_drag1"}),
@@ -54,6 +58,8 @@ SHOWN_ON = [
     (TUTORIAL_AUTO_FIGHT_TIP, {"tut_auto_fight"}),
     (TUTORIAL_AUTO_BACK_BUTTON, {"tut_auto_back"}),
     (CAMP_DIG_PINBALL, {"camp_dig"}),
+    (CAMP_TAB, {"pinball"}),
+    (PINBALL_TAB, {"camp_dig", "camp_after_dig"}),
 ]
 
 
@@ -117,6 +123,7 @@ def _bot_seeing(found: set[str]) -> ClashOfCritters:
     bot.tap = MagicMock()
     bot._drag_card = MagicMock()
     bot._tutorial_used = set()
+    bot._balance_checked = False
     return bot
 
 
@@ -161,3 +168,36 @@ def test_dig_spot_is_tapped_where_it_is_found() -> None:
     bot = _bot_seeing({CAMP_DIG_PINBALL})
     assert bot._clone_step()
     assert bot.tap.call_args.args[0].template == CAMP_DIG_PINBALL
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [("150/180", 150), ("181 / 180", 181), ("1,50", None), ("", None)],
+)
+def test_bi_balance_is_the_number_before_the_slash(
+    text: str, expected: int | None
+) -> None:
+    assert parse_bi_balance(text) == expected
+
+
+def test_bi_balance_is_read_from_the_pinball_screen() -> None:
+    bot = _bot_seeing(set())
+    bot.get_screenshot = MagicMock(return_value=_image("pinball"))
+    assert bot.read_bi_balance() == 150
+
+
+def test_camp_screen_opens_the_pinball_screen_once() -> None:
+    bot = _bot_seeing({PINBALL_TAB})
+    assert bot._balance_step()
+    assert bot.tap.call_args.args[0].template == PINBALL_TAB
+
+
+def test_pinball_screen_logs_the_balance_and_leaves_it_to_the_auto_battle() -> None:
+    bot = _bot_seeing({CAMP_TAB, PINBALL_TAB})
+    bot.read_bi_balance = MagicMock(return_value=150)
+    assert not bot._balance_step()
+    bot.read_bi_balance.assert_called_once()
+    # Checked once per run: the camp screen no longer opens the pinball screen.
+    bot.find_any_template.side_effect = None
+    assert not bot._balance_step()
+    bot.tap.assert_not_called()

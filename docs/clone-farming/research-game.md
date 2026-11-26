@@ -53,6 +53,25 @@ and 1-8 gave **0 bi**.
 - 5 presses caught all 5 tatari -> "Đã Bắt Được! 5/5" (`tatari_drop_caught_all.png`),
   "OK" (540, 1770). Never trade bi here.
 
+## Pinball Tree (2026-11-26, stage 1-9)
+
+- **Not present on this account yet.** The whole camp was panned (up, down, left,
+  right): it is one small clearing with the van, the tent, the campfire with 4 chairs,
+  the pinball machine (`3880` sign) and wandering tatari, surrounded by forest. No
+  tree, bubble or timer. Tapping the van or the tent does nothing; tapping the camp
+  pinball machine or the balls on the ground next to it opens the pinball screen.
+- The hammer (decoration) menu has tabs All / castle / house / lamp / plant / layers /
+  fence; the plant tab is empty ("Hiện không có dữ liệu."), All has 2 floor tiles.
+- Web guides say more trees unlock through story missions and the battle pass
+  (`research-web.md`), so the tree likely comes with later stages or the pass. Yield,
+  timer, storage cap and upgrade costs are still unknown.
+- `150/180` under the launch button: tapping it shows nothing. The balance did not
+  move from 150 since the last session (no regen, as the user said) and it was 181 earlier,
+  so it is not a hard cap. Best guess: a cap of something that refills the balance
+  (a tree storage or a future refill), not confirmed.
+- The bot reads the balance by OCR on box (370, 1625, 710, 1680): RapidOCR gives
+  `150/180` (`read_bi_balance`, test capture `tests/.../clone_farming/pinball.png`).
+
 ## Tatari menu (evolution)
 
 - "Tatari" tab (750, 1860) -> `tatari_collection.png`. A card with `1/1` and a green
