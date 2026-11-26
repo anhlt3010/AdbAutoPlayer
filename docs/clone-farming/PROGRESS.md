@@ -27,6 +27,7 @@ the next action. Findings files from investigations live next to it.
 | 5 | Read the bi balance by OCR (`read_bi_balance`, logged once per run) | ✅ done, live-tested (`Bi balance: 150`) |
 | 5b | Pinball Tree collector | ⛔ blocked: no tree in the camp at stage 1-9 (see `research-game.md`) |
 | 6 | Blocked stage -> pinball launches for tatari levels (target 70) + evolutions, clean stop when out of bi; catch machine, raid result, surprise card, "deploy 3 more" popup | ✅ done, live-tested: 1-9 passed, lv 1 -> 11, stopped cleanly at 1-10 with 0 bi |
+| 6b | Fill the free field cells ("triển khai thêm N" popup -> Hủy, drag the undeployed tray cards), close the popup stack after 1-20 (round X), raid target screen | ✅ done, live-tested: 1-10 won at once with 8/9, then 1-11 to 1-23; blocked at **1-24** |
 | 6+ | Implement the scenario step by step (one commit per step, each live-tested) | ⏳ |
 
 ## Decisions
@@ -45,9 +46,9 @@ the next action. Findings files from investigations live next to it.
 
 ## Known facts
 
-- Live account on `emulator-5554` (MuMu, 1080x1920): stage **1-10 boss** (lost 9
-  times with 3 of 6 field slots used), **0 bi**, 8 tatari, shared level **11**,
-  Zapooch evolved twice.
+- Live account on `emulator-5554` (MuMu, 1080x1920): stage **1-24** (Zobo Thực Vật
+  level 16, lost ~10 times with 9/9 units), **270 bi**, 9 tatari, shared level
+  **13**. The notification permission dialog was answered "Don't allow" by hand.
 - Pinball rewards seen: goal popup "Giai Đoạn Vượt Ải 1-10" (45 bi + 1 tatari, 60 min
   timer), chapter 1 completion reward (240 bi + others), camp dig spot (30 bi, costs
   1 shovel; stage wins give shovels).
@@ -55,11 +56,11 @@ the next action. Findings files from investigations live next to it.
 
 ## Next action
 
-Out of bi at 1-10. Fill the free field slots: the "Bạn có thể triển khai thêm 3
-Tatari" popup is answered with "Xác Nhận" (fight with 3 units); press "Hủy" instead
-and drag tray cards onto the empty slots (map the slots on the 1-10 prep screen).
-Then find more bi (chapter 1 reward 240 at 1-10, Diệt Trừ Zobo first-clear rewards,
-Pinball Tree when it unlocks).
+Blocked at 1-24 (grass Zobo level 16, player level 13) with 270 bi. Next: the lane
+reinforcement from the preparation screen's "Báo Cáo" (user idea, in progress), then
+let the blocked-stage upgrade spend the bi (it stopped three times on the Android
+notification dialog, now answered). The chapter 1 reward screen was never seen; the
+Pinball machine with balls is in the camp now (Pinball Tree step 5b can start).
 
 ## Log
 
@@ -77,3 +78,9 @@ Pinball Tree when it unlocks).
   played (5 free balls, the trade-5-bi offer refused). Run stopped cleanly:
   "Stage still blocked and the launch budget is used up". Total bi spent this session:
   150 -> 0.
+- 2026-11-26: free field cells filled (Hủy + 1.5 s drags of the undeployed cards):
+  1-10 won at once (8/9 units), then the field carried 1-11 to 1-23. Stopped at
+  1-24. Bi 0 -> 270 (60 from the free "Gói Zobo Lớn" step by hand, dig spots and
+  stage rewards; 15 spent on one launch, which opened a raid). Level 11 -> 13. New:
+  popup stack after 1-20 closed by its round X, raid target screen handled, battle
+  reports captured (`screens/battle_report_1_24*.png`).

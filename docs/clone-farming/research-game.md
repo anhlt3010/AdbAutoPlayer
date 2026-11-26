@@ -168,6 +168,41 @@ cheap) > timed stage goals (45) > dig spots (30 each) > name change (30 once).
 - Not present yet on this account: quests/missions, shop, events list, battle pass,
   rankings, "Chế Độ" (modes). They likely unlock with later stages.
 
+## Full field and chapter 1-2 (2026-11-26, stages 1-10 to 1-24)
+
+- The 1-10 prep field of the new account: columns 2-4 (x 420/540/660) x rows 1-5
+  are grass, columns 1 and 5 are trees; counter "Đã triển khai: 3/9" (max 9 units).
+  A free cell is plain grass (std of an 80 px square ~1), a unit or a tree > 12
+  (`prep_1_10.png`). The popup counts the tray cards left ("thêm 5 Tatari" with 5
+  undeployed cards).
+- "Hủy" then 1.5 s steep drags of the 5 undeployed cards: 8/9 on the field, **1-10
+  won at once**, then 1-11 to 1-23 won with the same field (it is kept). The
+  chapter reward screen never showed; the bi went 0 -> 195 by 1-20 (60 of them from
+  the free first step of the "Gói Zobo Lớn" pack, claimed by hand; the rest from
+  camp dig spots and stage rewards), 285 after more dig spots.
+- After 1-20 a stack of popups opens with the pinball screen: goal "Giai Đoạn Vượt
+  Ải 1-30" (with an X), "Tham Gia Cùng Chúng Tôi!" (community links), "Gói Zobo
+  Lớn" (free 60 bi, then 6000 candies the next time; the rest are paid), "Ưu Đãi
+  Lần Mua Đầu!" (paid). All close with the round X top-right (y 87-192, the 18+
+  overlay covers its left half): `clone_popup_close_x.png`. Captures in
+  `tests/.../clone_farming/` (`community_popup`, `goal_popup_1_30`, `zobo_pack`,
+  `first_purchase_offer`).
+- A pinball launch can open a **raid target** screen (another player's camp,
+  "Chuyển Trại" button, cyan rings around its tatari): a tap on a ring raids it
+  ("Đã Nhận Được! 4000" candies, "Quay lại"). `raid_target.png`.
+- The game asked for the Android **notification permission** on the pinball screen
+  (system dialog, the bot saw "game closed" and restarted it three times); answered
+  "Don't allow" by hand (`screens/notification_permission.png`).
+- 1-20 got a "thêm 1 Tatari" popup (a new tatari from the 1-10 goal): the drop on
+  (420, 730) did not register twice (cause not found), 1-20 was won with 8.
+- **1-24 blocks** (Zobo Thực Vật = grass, level 16, the player level 13).
+- Battle report (defeat screen, bottom-left icon (80, 1660), "Chi tiết trận
+  chiến"): the stage, the enemy name with its element and level, and per tatari of
+  the player only the damage dealt, damage taken and healing
+  (`screens/battle_report_1_24*.png`). No lane data there; the enemy element
+  (Thực Vật, ...) could pick counter elements. The lanes are in the other report,
+  "Báo Cáo" of the preparation screen (see below).
+
 ## Blockers for automation
 
 - The 18+ overlay (top-right, ~x 770-1020, y 100-200) sits over the top-right buttons

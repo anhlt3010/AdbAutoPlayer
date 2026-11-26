@@ -15,6 +15,8 @@ import logging
 import re
 from time import sleep
 
+import cv2
+import numpy as np
 from adb_auto_player.games.clash_of_critters.auto_battle import (
     DEFEAT_TITLE,
     FIGHT_BUTTON,
@@ -24,8 +26,17 @@ from adb_auto_player.games.clash_of_critters.auto_battle import (
     AutoBattleMixin,
 )
 from adb_auto_player.games.clash_of_critters.badge_dojo import master_dialog_shown
+from adb_auto_player.games.clash_of_critters.battle_layout import (
+    BATTLE_LAYOUT,
+    DRAG_MAX_RATIO,
+    PrepLayout,
+    card_box,
+    find_card_lefts,
+)
+from adb_auto_player.games.clash_of_critters.card_recognition import is_deployed
 from adb_auto_player.games.clash_of_critters.settings import CloneFarmingSettings
 from adb_auto_player.models.geometry import Point
+from adb_auto_player.models.image_manipulation import CropRegions
 from adb_auto_player.ocr import RapidOCRBackend
 
 # Speech box of the tutorial (white box across the bottom, like the Võ Đường master).
@@ -53,11 +64,28 @@ _AUTO_BACK_TAP = Point(540, 1825)
 # shown under the balls). The camp scrolls, so the bubble is tapped where it is found.
 CAMP_DIG_PINBALL = "camp_dig_pinball.png"
 _PREP_FIGHT_TAP = Point(540, 1805)
-# "...thể triển khai thêm 3 Tatari. Tiếp tục chứ?" after Chiến Đấu when the field has
-# free slots (stage 1-10): "Xác Nhận" fights with the units on the field.
-# shortcut: the free slots stay empty; deploy tray cards there once drags are mapped.
+# "...thể triển khai thêm N Tatari. Tiếp tục chứ?" after Chiến Đấu while tray cards are
+# left (stage 1-10): "Hủy" goes back to fill the free cells; once filled, "Xác Nhận"
+# fights with what is on the field.
 DEPLOY_MORE_POPUP = "clone_deploy_more_popup.png"
+_DEPLOY_MORE_CANCEL = Point(285, 1117)
 _DEPLOY_MORE_CONFIRM = Point(795, 1117)
+# A free field cell is plain grass: the pixels of a square around its centre barely
+# vary (std ~1); a unit or the trees of a locked cell vary a lot (> 12).
+_FREE_CELL_HALF_SIZE = 40
+_FREE_CELL_MAX_STD = 5.0
+# An empty tray slot is the light tray background (cards are darker).
+_EMPTY_SLOT_MIN_MEAN = 200
+# A drop on a new account needs a slow drag (0.8 s did not register, 1.5 s did).
+_FILL_DRAG_SECONDS = 1.5
+_FILL_DRAG_ATTEMPTS = 2
+_FILL_MAX_FAILED_CARDS = 2
+# Round X of the popups stacked on the pinball screen after stage 1-20 (shop
+# offers, "Tham Gia Cùng Chúng Tôi!", a reopened stage goal): right half of the X
+# (the 18+ overlay covers the left half), searched in the top-right corner only
+# (the bottom bar X looks the same).
+POPUP_CLOSE_X = "clone_popup_close_x.png"
+_CLOSE_X_REGION = CropRegions(left=0.8, bottom=0.8)
 # Tabs of the bottom bar (same files as ``main.PINBALL_TAB`` / ``main.CAMP_TAB``):
 # "Pinball" shows on the camp screen, "Trại" on the pinball screen.
 PINBALL_TAB = "pinball_tab.png"
@@ -93,6 +121,14 @@ CATCH_GIVE_UP_BUTTON = "clone_catch_give_up.png"
 OK_BUTTON = "ok_button.png"
 _CATCH_DROP = Point(540, 1650)
 _CATCH_DROP_SECONDS = 6.0
+# Raid target screen (another player's camp, "Chuyển Trại" button): tap one of the
+# cyan rings around its tatari to raid it (the result has "Quay lại"). The rings
+# spin, so they are found by colour: a cyan component about one ring wide.
+RAID_TARGET = "clone_raid_switch_camp.png"
+_RING_HSV_LOW = (88, 150, 180)
+_RING_HSV_HIGH = (98, 255, 255)
+_RING_SIZE_RANGE = (220, 340)
+_RING_MAX_ASPECT_DIFF = 40
 _POPUP_BUTTONS = [
     CONFIRM_BUTTON,
     EVOLVE_BUTTON,
@@ -122,7 +158,6 @@ _TUTORIAL_TAPS = {
     TUTORIAL_GOAL_POPUP: (_GOAL_POPUP_CLOSE, "Stage goal popup, closing it."),
     TUTORIAL_AUTO_FIGHT_TIP: (_AUTO_FIGHT_TAP, "Tutorial: auto fight on."),
     TUTORIAL_AUTO_BACK_BUTTON: (_AUTO_BACK_TAP, "Tutorial: back to the camp."),
-    DEPLOY_MORE_POPUP: (_DEPLOY_MORE_CONFIRM, "Free field slots, fighting anyway."),
 }
 _TUTORIAL_ONCE = {TUTORIAL_AUTO_BACK_BUTTON}
 # Tutorial screens answered with one drag: template -> (from, to, log message).
@@ -163,6 +198,8 @@ class CloneFarmingMixin(AutoBattleMixin):
     # Bi spent on launches in this run; the last upgrade could spend nothing.
     _launch_spent: int
     _out_of_budget: bool
+    # The free field cells were filled since the last result screen.
+    _field_filled: bool
 
     def _clone_farming(self) -> None:
         self._tutorial_used = set()
@@ -172,6 +209,7 @@ class CloneFarmingMixin(AutoBattleMixin):
         self._upgrade_pending = False
         self._launch_spent = 0
         self._out_of_budget = False
+        self._field_filled = False
         # Step 1: open_eyes (in _run_auto_battle) starts the game when it is not
         # running and raises when it cannot be started.
         self._run_auto_battle(extra_step=self._clone_step)
@@ -183,7 +221,10 @@ class CloneFarmingMixin(AutoBattleMixin):
             True when the screen was handled here.
         """
         return (
-            self._tutorial_step()
+            self._deploy_more_step()
+            or self._tutorial_step()
+            or self._close_popup_step()
+            or self._raid_step()
             or self._dig_step()
             or self._loss_step()
             or self._upgrade_step()
@@ -199,6 +240,8 @@ class CloneFarmingMixin(AutoBattleMixin):
         """
         screen = self.find_any_template([DEFEAT_TITLE, VICTORY_TITLE])
         defeat = screen is not None and screen.template == DEFEAT_TITLE
+        if screen is not None:
+            self._field_filled = False
         if screen is not None and not defeat:
             self._losses = 0
         new_loss = defeat and not self._on_defeat
@@ -222,6 +265,90 @@ class CloneFarmingMixin(AutoBattleMixin):
         self._upgrade_pending = True
         self.tap(_DEFEAT_UPGRADE_TAP, log=False)
         return True
+
+    def _close_popup_step(self) -> bool:
+        """Close a popup with a round X in the top-right corner.
+
+        Returns:
+            True when an X was tapped.
+        """
+        close = self.find_any_template([POPUP_CLOSE_X], crop_regions=_CLOSE_X_REGION)
+        if close is None:
+            return False
+        logging.info("Popup with an X, closing it.")
+        self.tap(close, log=False)
+        return True
+
+    def _deploy_more_step(self) -> bool:
+        """Answer the "triển khai thêm N Tatari" popup: fill the field first.
+
+        Returns:
+            True when the popup was handled.
+        """
+        if self.find_any_template([DEPLOY_MORE_POPUP]) is None:
+            return False
+        if self._field_filled:
+            logging.info("Field filled as far as it goes, fighting.")
+            self.tap(_DEPLOY_MORE_CONFIRM, log=False)
+            return True
+        self._field_filled = True
+        logging.info("Free field cells, filling them with tray cards.")
+        self.tap(_DEPLOY_MORE_CANCEL, log=False)
+        sleep(_POPUP_WAIT_SECONDS)
+        placed = self._fill_field()
+        logging.info(f"Put {placed} more tatari on the field, pressing Chiến Đấu.")
+        self.tap(_PREP_FIGHT_TAP, log=False)
+        return True
+
+    def _fill_field(self) -> int:
+        """Drag every tray card that is not on the field onto a free cell.
+
+        Each drop is checked with the "Đã triển khai" counter (or the cell when the
+        counter cannot be read) and tried twice; after a few cards that could not
+        be dropped (the field may be full) the fill stops.
+        shortcut: only the cards visible without scrolling, in tray order, without
+        picking the element that counters the stage; upgrade when the tray grows.
+
+        Returns:
+            The number of cards put on the field.
+        """
+        self._select_element(None)
+        screenshot = self.get_screenshot()
+        cells = free_cells(screenshot)
+        placed = failed = 0
+        for card in undeployed_cards(screenshot):
+            cell = next((c for c in cells if is_steep(card, c)), None)
+            if cell is None:
+                continue
+            if self._drop_card(card, cell):
+                cells.remove(cell)
+                placed += 1
+                continue
+            failed += 1
+            if failed >= _FILL_MAX_FAILED_CARDS:
+                break
+        return placed
+
+    def _drop_card(self, card: Point, cell: Point) -> bool:
+        """Drag a tray card onto a free cell and check that it landed.
+
+        Returns:
+            True when the counter went up (or the cell is no longer free).
+        """
+        for _ in range(_FILL_DRAG_ATTEMPTS):
+            before = self._read_deployed_count()
+            self._drag_card(card, cell, duration=_FILL_DRAG_SECONDS)
+            after = self._read_deployed_count()
+            if before is not None and after is not None:
+                if after > before:
+                    return True
+            elif all(
+                (c.x, c.y) != (cell.x, cell.y)
+                for c in free_cells(self.get_screenshot())
+            ):
+                return True
+            logging.warning(f"Drop on ({cell.x}, {cell.y}) did not register.")
+        return False
 
     def _upgrade_step(self) -> bool:
         """On the pinball screen after a blocked stage: launch, then evolve.
@@ -301,8 +428,12 @@ class CloneFarmingMixin(AutoBattleMixin):
             if self.find_any_template([home]) is not None:
                 return True
             button = self.find_any_template(_POPUP_BUTTONS)
+            ring = self._raid_ring() if button is None else None
             if button is not None:
                 self.tap(button, log=False)
+            elif ring is not None:
+                logging.info("Raid target, raiding the first ring.")
+                self.tap(ring, log=False)
             elif self.find_any_template([CATCH_MACHINE]) is not None:
                 self.tap(_CATCH_DROP, log=False)
                 sleep(_CATCH_DROP_SECONDS)
@@ -312,6 +443,25 @@ class CloneFarmingMixin(AutoBattleMixin):
                 self.tap(_BOTTOM_CLOSE if attempt % 2 else _TOP_TAP, log=False)
             sleep(_POPUP_WAIT_SECONDS)
         return self.find_any_template([home]) is not None
+
+    def _raid_step(self) -> bool:
+        """Raid a ring of a raid target screen left open, or close its result.
+
+        Returns:
+            True when one of them was tapped.
+        """
+        target = self._raid_ring() or self.find_any_template([RAID_BACK_BUTTON])
+        if target is None:
+            return False
+        logging.info("Raid screen, tapping it.")
+        self.tap(target, log=False)
+        return True
+
+    def _raid_ring(self) -> Point | None:
+        """Find a ring to tap on the raid target screen (None elsewhere)."""
+        if self.find_any_template([RAID_TARGET]) is None:
+            return None
+        return find_raid_ring(self.get_screenshot())
 
     def _evolve_tatari(self) -> None:
         """Evolve every tatari whose card shows the green arrow, then close."""
@@ -419,6 +569,78 @@ class CloneFarmingMixin(AutoBattleMixin):
             self.tap(_PREP_FIGHT_TAP, log=False)
             return True
         return False
+
+
+def find_raid_ring(screenshot: np.ndarray) -> Point | None:
+    """Find the centre of a ring on the raid target screen.
+
+    Args:
+        screenshot: A full 1080x1920 screenshot (BGR).
+
+    Returns:
+        The centre of the largest lone ring (overlapping rings are skipped), or
+        None when there is none.
+    """
+    hsv = cv2.cvtColor(screenshot, cv2.COLOR_BGR2HSV)
+    mask = cv2.inRange(hsv, _RING_HSV_LOW, _RING_HSV_HIGH)
+    _, _, stats, _ = cv2.connectedComponentsWithStats(mask)
+    low, high = _RING_SIZE_RANGE
+    rings = [
+        (int(area), Point(int(x + w // 2), int(y + h // 2)))
+        for x, y, w, h, area in stats[1:]
+        if low <= w <= high and low <= h <= high and abs(w - h) <= _RING_MAX_ASPECT_DIFF
+    ]
+    return max(rings, key=lambda ring: ring[0])[1] if rings else None
+
+
+def free_cells(
+    screenshot: np.ndarray, layout: PrepLayout = BATTLE_LAYOUT
+) -> list[Point]:
+    """Find the empty, unlocked field cells, front row first.
+
+    Args:
+        screenshot: A full 1080x1920 screenshot (BGR) of the preparation screen.
+        layout: The preparation screen.
+
+    Returns:
+        The centres of the cells that show plain grass.
+    """
+    half = _FREE_CELL_HALF_SIZE
+    cells = []
+    for y in layout.field_rows_y:
+        for x in layout.field_columns_x:
+            square = screenshot[y - half : y + half, x - half : x + half]
+            if float(square.std(axis=(0, 1)).mean()) < _FREE_CELL_MAX_STD:
+                cells.append(Point(x, y))
+    return cells
+
+
+def undeployed_cards(
+    screenshot: np.ndarray, layout: PrepLayout = BATTLE_LAYOUT
+) -> list[Point]:
+    """Find the whole tray cards that are not on the field yet.
+
+    Args:
+        screenshot: A full 1080x1920 screenshot (BGR) of the preparation screen.
+        layout: The preparation screen.
+
+    Returns:
+        The card centres, row by row, left to right.
+    """
+    cards = []
+    for row_y in layout.tray_rows_y:
+        for left_x in find_card_lefts(screenshot, layout):
+            center = Point(left_x + layout.card_size[0] // 2, row_y)
+            left, top, right, bottom = card_box(center, layout)
+            crop = screenshot[top:bottom, left:right]
+            if float(crop.mean()) < _EMPTY_SLOT_MIN_MEAN and not is_deployed(crop):
+                cards.append(center)
+    return cards
+
+
+def is_steep(card: Point, cell: Point) -> bool:
+    """Whether a drag from a tray card to a cell lifts the card (not a scroll)."""
+    return abs(cell.x - card.x) <= DRAG_MAX_RATIO * abs(cell.y - card.y)
 
 
 def launch_budget(balance: int, spent: int, cfg: CloneFarmingSettings) -> int:

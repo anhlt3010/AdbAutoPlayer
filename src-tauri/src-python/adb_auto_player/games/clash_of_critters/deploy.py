@@ -210,12 +210,14 @@ class DeployMixin(Game):
         logging.debug(f"Recognized {len(owned)} owned tatari in the tray.")
         return owned
 
-    def _drag_card(self, card: Point, cell: Point) -> None:
+    def _drag_card(
+        self, card: Point, cell: Point, duration: float = _DRAG_SECONDS
+    ) -> None:
         """Drag a tray card onto a field cell."""
         self.device.swipe(
             self._apply_vertical_offset(card),
             self._apply_vertical_offset(cell),
-            duration=_DRAG_SECONDS,
+            duration=duration,
         )
         sleep(_DRAG_SETTLE_SECONDS)
 
