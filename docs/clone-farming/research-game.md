@@ -1,0 +1,131 @@
+# Clash of Critters: features seen on the emulator (new F2P account)
+
+Session 2026-11-26, `emulator-5554` (MuMu, 1080x1920), account UID 48074045, starting at
+stage 1-6 with 181 bi. All coordinates are real 1080x1920 pixels. Screenshots are in
+`screens/`.
+
+**Main finding: on this new account almost nothing gives bi yet.** Only a few menus are
+unlocked (camp, pinball, Tatari, profile/friends, settings, mail, stage map). No quests,
+shop, battle pass, rankings or "Chế Độ" button exist at this point. Stage wins 1-6, 1-7
+and 1-8 gave **0 bi**.
+
+## Bi (pinball balls): how they are shown and spent
+
+- Shown only on the pinball screen, under the big yellow launch button: `150/180`
+  (box ~x 370-710, y 1625-1680). It read `181/180` at the start, so the count can go over
+  the `/180`. The `/180` looks like a regeneration cap, but in ~20 minutes the count did
+  not move from 150, so no visible time regeneration (not confirmed either way).
+- The top-right number during a fight (`115`, `55`) is the **fight countdown in seconds**,
+  not bi.
+
+## Pinball (tab "Pinball" on the camp, (970, 1860))
+
+- Screen: `pinball_main.png`. Back to camp: "Trại" (970, 1860). "Tatari" (750, 1860),
+  "Chiến Đấu" (110, 1860), profile/friends (1005, 1605).
+- First visit runs a tutorial (`pinball_tutorial_first_push.png`): "Nhấn Đẩy" (tap the
+  launch button (540, 1530)), then "Nhấn giữ" (hold it to launch continuously).
+- **Each launch costs 1 bi.** Hold = 1 bi per ball, ~1 ball per second
+  (`adb shell input swipe 540 1530 541 1531 15000` spent 15 bi).
+- No multiplier selector was seen: every launch was x1 (the lowest; maybe a multiplier
+  unlocks later).
+- What a ball gives: it falls into bins at the bottom worth **20 / 40 / ? / 40 / 20
+  candies**. Candies are the shared **Tatari level exp** (top bar `860/1800`, level 1;
+  tap the level badge (75, 75) -> `tatari_level_candy.png`, "Tất cả cấp độ Tatari đều
+  được chia sẻ", level up raises ATK / HP / DEF of all tatari). The "?" bin gave a new
+  tatari (Zapuni) on the first launch (`new_tatari_card.png`, closed by a tap on the top
+  area (540, 200), then "Xác Nhận" (540, 1710), `pinball_new_tatari_confirm.png`).
+  Bumpers (star/shield) also drop screws for the "Xây Lại" event.
+- Measured: 31 launches (181 -> 150 bi) gave 860 candies (~28 per launch), 1 tatari,
+  ~44 screws (Xây Lại 0 -> 40 -> 4/30).
+- **No launch outcome gave bi back.** Launches never return more bi than they cost: the
+  return is candies, tatari and event screws. The only bi link is indirect, through the
+  Xây Lại grand prize (200 bi, see below). For a 17k bi *balance* target, every launch is
+  a pure cost; launch only when tatari levels are needed to pass a stage.
+
+### Tatari catch machine (opened by the Xây Lại milestone)
+
+- `tatari_drop_machine.png`. A claw drops "Bóng Bắt Tatari" (catch balls, count at the
+  bottom, 30 here) through x3/x5/x20 bars onto tatari; each tatari shows the hits it
+  still needs. Button (540, 1650), one ball per press, ~6 s per drop. "?" (980, 90) =
+  rules (`tatari_drop_help.png`): each round gives as many balls as there are tatari;
+  after the free balls you can **trade pinball for more balls (max 5 times)**; leftover
+  balls are lost when all tatari are caught; catch rate blue 80 %, purple 20 %.
+- 5 presses caught all 5 tatari -> "Đã Bắt Được! 5/5" (`tatari_drop_caught_all.png`),
+  "OK" (540, 1770). Never trade bi here.
+
+## Tatari menu (evolution)
+
+- "Tatari" tab (750, 1860) -> `tatari_collection.png`. A card with `1/1` and a green
+  arrow can evolve: tap it -> "Tiến hóa!" (540, 1765) (`tatari_evolve_button.png`) ->
+  stats screen "Xác Nhận" (610, 1770) (`tatari_evolved_confirm.png`). Close X (540, 1845).
+- Duplicates from the catch machine made Clucky and Zapup evolve (Zapup -> Zapooch,
+  ATK 12 -> 29, HP 45 -> 113). Free, costs no bi.
+
+## Stage progress (how 1-6 was passed)
+
+- 1-6 had been lost twice with two level-1 tatari. What made it winnable: the catch
+  machine gave 5 new tatari, the duplicates **evolved** Zapup and Clucky, and a 3rd unit
+  fit the field (`Đã triển khai: 3/3`, `prep_screen_new_account.png`). Won 1-6 and 1-7.
+- 1-8 (level 5 grass Zobo) lost with Zapuni, then **won after swapping in Sparkrow (fire
+  beats grass)**: drag the tray card onto the unit on the field
+  (`swipe 465 1470 540 740 1500`; a fast drag of 800 ms did not register, 1500 ms did).
+  The defeat screen hints the same: "Ghép nguyên tố khắc chế", "Điều chỉnh vị trí Tatari".
+- 1-9 (level 6) lost. Next step needs tatari level 2 (940 more candies, ~34 bi of
+  launches) or better counters.
+- Flow: stage map Chiến Đấu (540, 1690) -> prep Chiến Đấu (620, 1805) -> victory
+  "Tiếp Tục" (845, 1785) goes straight to the next prep screen (`victory_screen.png`);
+  defeat: "Thử Lại" (390, 1660), "Nâng Cấp" (845, 1660, opens the pinball screen),
+  X (540, 1845) back to camp (`defeat_upgrade_button.png`). In a fight a tip asks to
+  enable auto battle with the "A" gear (1000, 1700) (`fight_auto_battle_tip.png`).
+- The mini fight window on the camp ("THẤT BẠI", (150, 1600)) opens the stage map.
+
+## Bi sources found
+
+| Source | Bi | Condition / cap | Automatable |
+| --- | --- | --- | --- |
+| Chapter 1 completion (stage map popup, `stage_map.png`) | 240 (+1 gem item, 1 shovel?, 3 dice) | once, clear 1-10 | yes (auto battle) |
+| Xây Lại event grand prize (`event_xay_lai.png`) | 200 | milestones 1/8 done; needs screws from launches; ends in 2 d 17 h | only by spending bi (net loss) |
+| Goal "Giai Đoạn Vượt Ải 1-10" (`goal_popup_stage_1_10.png`) | 45 (+1 tatari) | 60-min timer; it was at ~2 min left at 1-9, so likely missed | yes, if stages are fast |
+| Camp dig spot (earlier session) | 30 | 1 shovel; none visible now | yes (`_dig_step`) |
+| First name change (bubble on the profile name, `profile_name_edit_30bi.png`) | 30 | once | yes, but changes the profile name; skipped |
+| Profile bubbles (`profile_friends.png`) | 10 (Cộng Đồng / social), 50 (Liên Kết Facebook) | once | no: external app / account linking, not done |
+| Gói Đăng Ký (Messenger/WhatsApp subscribe, tab of the Cộng Đồng popup) | 5 catch balls, not bi | external account | no |
+| Stage wins 1-6..1-8 | 0 | | |
+
+Ranked by value for a balance target: chapter rewards (240 per chapter, if later chapters
+also pay) > Xây Lại grand prize 200 (costs more bi than it returns unless screws come
+cheap) > timed stage goals (45) > dig spots (30 each) > name change (30 once).
+
+## Other menus
+
+- Profile / friends (1005, 1605) -> `profile_friends.png`: UID, add friend by UID,
+  suggested players "Áp Dụng", invite buttons, "Nhật ký", "Bạn Bè" tabs. No bi seen
+  for friends yet. Avatar popup (260, 145).
+- Settings: gear (838, 72) on the profile screen -> `settings_top.png`; scroll down
+  (`swipe 540 1450 540 900`) -> `settings_gift_code_row.png`: "Mã Đổi Quà" (540, 1125)
+  -> `gift_code_popup.png` (field (540, 935), "Xác Nhận" (790, 1255), "Hủy" (290, 1255)).
+  **Gift code entry exists** (fill with `adb shell input text CODE`; codes come from
+  the web research). Also "Tài Khoản", "Khôi Phục Dữ Liệu": never touch.
+- Mail: icon (965, 80) on the profile screen -> `mailbox_empty.png` (empty).
+- Hammer (85, 1400) on the camp -> `camp_decorate_menu.png`: camp decoration (floor
+  tiles only), no rewards.
+- Community "Cộng Đồng" (280, 585) -> `community_links.png` (Facebook, YouTube,
+  Instagram, Discord "Đi" buttons, open external apps; no reward shown).
+- Not present yet on this account: quests/missions, shop, events list, battle pass,
+  rankings, "Chế Độ" (modes). They likely unlock with later stages.
+
+## Blockers for automation
+
+- The 18+ overlay (top-right, ~x 770-1020, y 100-200) sits over the top-right buttons
+  (settings gear, popup X at (1012, 196)); tap slightly off-centre.
+- New tatari card and story screens need a tap on the top area (540, 200), a tap on the
+  text box does not close them.
+- Field drags need >= ~1.5 s duration on this account.
+- Progress beyond 1-9 needs tatari levels (candies), which only come from bi launches:
+  bi spent on progress vs bi kept is the core trade-off for the plan.
+
+## Current state (end of session)
+
+- Stage: 1-8 cleared, at **1-9** (lost once).
+- Bi: **150/180**. Tatari level 1 (860/1800 candies). 6 tatari (Zapooch, Clucky
+  evolved, Zapuni, Sparkrow, blue cat, hermit crab). Xây Lại 1/8 milestones, 4/30 screws.
