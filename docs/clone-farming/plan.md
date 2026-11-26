@@ -30,7 +30,7 @@ June to September 2026, low confidence). Numbers marked **(web)** are unverified
 | Free Mall gift | ~60 per day **(web)** | daily | shop not unlocked yet |
 | Daily quests | ~10 each **(web)** | daily | not unlocked yet |
 | Pinball Trees | passive, maybe every 8 h **(web)** | daily | not seen yet |
-| "x/180" counter on the pinball screen | refill to 180? | regen? | **unknown**: stayed at 150 for ~20 min |
+| Pinball Tree(s) in the camp | ? per harvest | passive, must be collected | **the only passive source** (user); bi does not refill on its own |
 | Gift codes `hellotatari`, `welcomegift`, `weeklygift` | 100 / 100 / 50 **(web)** | one-time | probably expired; entry: Settings > "Mã Đổi Quà" |
 | First name change | 30 | one-time | skipped (changes the profile) |
 
@@ -41,7 +41,8 @@ over 5 days (chapters ~5 x 240, dojo milestones, achievements, albums, dailies).
 **17,000 held is only reachable if one of these holds**, so the first job is to
 check them:
 
-1. The "x/180" counter refills over time (then idle time is income).
+1. The Pinball Tree(s) yield a lot once upgraded (the only passive income; bi does
+   not refill on its own, per the user).
 2. Later chapters or dojo tiers pay more than chapter 1.
 3. A big event (Treasure Hunt type) is live during the run.
 
@@ -61,7 +62,7 @@ reached number honestly.
 
 | # | Item | Notes |
 | --- | --- | --- |
-| 3a | Measure bi regen | read "x/180" by OCR every 10 min for 2 h, record in `research-game.md` |
+| 3a | Pinball Tree collector | find the tree(s) in the camp, timer, yield, upgrades; collect every visit |
 | 3b | Read the bi balance | OCR under the launch button (540, 1530) on the pinball screen; the stop condition |
 | 4 | Pinball launcher with a budget | hold (540, 1530) ~1 launch/s, stop at N launches or the budget; handle tatari reveal (tap (540, 200)) and the catch machine |
 | 5 | Tatari upgrades | spend candies on level-ups and evolutions (the catch machine duplicates); needed to pass 1-9 |
@@ -72,7 +73,8 @@ reached number honestly.
 
 ## Open questions (for the next investigation)
 
-- Does "x/180" refill, how fast, and can the balance go above 180 (rewards)?
+- Pinball Tree: where, yield per harvest, timer, upgrade cost? What is the "/180"
+  in "150/180" (a tree storage cap?) and can the balance go above it?
 - At which stage do quests, shop, dojo, events, achievements and albums unlock?
 - Does chapter 2+ also pay 240, more, or less?
 - Is a big event live now?

@@ -32,6 +32,10 @@ the next action. Findings files from investigations live next to it.
   The bot must not spend bi on pinball launches beyond what pays back more bi, and
   must stop spending once near the target.
 
+- 2026-11-26 (user): **bi does not refill over time**. The only passive source is the
+  **Pinball Tree(s) in the camp**, which must be collected. The regen measurement
+  (plan item 3a) is dropped.
+
 ## Known facts
 
 - Live account on `emulator-5554` (MuMu, 1080x1920): stage 1-9 (lost, enemy level 6),
@@ -43,8 +47,8 @@ the next action. Findings files from investigations live next to it.
 
 ## Next action
 
-`plan.md` item 3a: measure whether the "x/180" bi counter refills (OCR every 10 min
-for 2 h). It decides whether 17k held is reachable. Then 3b (read the balance).
+`plan.md` item 3b + Pinball Tree: read the bi balance by OCR, find the camp Pinball
+Tree(s) (location, timer, yield, upgrade) and collect them in `_clone_step`.
 
 ## Log
 
