@@ -478,6 +478,21 @@ class ClashOfCritters(BadgeDojoMixin):
 
     @register_command(
         gui=GUIMetadata(
+            label="Clone Farming",
+            category="Clones",
+            tooltip=(
+                "Farm a fresh account up to 17k pinball (F2P). Step 1: start the game."
+            ),
+        )
+    )
+    def clone_farming(self) -> None:
+        # Step 1: open_eyes launches the game when it is not running and raises
+        # when it cannot be started.
+        self.open_eyes(device_streaming=False)
+        logging.info("Clone Farming step 1 done: the game is running.")
+
+    @register_command(
+        gui=GUIMetadata(
             label="Võ Đường Huy Hiệu",
             category="Chế Độ",
             tooltip=(
