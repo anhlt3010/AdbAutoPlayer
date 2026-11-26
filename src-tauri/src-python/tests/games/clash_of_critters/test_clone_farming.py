@@ -11,6 +11,7 @@ from adb_auto_player.games.clash_of_critters import main  # noqa: F401  (registe
 from adb_auto_player.games.clash_of_critters.auto_battle import (
     DEFEAT_TITLE,
     FIGHT_BUTTON,
+    PREP_REPORT_ICON,
     QUICK_DEPLOY_BUTTON,
     STAGE_MAP_MARKER,
     VICTORY_TITLE,
@@ -28,6 +29,7 @@ from adb_auto_player.games.clash_of_critters.clone_farming import (
     EVOLVE_BUTTON,
     PINBALL_TAB,
     RAID_BACK_BUTTON,
+    RAID_BOXES,
     RAID_TARGET,
     TATARI_FILTER,
     TUTORIAL_AUTO_BACK_BUTTON,
@@ -85,6 +87,11 @@ SCREENS = [
     "zobo_pack",
     "first_purchase_offer",
     "raid_target",
+    "raid_target_2",
+    "prep_1_24",
+    "prep_report_1_24",
+    "raid_boxes",
+    "raid_boxes_opened",
     "catch_machine",
     "catch_trade",
     "catch_caught",
@@ -118,7 +125,8 @@ SHOWN_ON = [
     (DEPLOY_MORE_POPUP, {"deploy_more_popup", "deploy_more_popup_5"}),
     (CATCH_MACHINE, {"catch_machine"}),
     (CATCH_GIVE_UP_BUTTON, {"catch_trade"}),
-    (RAID_TARGET, {"raid_target"}),
+    (RAID_TARGET, {"raid_target", "raid_target_2"}),
+    (RAID_BOXES, {"raid_boxes", "raid_boxes_opened"}),
 ]
 
 
@@ -193,6 +201,7 @@ def _bot_seeing(found: set[str]) -> ClashOfCritters:
     bot._launch_spent = 0
     bot._out_of_budget = False
     bot._field_filled = False
+    bot._reinforce_pending = False
     bot._stop_requested = False
     return bot
 
@@ -452,6 +461,7 @@ def test_deploy_more_popup_cancels_fills_then_confirms_next_time(
     monkeypatch.setattr(clone_farming, "sleep", lambda _: None)
     bot = _bot_seeing({DEPLOY_MORE_POPUP})
     bot._field_filled = False
+    bot._reinforce_pending = False
     bot._fill_field = MagicMock(return_value=5)
     assert bot._clone_step()
     taps = [(c.args[0].x, c.args[0].y) for c in bot.tap.call_args_list]
@@ -492,9 +502,13 @@ def test_popup_x_is_tapped_where_it_is_found() -> None:
 
 @pytest.mark.parametrize(
     "screen, ring",
-    [("raid_target", (380, 818)), ("pinball", None), ("raid_result", None)],
+    [
+        ("raid_target", (718, 1177)),  # inside the top one of two merged rings
+        ("raid_target_2", (638, 1015)),  # rings cut by the screen edges
+        ("camp_dig", None),
+    ],
 )
-def test_raid_ring_is_a_lone_cyan_ring(screen: str, ring: tuple | None) -> None:
+def test_raid_ring_point_is_inside_a_ring(screen: str, ring: tuple | None) -> None:
     found = clone_farming.find_raid_ring(_image(screen))
     assert ((found.x, found.y) if found else None) == ring
 
@@ -504,4 +518,57 @@ def test_raid_target_left_open_is_raided() -> None:
     bot.get_screenshot = MagicMock(return_value=_image("raid_target"))
     assert bot._clone_step()
     point = bot.tap.call_args.args[0]
-    assert (point.x, point.y) == (380, 818)
+    assert (point.x, point.y) == (718, 1177)
+
+
+def test_prep_report_shows_the_right_lane_broken() -> None:
+    assert clone_farming.broken_lane_columns(_image("prep_report_1_24")) == [660]
+    assert clone_farming.broken_lane_columns(_image("prep_1_24")) == []
+
+
+def test_field_cells_tell_units_free_cells_and_trees_apart() -> None:
+    cells = clone_farming.field_cells(_image("prep_1_24"))
+    assert set(cells) == {
+        (x, y) for x in (420, 540, 660) for y in (490, 610, 730, 850, 970)
+    }
+    units = {cell for cell, unit in cells.items() if unit}
+    assert units == {
+        (420, 490), (420, 610), (420, 730),
+        (540, 490), (540, 610), (540, 730), (540, 970),
+        (660, 490), (660, 610),
+    }  # fmt: skip
+
+
+def test_reinforcement_moves_the_back_unit_of_the_fullest_lane() -> None:
+    moves = clone_farming.plan_reinforcement(_image("prep_1_24"), [660])
+    assert [((a.x, a.y), (b.x, b.y)) for a, b in moves] == [((540, 970), (660, 730))]
+
+
+def test_no_reinforcement_without_a_broken_lane() -> None:
+    assert clone_farming.plan_reinforcement(_image("prep_1_24"), []) == []
+
+
+def test_reinforce_step_reads_the_report_after_a_loss(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(clone_farming, "sleep", lambda _: None)
+    bot = _bot_seeing({PREP_REPORT_ICON})
+    bot.get_screenshot = MagicMock(
+        side_effect=[_image("prep_report_1_24"), _image("prep_1_24")]
+    )
+    bot._field_move = MagicMock(return_value=True)
+    assert not bot._reinforce_step()  # no loss yet
+    bot._reinforce_pending = True
+    assert bot._reinforce_step()
+    source, target = bot._field_move.call_args.args
+    assert ((source.x, source.y), (target.x, target.y)) == ((540, 970), (660, 730))
+    assert not bot._reinforce_pending
+
+
+def test_raid_boxes_are_tapped_one_after_the_other() -> None:
+    bot = _bot_seeing({RAID_BOXES})
+    bot._boxes_tapped = 0
+    assert bot._clone_step()
+    assert bot._clone_step()
+    taps = [(c.args[0].x, c.args[0].y) for c in bot.tap.call_args_list]
+    assert taps == [(135, 1360), (325, 1430)]

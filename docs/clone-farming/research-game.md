@@ -203,6 +203,24 @@ cheap) > timed stage goals (45) > dig spots (30 each) > name change (30 once).
   (Thực Vật, ...) could pick counter elements. The lanes are in the other report,
   "Báo Cáo" of the preparation screen (see below).
 
+## Lane report and raid boxes (2026-11-26, stage 1-24)
+
+- After a loss the preparation screen shows "Báo Cáo" (`prep_report_icon.png`,
+  (100, 990)). It opens "Báo Cáo Trận Đấu" (`battle_report_title.png` matches it
+  at 0.93): the field again, one report column per lane (x 367 / 540 / 713, 173 px
+  apart, rows y 585-1218), the units at their cells, dead units grey with a ghost,
+  and **the lane the enemies broke through striped red** with a Zobo at its end
+  (`tests/.../prep_report_1_24.png`). The X (540, 1845) closes it.
+- 1-24 (lost ~10 times): the report showed the right lane (2 units) broken; moving
+  the back unit of the middle lane (4 units) into it won 1-24 on the next fight.
+- Raid box game (from a launch, "Lượt thử còn lại: 5"): 10 cardboard boxes at fixed
+  places, a tap opens one (a tatari, or candies: 1500), 5 tries
+  (`raid_boxes*.png`).
+- Raid rings overlap and leave the screen edges (`raid_target_2.png`): the bot taps
+  one ring radius (150 px) under the top of the biggest cyan shape. Once a raid
+  froze on the zoomed target ("cool" emoji, `raid_zoom.png`), taps and Back did
+  nothing; a game restart was needed (not automated).
+
 ## Blockers for automation
 
 - The 18+ overlay (top-right, ~x 770-1020, y 100-200) sits over the top-right buttons

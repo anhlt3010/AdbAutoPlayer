@@ -20,6 +20,7 @@ import numpy as np
 from adb_auto_player.games.clash_of_critters.auto_battle import (
     DEFEAT_TITLE,
     FIGHT_BUTTON,
+    PREP_REPORT_ICON,
     QUICK_DEPLOY_BUTTON,
     STAGE_MAP_MARKER,
     VICTORY_TITLE,
@@ -121,14 +122,49 @@ CATCH_GIVE_UP_BUTTON = "clone_catch_give_up.png"
 OK_BUTTON = "ok_button.png"
 _CATCH_DROP = Point(540, 1650)
 _CATCH_DROP_SECONDS = 6.0
+# "Báo Cáo Trận Đấu" of the preparation screen after a loss ("Báo Cáo" icon): the
+# field again, one report column per lane (173 px apart, centred like the field
+# columns 120 px apart), the lane the enemies broke through striped red.
+_REPORT_SETTLE_SECONDS = 2.0
+_REPORT_CLOSE = Point(540, 1845)
+_REPORT_LANE_PITCH = 173
+_REPORT_ROWS = (500, 1300)
+_REPORT_RED_MIN_FRACTION = 0.3
+_RED_HUE_MAX = 10
+_RED_HUE_MIN = 170
+_RED_MIN_SATURATION = 120
+_RED_MIN_VALUE = 150
+# A unit on a field cell makes its square vary much more (std 60-75) than the trees
+# of a locked cell (12-35).
+_UNIT_MIN_STD = 45.0
+# A lane gives a unit only when it keeps one.
+_MIN_DONOR_UNITS = 2
 # Raid target screen (another player's camp, "Chuyển Trại" button): tap one of the
 # cyan rings around its tatari to raid it (the result has "Quay lại"). The rings
 # spin, so they are found by colour: a cyan component about one ring wide.
 RAID_TARGET = "clone_raid_switch_camp.png"
 _RING_HSV_LOW = (88, 150, 180)
 _RING_HSV_HIGH = (98, 255, 255)
-_RING_SIZE_RANGE = (220, 340)
-_RING_MAX_ASPECT_DIFF = 40
+_RING_RADIUS = 150
+_RING_MIN_AREA = 2000
+_MIN_COMPONENTS = 2  # the background is component 0
+# Raid box game (another kind of raid, "Lượt thử còn lại: N"): 10 cardboard boxes,
+# each tap opens one and costs a try (5 tries); a found tatari is attacked.
+# shortcut: fixed box centres measured on one capture, tapped in turn; find them by
+# colour if they ever move.
+RAID_BOXES = "clone_raid_boxes_tries.png"
+_RAID_BOX_CENTRES = [
+    Point(135, 1360),
+    Point(325, 1430),
+    Point(545, 1450),
+    Point(735, 1350),
+    Point(915, 1420),
+    Point(140, 1610),
+    Point(330, 1690),
+    Point(540, 1640),
+    Point(755, 1680),
+    Point(940, 1610),
+]
 _POPUP_BUTTONS = [
     CONFIRM_BUTTON,
     EVOLVE_BUTTON,
@@ -200,6 +236,11 @@ class CloneFarmingMixin(AutoBattleMixin):
     _out_of_budget: bool
     # The free field cells were filled since the last result screen.
     _field_filled: bool
+    # Boxes of the raid box game tapped in this run (the next one is tapped next).
+    _boxes_tapped: int = 0
+    # A loss happened: the next preparation screen reads its report and moves a
+    # unit into the lane that broke.
+    _reinforce_pending: bool
 
     def _clone_farming(self) -> None:
         self._tutorial_used = set()
@@ -210,6 +251,7 @@ class CloneFarmingMixin(AutoBattleMixin):
         self._launch_spent = 0
         self._out_of_budget = False
         self._field_filled = False
+        self._reinforce_pending = False
         # Step 1: open_eyes (in _run_auto_battle) starts the game when it is not
         # running and raises when it cannot be started.
         self._run_auto_battle(extra_step=self._clone_step)
@@ -222,6 +264,7 @@ class CloneFarmingMixin(AutoBattleMixin):
         """
         return (
             self._deploy_more_step()
+            or self._reinforce_step()
             or self._tutorial_step()
             or self._close_popup_step()
             or self._raid_step()
@@ -249,6 +292,7 @@ class CloneFarmingMixin(AutoBattleMixin):
         if not new_loss:
             return False
         self._losses += 1
+        self._reinforce_pending = True
         cfg = self.settings.clone_farming
         logging.info(f"Loss {self._losses}/{cfg.blocked_stage_losses} in a row.")
         if self._losses < cfg.blocked_stage_losses:
@@ -277,6 +321,29 @@ class CloneFarmingMixin(AutoBattleMixin):
             return False
         logging.info("Popup with an X, closing it.")
         self.tap(close, log=False)
+        return True
+
+    def _reinforce_step(self) -> bool:
+        """After a loss, move a unit from the fullest lane into the lane that broke.
+
+        Returns:
+            True when the report was read (the next poll fights).
+        """
+        if not self._reinforce_pending:
+            return False
+        report = self.find_any_template([PREP_REPORT_ICON])
+        if report is None or self.find_any_template([QUICK_DEPLOY_BUTTON]):
+            return False
+        self._reinforce_pending = False
+        self.tap(report, log=False)
+        sleep(_REPORT_SETTLE_SECONDS)
+        broken = broken_lane_columns(self.get_screenshot())
+        self.tap(_REPORT_CLOSE, log=False)
+        sleep(_REPORT_SETTLE_SECONDS)
+        moves = plan_reinforcement(self.get_screenshot(), broken)
+        logging.info(f"Lanes broken at x {broken}, moving {len(moves)} units.")
+        for source, target in moves:
+            self._field_move(source, target, duration=_FILL_DRAG_SECONDS)
         return True
 
     def _deploy_more_step(self) -> bool:
@@ -458,7 +525,11 @@ class CloneFarmingMixin(AutoBattleMixin):
         return True
 
     def _raid_ring(self) -> Point | None:
-        """Find a ring to tap on the raid target screen (None elsewhere)."""
+        """Find what to tap on a raid screen: a ring or the next box (else None)."""
+        if self.find_any_template([RAID_BOXES]) is not None:
+            box = _RAID_BOX_CENTRES[self._boxes_tapped % len(_RAID_BOX_CENTRES)]
+            self._boxes_tapped += 1
+            return box
         if self.find_any_template([RAID_TARGET]) is None:
             return None
         return find_raid_ring(self.get_screenshot())
@@ -572,25 +643,133 @@ class CloneFarmingMixin(AutoBattleMixin):
 
 
 def find_raid_ring(screenshot: np.ndarray) -> Point | None:
-    """Find the centre of a ring on the raid target screen.
+    """Find a point inside a ring on the raid target screen.
+
+    Rings overlap or leave the screen, so the top of the biggest cyan shape is
+    taken and the point one ring radius below it is inside the top ring.
 
     Args:
         screenshot: A full 1080x1920 screenshot (BGR).
 
     Returns:
-        The centre of the largest lone ring (overlapping rings are skipped), or
-        None when there is none.
+        The point to tap, or None when there is no ring.
     """
     hsv = cv2.cvtColor(screenshot, cv2.COLOR_BGR2HSV)
     mask = cv2.inRange(hsv, _RING_HSV_LOW, _RING_HSV_HIGH)
-    _, _, stats, _ = cv2.connectedComponentsWithStats(mask)
-    low, high = _RING_SIZE_RANGE
-    rings = [
-        (int(area), Point(int(x + w // 2), int(y + h // 2)))
-        for x, y, w, h, area in stats[1:]
-        if low <= w <= high and low <= h <= high and abs(w - h) <= _RING_MAX_ASPECT_DIFF
-    ]
-    return max(rings, key=lambda ring: ring[0])[1] if rings else None
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(mask)
+    if count < _MIN_COMPONENTS:
+        return None
+    biggest = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+    if stats[biggest, cv2.CC_STAT_AREA] < _RING_MIN_AREA:
+        return None
+    top = int(stats[biggest, cv2.CC_STAT_TOP])
+    top_xs = np.where(labels[top] == biggest)[0]
+    return Point(int(top_xs.mean()), top + _RING_RADIUS)
+
+
+def broken_lane_columns(
+    report: np.ndarray, layout: PrepLayout = BATTLE_LAYOUT
+) -> list[int]:
+    """Read the lanes the enemies broke through from the battle report.
+
+    Args:
+        report: A full screenshot of the "Báo Cáo Trận Đấu" screen (BGR).
+        layout: The preparation screen whose field the report shows.
+
+    Returns:
+        The field column x of each red-striped lane, left to right.
+    """
+    top, bottom = _REPORT_ROWS
+    hsv = cv2.cvtColor(report[top:bottom], cv2.COLOR_BGR2HSV)
+    hue = hsv[:, :, 0]
+    red = (
+        ((hue <= _RED_HUE_MAX) | (hue >= _RED_HUE_MIN))
+        & (hsv[:, :, 1] > _RED_MIN_SATURATION)
+        & (hsv[:, :, 2] > _RED_MIN_VALUE)
+    )
+    is_red = red.mean(axis=0) > _REPORT_RED_MIN_FRACTION
+    middle = report.shape[1] // 2
+    field_pitch = layout.field_columns_x[1] - layout.field_columns_x[0]
+    columns: list[int] = []
+    x = 0
+    while x < len(is_red):
+        if not is_red[x]:
+            x += 1
+            continue
+        start = x
+        while x < len(is_red) and is_red[x]:
+            x += 1
+        centre = (start + x) // 2
+        field_x = middle + round((centre - middle) * field_pitch / _REPORT_LANE_PITCH)
+        nearest = min(layout.field_columns_x, key=lambda c: abs(c - field_x))
+        if nearest not in columns:
+            columns.append(nearest)
+    return columns
+
+
+def field_cells(
+    screenshot: np.ndarray, layout: PrepLayout = BATTLE_LAYOUT
+) -> dict[tuple[int, int], bool]:
+    """Read the unlocked field cells.
+
+    Args:
+        screenshot: A full 1080x1920 screenshot (BGR) of the preparation screen.
+        layout: The preparation screen.
+
+    Returns:
+        (x, y) of every unlocked cell centre -> True when a unit stands on it.
+    """
+    half = _FREE_CELL_HALF_SIZE
+    cells: dict[tuple[int, int], bool] = {}
+    for y in layout.field_rows_y:
+        for x in layout.field_columns_x:
+            square = screenshot[y - half : y + half, x - half : x + half]
+            std = float(square.std(axis=(0, 1)).mean())
+            if std < _FREE_CELL_MAX_STD or std >= _UNIT_MIN_STD:
+                cells[(x, y)] = std >= _UNIT_MIN_STD
+    return cells
+
+
+def plan_reinforcement(
+    screenshot: np.ndarray,
+    broken: list[int],
+    layout: PrepLayout = BATTLE_LAYOUT,
+) -> list[tuple[Point, Point]]:
+    """Plan one move per broken lane: a unit of the fullest lane that held.
+
+    The back-most unit of the lane with the most units (at least two, so it keeps
+    one) goes to the front-most free cell of the broken lane.
+
+    Args:
+        screenshot: A full screenshot of the preparation screen (BGR).
+        broken: Field column x of the lanes that broke (`broken_lane_columns`).
+        layout: The preparation screen.
+
+    Returns:
+        (source cell centre, target cell centre) of each move.
+    """
+    cells = field_cells(screenshot, layout)
+    moves: list[tuple[Point, Point]] = []
+    for lane in broken:
+        free = sorted(y for (x, y), unit in cells.items() if x == lane and not unit)
+        units_per_lane = {
+            x: sorted(y for (cx, y), unit in cells.items() if cx == x and unit)
+            for x in layout.field_columns_x
+            if x not in broken
+        }
+        donors = [
+            (len(ys), x)
+            for x, ys in units_per_lane.items()
+            if len(ys) >= _MIN_DONOR_UNITS
+        ]
+        if not free or not donors:
+            continue
+        _, donor = max(donors)
+        source_y = units_per_lane[donor][-1]
+        moves.append((Point(donor, source_y), Point(lane, free[0])))
+        cells[(donor, source_y)] = False
+        cells[(lane, free[0])] = True
+    return moves
 
 
 def free_cells(

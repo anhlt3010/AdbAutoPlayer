@@ -244,7 +244,9 @@ class DeployMixin(Game):
                 return card
         return None
 
-    def _field_move(self, source: Point, target: Point) -> bool:
+    def _field_move(
+        self, source: Point, target: Point, duration: float = _DRAG_SECONDS
+    ) -> bool:
         """Move a unit inside the field and check that it arrived.
 
         A move that did not register is repeated once.
@@ -252,13 +254,14 @@ class DeployMixin(Game):
         Args:
             source: The centre of the unit's current cell.
             target: The centre of the cell to move it to.
+            duration: Length of the drag in seconds.
 
         Returns:
             False if the target cell did not change on screen.
         """
         for _ in range(_DRAG_ATTEMPTS):
             before = self.get_screenshot()
-            self._drag_card(source, target)
+            self._drag_card(source, target, duration=duration)
             after = self.get_screenshot()
             top, bottom = target.y - _CELL_HALF_SIZE, target.y + _CELL_HALF_SIZE
             left, right = target.x - _CELL_HALF_SIZE, target.x + _CELL_HALF_SIZE

@@ -64,7 +64,7 @@ def bot() -> MagicMock:
     game = object.__new__(_DeployBot)
     field = {"count": 0}
 
-    def drag(card: Point, cell: Point) -> None:
+    def drag(card: Point, cell: Point, duration: float = 0.6) -> None:
         field["count"] += 1
 
     game.settings = SimpleNamespace(
