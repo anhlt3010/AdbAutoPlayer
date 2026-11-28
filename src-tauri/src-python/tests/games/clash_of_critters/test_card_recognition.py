@@ -8,7 +8,6 @@ from pathlib import Path
 import cv2
 import numpy as np
 import pytest
-from adb_auto_player.games.clash_of_critters import card_recognition as cr_module
 from adb_auto_player.games.clash_of_critters.battle_layout import (
     ELEMENT_ICON_BOX,
     card_box,
@@ -24,14 +23,19 @@ from adb_auto_player.games.clash_of_critters.card_recognition import (
 from adb_auto_player.games.clash_of_critters.deployment_plan import (
     split_evolution_id,
 )
+from adb_auto_player.games.clash_of_critters.tatari_api import TatariApi
 from adb_auto_player.games.clash_of_critters.tatari_db import TatariDb
 
 DATA_DIR = Path(__file__).parent / "data"
-DB_ROOT = Path(cr_module.__file__).parent / "tatari_db"
+DB_ROOT = Path()  # set by the fixture below
 
-pytestmark = pytest.mark.skipif(
-    not DB_ROOT.exists(), reason="tatari_db data not present"
-)
+
+@pytest.fixture(autouse=True)
+def _real_db_root(real_api: TatariApi) -> None:
+    """Point DB_ROOT at the sprites downloaded from the live API."""
+    global DB_ROOT  # noqa: PLW0603
+    DB_ROOT = real_api.db_root
+
 
 # Read from docs/superpowers/specs/assets/prep_screen_cleared.png (row-major).
 ELEMENTS_IN_TRAY = [

@@ -64,13 +64,13 @@ from adb_auto_player.games.clash_of_critters.card_teaching import (
 from adb_auto_player.games.clash_of_critters.card_teaching import (
     teach_card as teach_card_impl,
 )
-from adb_auto_player.games.clash_of_critters.tatari_db import TatariDb
 from adb_auto_player.games.clash_of_critters.formation_view import (
     FormationViewResponse,
     ViewMode,
-    load_db,
     load_formation_view,
 )
+from adb_auto_player.games.clash_of_critters.tatari_api import get_api as coc_api
+from adb_auto_player.games.clash_of_critters.tatari_db import TatariDb
 from adb_auto_player.ipc import GameGUIOptions, LogMessage
 from adb_auto_player.log import LogPreset
 from adb_auto_player.models.decorators import CacheGroup
@@ -604,7 +604,7 @@ async def get_formation_view(
 
 
 def _coc_tatari_db() -> TatariDb:
-    return load_db(SettingsLoader.games_dir() / "clash_of_critters" / "tatari_db")
+    return coc_api().db()
 
 
 @tauri_profile_aware_command

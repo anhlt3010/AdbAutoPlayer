@@ -1,0 +1,262 @@
+openapi: 3.0.3
+info:
+  title: Tatari Formations API (public)
+  version: 1.0.0
+  description: |
+    Public read-only endpoints (no login required) of the Clash of Critters
+    formation server. All responses are UTF-8 JSON unless noted.
+
+    Conventions:
+    - `stage` is `<chapter>-<number>` with no leading zeros, e.g. `5-7`, `15-50`.
+      Dojo stages are `<dojo>-<number>`, e.g. `2-1`.
+    - Board is 5x5: `row` 1 is the front row (enemy side), `col` 1 is the left column.
+    - `evolution_id` comes from `/api/tatari`, e.g. `water-1-2`; glitter variants
+      have a `g` suffix, e.g. `water-3-4g`.
+servers:
+  - url: http://localhost:8000
+    description: Local
+  - url: https://{domain}
+    description: Production
+    variables:
+      domain:
+        default: example.com
+tags:
+  - name: Health
+  - name: Formations
+  - name: Dojo
+  - name: Tatari
+  - name: Queue
+paths:
+  /api/health:
+    get:
+      tags: [Health]
+      summary: Liveness check
+      operationId: getHealth
+      responses:
+        "200":
+          description: Server is alive
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, example: true }
+  /api/stages:
+    get:
+      tags: [Formations]
+      summary: List story stages that have data
+      description: Sorted by number.
+      operationId: listStages
+      responses:
+        "200":
+          description: Stage names
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { type: string }
+                example: ["1-1", "1-2", "15-50"]
+  /api/stages/{stage}:
+    get:
+      tags: [Formations]
+      summary: Get formations of a story stage
+      description: |
+        Main endpoint for the bot. `formations` is ordered: try them in order,
+        if the first loses try the next.
+      operationId: getStage
+      parameters:
+        - $ref: "#/components/parameters/Stage"
+      responses:
+        "200":
+          description: Stage file content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StageFile"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /api/dojo:
+    get:
+      tags: [Dojo]
+      summary: List dojo stages that have data, grouped by element
+      operationId: listDojo
+      responses:
+        "200":
+          description: Map of element to stage names
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: array
+                  items: { type: string }
+                example:
+                  water: ["2-1", "2-2"]
+                  fire: ["1-1"]
+  /api/dojo/{element}/{stage}:
+    get:
+      tags: [Dojo]
+      summary: Get formations of a dojo stage
+      operationId: getDojoStage
+      parameters:
+        - $ref: "#/components/parameters/Element"
+        - $ref: "#/components/parameters/Stage"
+      responses:
+        "200":
+          description: Dojo stage file content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DojoFile"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /api/tatari:
+    get:
+      tags: [Tatari]
+      summary: Full tatari database
+      description: |
+        Entire `tatari_db.json`: tatari list, evolutions, glitter variants and
+        image paths of the form `images/<file>.png`.
+      operationId: getTatariDb
+      responses:
+        "200":
+          description: Tatari database
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+  /images/{file}:
+    get:
+      tags: [Tatari]
+      summary: Tatari image
+      operationId: getImage
+      parameters:
+        - name: file
+          in: path
+          required: true
+          schema: { type: string }
+          example: water-1-2.png
+      responses:
+        "200":
+          description: PNG image
+          content:
+            image/png:
+              schema: { type: string, format: binary }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /api/queue:
+    get:
+      tags: [Queue]
+      summary: Image-only teams awaiting mapping, with status
+      operationId: listQueue
+      responses:
+        "200":
+          description: Queue entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/QueueItem"
+components:
+  parameters:
+    Stage:
+      name: stage
+      in: path
+      required: true
+      description: Stage name `<chapter>-<number>`, no leading zeros.
+      schema:
+        type: string
+        pattern: '^[1-9][0-9]*-[1-9][0-9]*$'
+      example: "5-7"
+    Element:
+      name: element
+      in: path
+      required: true
+      schema:
+        $ref: "#/components/schemas/Element"
+  responses:
+    BadRequest:
+      description: Invalid stage / element name
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: No data / route not found
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+    Element:
+      type: string
+      enum: [fire, grass, lightning, rock, water]
+    Unit:
+      type: object
+      required: [row, col, tatari_id, evolution_id]
+      properties:
+        row: { type: integer, minimum: 1, maximum: 5 }
+        col: { type: integer, minimum: 1, maximum: 5 }
+        tatari_id: { type: string, example: water-1 }
+        evolution_id: { type: string, example: water-1-2 }
+        name: { type: string, example: Boldclaw }
+        tier: { type: integer, example: 2 }
+        glitter: { type: boolean }
+    Formation:
+      type: object
+      required: [source, units]
+      properties:
+        source:
+          type: string
+          enum: [critterformations, tatadex, tatadex-community, manual, tatadex-image]
+        level:
+          type: integer
+          nullable: true
+        units:
+          type: array
+          items: { $ref: "#/components/schemas/Unit" }
+    StageFile:
+      type: object
+      properties:
+        chapter: { type: integer, example: 5 }
+        stage: { type: string, example: "5-7" }
+        shared_with: { type: string, example: "5-7 – 5-8" }
+        formations:
+          type: array
+          items: { $ref: "#/components/schemas/Formation" }
+    DojoFile:
+      type: object
+      properties:
+        element: { $ref: "#/components/schemas/Element" }
+        dojo: { type: integer, example: 2 }
+        stage: { type: string, example: "2-1" }
+        shared_with: { type: string, example: "2-1 – 2-2" }
+        formations:
+          type: array
+          items: { $ref: "#/components/schemas/Formation" }
+    QueueItem:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string, example: 主线 4-30 }
+        images:
+          type: array
+          items: { type: string, format: uri }
+        stages:
+          type: array
+          items: { type: string }
+        level:
+          type: integer
+          nullable: true
+        votes: { type: integer }
+        url: { type: string, format: uri }
+        status:
+          type: string
+          enum: [pending, done, skipped]
+        mapped_stages:
+          type: array
+          items: { type: string }

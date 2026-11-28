@@ -1,8 +1,9 @@
 """Võ Đường Huy Hiệu of Clash of Critters: five Võ Đường, one per element.
 
 Each Võ Đường with a yellow "Thử Thách" button is played stage after stage with the
-prepared formations of ``tatari_dojo/``. A stage is given up when every formation of
-it lost ``auto_battle.max_formation_attempts`` times; then the next element follows.
+prepared formations of the API (``/api/dojo``). A stage is given up when
+every formation of it lost ``auto_battle.max_formation_attempts`` times; then the
+next element follows.
 """
 
 import logging
@@ -27,6 +28,7 @@ from adb_auto_player.games.clash_of_critters.formation import (
     StageId,
     load_dojo_formations,
 )
+from adb_auto_player.games.clash_of_critters.tatari_api import get_api
 from adb_auto_player.models.geometry import Point
 
 DOJO_ELEMENTS = ("water", "fire", "grass", "rock", "lightning")
@@ -517,8 +519,7 @@ class BadgeDojoMixin(AutoBattleMixin):
         Returns:
             False when the stage has no formation file.
         """
-        root = self.template_dir.parent / "tatari_dojo"
-        formations = load_dojo_formations(root, element, stage)
+        formations = load_dojo_formations(get_api(), element, stage)
         if not formations:
             logging.warning(f"No formation for Võ Đường stage {stage}, leaving.")
             return False

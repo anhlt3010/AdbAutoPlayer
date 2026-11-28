@@ -4,10 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
-from adb_auto_player.games.clash_of_critters import tatari_db as db_module
 from adb_auto_player.games.clash_of_critters.tatari_db import ELEMENTS, TatariDb
-
-REAL_ROOT = Path(db_module.__file__).parent / "tatari_db"
 
 
 def _evolution(evo_id: str, stage: int, glitter: bool) -> dict:
@@ -74,11 +71,11 @@ def test_get_unknown_returns_none(small_root: Path) -> None:
     assert TatariDb.load(small_root).get("nope-1-1") is None
 
 
-@pytest.mark.skipif(not REAL_ROOT.exists(), reason="tatari_db data not present")
-def test_real_database() -> None:
-    db = TatariDb.load(REAL_ROOT)
+def test_real_database(real_api) -> None:
+    real_root = real_api.db_root
+    db = real_api.db()
     total = sum(len(db.sprites_for_element(e)) for e in ELEMENTS)
-    assert total == len(list((REAL_ROOT / "images").glob("*.png")))
+    assert total == len(list((real_root / "images").glob("*.png")))
     sprite = db.get("water-3-3g")
     assert sprite is not None
     assert sprite.glitter is True

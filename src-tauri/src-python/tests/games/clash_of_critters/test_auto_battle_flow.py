@@ -106,9 +106,10 @@ def no_sleep():
 def a_formation():
     """Every stage has a formation file unless a test says otherwise."""
     formation = Formation(BOSS, (FormationUnit(1, 1, "fire-3", "fire-3-2", 2, False),))
-    with patch.object(
-        auto_battle, "load_formations", return_value=(formation,)
-    ) as load:
+    with (
+        patch.object(auto_battle, "get_api"),
+        patch.object(auto_battle, "load_formations", return_value=(formation,)) as load,
+    ):
         yield load
 
 

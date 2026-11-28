@@ -59,6 +59,13 @@ def _formation(index: int = 0) -> Formation:
     return Formation(STAGE_42, (unit,), index=index)
 
 
+@pytest.fixture(autouse=True)
+def _no_api():
+    """The formation loaders are patched; never build the real API client."""
+    with patch.object(badge_dojo, "get_api"):
+        yield
+
+
 @pytest.fixture
 def bot() -> MagicMock:
     """Mixin instance with every device-facing method mocked."""
@@ -106,8 +113,8 @@ def test_prep_screen_loads_the_plan_and_plays_a_step(bot: MagicMock) -> None:
     with patch.object(badge_dojo, "load_dojo_formations") as loader:
         loader.return_value = (formation,)
         assert bot._dojo_step("grass", []) == "go"
-    root = Path("games/clash_of_critters/tatari_dojo")
-    loader.assert_called_once_with(root, "grass", STAGE_42)
+    loader.assert_called_once()
+    assert loader.call_args.args[1:] == ("grass", STAGE_42)
     assert bot._plan_steps == [formation]
     bot._play_plan_step.assert_called_once_with(STAGE_42, False, None)
 

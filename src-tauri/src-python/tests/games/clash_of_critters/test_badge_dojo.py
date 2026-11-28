@@ -1,6 +1,5 @@
 """Tests for the entry of the Võ Đường Huy Hiệu command (Chế Độ and its banner)."""
 
-import json
 from pathlib import Path
 from unittest.mock import MagicMock
 
@@ -56,9 +55,3 @@ def test_command_is_in_che_do_category() -> None:
 def test_templates_exist(template: str) -> None:
     path = Path(main.__file__).parent / "templates" / template
     assert path.is_file()
-
-
-def test_bundle_lists_tatari_dojo() -> None:
-    bundle = Path(__file__).parents[4] / "tauri.bundle.templates.json"
-    resources = json.loads(bundle.read_text(encoding="utf-8"))["bundle"]["resources"]
-    assert any(key.endswith("clash_of_critters/tatari_dojo/") for key in resources)

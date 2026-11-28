@@ -1,11 +1,10 @@
 """Clash of Critters stage ids and prepared formations."""
 
-import json
 import logging
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
-from pathlib import Path
+from typing import Protocol
 
 _BOSS_EVERY = 10
 _MAX_SHARE_HOPS = 5
@@ -70,16 +69,16 @@ class Formation:
     level: int | None = None
 
 
-def _read_stage_file(root: Path, stage: StageId) -> dict | None:
-    return _read_json(root / str(stage.chapter) / f"{stage}.json")
+class FormationSource(Protocol):
+    """Where the stage files come from (the API client, or a fake in tests)."""
 
+    def stage(self, stage: StageId) -> dict | None:
+        """Return the file of a story stage, or None if it has none."""
+        ...
 
-def _read_json(path: Path) -> dict | None:
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    return data if isinstance(data, dict) else None
+    def dojo_stage(self, element: str, stage: StageId) -> dict | None:
+        """Return the file of a Võ Đường stage, or None if it has none."""
+        ...
 
 
 def _parse_unit(raw: dict) -> FormationUnit:
@@ -123,35 +122,33 @@ def _parse_formations(
     return tuple(result)
 
 
-def load_formations(root: Path, stage: StageId) -> tuple[Formation, ...]:
+def load_formations(source: FormationSource, stage: StageId) -> tuple[Formation, ...]:
     """Load the formations of a stage, following "shared_with" links.
 
     Args:
-        root: The tatari_formations folder.
+        source: Gives the stage files (the API client).
         stage: The stage to load.
 
     Returns:
         The usable formations in file order (empty if the stage has none).
     """
-    return _load_shared(lambda current: _read_stage_file(root, current), stage)
+    return _load_shared(source.stage, stage)
 
 
 def load_dojo_formations(
-    root: Path, element: str, stage: StageId
+    source: FormationSource, element: str, stage: StageId
 ) -> tuple[Formation, ...]:
     """Load the formations of a Võ Đường stage, following "shared_with" links.
 
     Args:
-        root: The tatari_dojo folder (one sub-folder per element).
+        source: Gives the stage files (the API client).
         element: The element of the Võ Đường, for example "grass".
         stage: The stage to load, for example 4-2 (Võ Đường 4, stage 2).
 
     Returns:
         The usable formations in file order (empty if the stage has none).
     """
-    return _load_shared(
-        lambda current: _read_json(root / element / f"{current}.json"), stage
-    )
+    return _load_shared(lambda current: source.dojo_stage(element, current), stage)
 
 
 def _load_shared(

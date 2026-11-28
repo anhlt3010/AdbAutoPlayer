@@ -16,7 +16,6 @@ from typing import Literal
 import cv2
 import numpy as np
 from adb_auto_player.device.adb import AdbController
-from adb_auto_player.file_loader import SettingsLoader
 from adb_auto_player.game._screenshot_mixin import _ScreenshotMixin
 from adb_auto_player.games.clash_of_critters.battle_layout import (
     BATTLE_LAYOUT,
@@ -34,6 +33,10 @@ from adb_auto_player.games.clash_of_critters.formation import (
     load_dojo_formations,
     load_formations,
     parse_stage,
+)
+from adb_auto_player.games.clash_of_critters.tatari_api import (
+    TatariApi,
+    get_api,
 )
 from adb_auto_player.games.clash_of_critters.tatari_db import ELEMENTS, TatariDb
 from adb_auto_player.image_manipulation import IO
@@ -275,7 +278,6 @@ def read_tray_element(
 _PACKAGE_NAME_PREFIXES = ["com.farlightgames.pgame.gp.vn"]
 # Typed stages may use the dashes a phone keyboard or a pasted text brings.
 _DASHES = str.maketrans({"\u2013": "-", "\u2014": "-", "\u2212": "-"})
-_GAME_FOLDER = "clash_of_critters"
 
 
 def grab_screenshot() -> np.ndarray:
@@ -296,10 +298,13 @@ def grab_screenshot() -> np.ndarray:
     )
 
 
-@cache
-def load_db(folder: Path) -> TatariDb:
-    """Load the tatari database once per folder."""
-    return TatariDb.load(folder)
+def _db_of(api: TatariApi) -> TatariDb:
+    """Return the tatari database; an empty one when it is not available."""
+    try:
+        return api.db()
+    except FileNotFoundError:
+        logging.warning("Tatari database not available, showing no sprites.")
+        return TatariDb([])
 
 
 def _empty(
@@ -319,7 +324,7 @@ def _empty(
 def _load_dojo_view(
     stage_text: str | None,
     grab: Callable[[], np.ndarray],
-    root: Path,
+    api: TatariApi,
     element: str | None,
 ) -> FormationViewResponse:
     """Find the formations of a Võ Đường stage (see load_formation_view)."""
@@ -342,16 +347,14 @@ def _load_dojo_view(
         element = read_tray_element(screenshot) or element
     if element is None:
         return _empty("element_unreadable", stage, "dojo")
-    formations = load_dojo_formations(root / "tatari_dojo", element, stage)
-    return build_response(
-        stage, formations, load_db(root / "tatari_db"), element=element, mode="dojo"
-    )
+    formations = load_dojo_formations(api, element, stage)
+    return build_response(stage, formations, _db_of(api), element=element, mode="dojo")
 
 
 def load_formation_view(
     stage_text: str | None,
     grab: Callable[[], np.ndarray] = grab_screenshot,
-    data_root: Path | None = None,
+    api: TatariApi | None = None,
     mode: ViewMode = "battle",
     element: str | None = None,
 ) -> FormationViewResponse:
@@ -361,8 +364,8 @@ def load_formation_view(
         stage_text: A stage such as "15-50" typed by the user. None reads the stage
             from a screenshot instead.
         grab: Takes the screenshot; only called when stage_text is None.
-        data_root: The clash_of_critters folder holding tatari_formations,
-            tatari_dojo and tatari_db. Defaults to the one of the installed app.
+        api: Where formations and sprites come from. Defaults to the API client of
+            the current profile.
         mode: "battle" for the auto battle stages, "dojo" for a Võ Đường.
         element: Dojo mode only: the element of the Võ Đường when the user or an
             earlier answer already knows it. A typed stage without it answers
@@ -372,9 +375,9 @@ def load_formation_view(
     Returns:
         The formations, or a status telling why none can be shown.
     """
-    root = data_root or SettingsLoader.games_dir() / _GAME_FOLDER
+    api = api or get_api()
     if mode == "dojo":
-        return _load_dojo_view(stage_text, grab, root, element)
+        return _load_dojo_view(stage_text, grab, api, element)
     if stage_text is not None:
         stage = parse_stage(stage_text.translate(_DASHES))
         if stage is None:
@@ -388,5 +391,5 @@ def load_formation_view(
         stage = read_stage_from_screenshot(screenshot)
         if stage is None:
             return _empty("stage_unreadable", None)
-    formations = load_formations(root / "tatari_formations", stage)
-    return build_response(stage, formations, load_db(root / "tatari_db"))
+    formations = load_formations(api, stage)
+    return build_response(stage, formations, _db_of(api))

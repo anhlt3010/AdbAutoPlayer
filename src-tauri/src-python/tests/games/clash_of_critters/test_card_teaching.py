@@ -6,7 +6,6 @@ from pathlib import Path
 import cv2
 import numpy as np
 import pytest
-from adb_auto_player.games.clash_of_critters import card_recognition as cr_module
 from adb_auto_player.games.clash_of_critters.card_recognition import (
     TEMPLATE_DIR_NAME,
     UNRECOGNIZED_DIR_NAME,
@@ -16,19 +15,23 @@ from adb_auto_player.games.clash_of_critters.card_teaching import (
     load_waiting_cards,
     teach_card,
 )
+from adb_auto_player.games.clash_of_critters.tatari_api import TatariApi
 from adb_auto_player.games.clash_of_critters.tatari_db import TatariDb
 
 DATA_DIR = Path(__file__).parent / "data"
-DB_ROOT = Path(cr_module.__file__).parent / "tatari_db"
-
-pytestmark = pytest.mark.skipif(
-    not DB_ROOT.exists(), reason="tatari_db data not present"
-)
+DB_ROOT = Path()  # set by the fixture below
 
 
-@pytest.fixture(scope="module")
-def db() -> TatariDb:
-    return TatariDb.load(DB_ROOT)
+@pytest.fixture(autouse=True)
+def _real_db_root(real_api: TatariApi) -> None:
+    """Point DB_ROOT at the sprites downloaded from the live API."""
+    global DB_ROOT  # noqa: PLW0603
+    DB_ROOT = real_api.db_root
+
+
+@pytest.fixture
+def db(real_db: TatariDb) -> TatariDb:
+    return real_db
 
 
 def _add(config_dir: Path, *names: str) -> list[str]:

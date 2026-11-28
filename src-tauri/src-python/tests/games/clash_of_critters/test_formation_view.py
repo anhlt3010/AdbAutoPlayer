@@ -2,7 +2,6 @@
 
 import base64
 import io
-import json
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -23,6 +22,7 @@ from adb_auto_player.games.clash_of_critters.formation_view import (
     read_tray_element,
     sprite_data_uri,
 )
+from adb_auto_player.games.clash_of_critters.tatari_api import TatariApi
 from adb_auto_player.games.clash_of_critters.tatari_db import Sprite, TatariDb
 from PIL import Image
 
@@ -163,14 +163,11 @@ def test_half_size_screenshot_still_reads() -> None:
     assert read_stage_from_screenshot(half) == StageId(15, 50)
 
 
-def test_near_miss_text_is_unreadable() -> None:
+def test_near_miss_text_is_unreadable(real_api: TatariApi) -> None:
     backend = MagicMock()
     backend.extract_text.return_value = "15-5O"
     with patch.object(formation_view, "_ocr", return_value=backend):
         assert read_stage_from_screenshot(_capture("battle_screen.png")) is None
-
-
-REAL_ROOT = Path(formation_view.__file__).parent
 
 
 def _no_grab() -> np.ndarray:
@@ -181,8 +178,8 @@ def _grab_of(name: str):
     return lambda: _capture(name)
 
 
-def test_typed_stage_skips_the_screenshot() -> None:
-    response = load_formation_view("73-1", grab=_no_grab, data_root=REAL_ROOT)
+def test_typed_stage_skips_the_screenshot(real_api: TatariApi) -> None:
+    response = load_formation_view("73-1", grab=_no_grab, api=real_api)
     assert response.status == "ok"
     assert response.stage == "73-1"
     assert len(response.formations) == 1
@@ -197,27 +194,25 @@ def test_typed_stage_skips_the_screenshot() -> None:
     assert "grass-4-4" in response.sprites
 
 
-def test_typed_stage_with_en_dash_and_spaces() -> None:
-    response = load_formation_view("73 \u2013 1", grab=_no_grab, data_root=REAL_ROOT)
+def test_typed_stage_with_en_dash_and_spaces(real_api: TatariApi) -> None:
+    response = load_formation_view("73 \u2013 1", grab=_no_grab, api=real_api)
     assert (response.status, response.stage) == ("ok", "73-1")
 
 
-def test_bad_typed_stage_is_invalid() -> None:
-    response = load_formation_view("abc", grab=_no_grab, data_root=REAL_ROOT)
+def test_bad_typed_stage_is_invalid(real_api: TatariApi) -> None:
+    response = load_formation_view("abc", grab=_no_grab, api=real_api)
     assert response.status == "stage_invalid"
     assert response.stage is None
     assert response.formations == []
 
 
-def test_typed_stage_without_file() -> None:
-    response = load_formation_view("99-99", grab=_no_grab, data_root=REAL_ROOT)
+def test_typed_stage_without_file(real_api: TatariApi) -> None:
+    response = load_formation_view("99-99", grab=_no_grab, api=real_api)
     assert response.status == "no_formation"
     assert response.stage == "99-99"
 
 
-def test_formation_with_only_bad_units_gives_no_formation(tmp_path: Path) -> None:
-    folder = tmp_path / "tatari_formations" / "15"
-    folder.mkdir(parents=True)
+def test_formation_with_only_bad_units_gives_no_formation() -> None:
     bad_unit = {
         "row": 9,
         "col": 9,
@@ -225,38 +220,32 @@ def test_formation_with_only_bad_units_gives_no_formation(tmp_path: Path) -> Non
         "evolution_id": "grass-4-4",
         "tier": 4,
     }
-    (folder / "15-1.json").write_text(
-        json.dumps({"formations": [{"level": 1, "units": [bad_unit]}]}),
-        encoding="utf-8",
-    )
-    db_folder = tmp_path / "tatari_db"
-    db_folder.mkdir()
-    (db_folder / "tatari_db.json").write_text('{"tataris": []}', encoding="utf-8")
-    response = load_formation_view("15-1", grab=_no_grab, data_root=tmp_path)
+    api = MagicMock()
+    api.stage.return_value = {"formations": [{"level": 1, "units": [bad_unit]}]}
+    api.db.return_value = TatariDb([])
+    response = load_formation_view("15-1", grab=_no_grab, api=api)
     assert response.status == "no_formation"
     assert response.stage == "15-1"
 
 
-def test_screen_stage_comes_from_the_capture() -> None:
+def test_screen_stage_comes_from_the_capture(real_api: TatariApi) -> None:
     response = load_formation_view(
-        None, grab=_grab_of("battle_screen.png"), data_root=REAL_ROOT
+        None, grab=_grab_of("battle_screen.png"), api=real_api
     )
     assert response.stage == "15-50"
 
 
-def test_screen_without_label_is_unreadable() -> None:
-    response = load_formation_view(
-        None, grab=_grab_of("camp_screen.png"), data_root=REAL_ROOT
-    )
+def test_screen_without_label_is_unreadable(real_api: TatariApi) -> None:
+    response = load_formation_view(None, grab=_grab_of("camp_screen.png"), api=real_api)
     assert response.status == "stage_unreadable"
     assert response.stage is None
 
 
-def test_failing_grab_means_no_device() -> None:
+def test_failing_grab_means_no_device(real_api: TatariApi) -> None:
     def grab() -> np.ndarray:
         raise RuntimeError("no device")
 
-    response = load_formation_view(None, grab=grab, data_root=REAL_ROOT)
+    response = load_formation_view(None, grab=grab, api=real_api)
     assert response.status == "no_device"
     assert response.formations == []
 
@@ -313,9 +302,11 @@ def test_tied_vote_is_unreadable(monkeypatch) -> None:
     assert read_tray_element(_dojo("dojo_prep_cleared.png")) is None
 
 
-def test_dojo_screen_gives_formations_of_the_detected_element() -> None:
+def test_dojo_screen_gives_formations_of_the_detected_element(
+    real_api: TatariApi,
+) -> None:
     response = load_formation_view(
-        None, grab=_dojo_grab("dojo_prep_cleared.png"), data_root=REAL_ROOT, mode="dojo"
+        None, grab=_dojo_grab("dojo_prep_cleared.png"), api=real_api, mode="dojo"
     )
     assert (response.status, response.stage, response.element, response.mode) == (
         "ok",
@@ -326,35 +317,39 @@ def test_dojo_screen_gives_formations_of_the_detected_element() -> None:
     assert response.formations
 
 
-def test_a_readable_tray_beats_the_remembered_element() -> None:
+def test_a_readable_tray_beats_the_remembered_element(real_api: TatariApi) -> None:
     # The page sends the element it knows with every load; a screen read after the
     # bot moved to another Võ Đường must still follow the tray.
     response = load_formation_view(
         None,
         grab=_dojo_grab("dojo_prep_cleared.png"),
-        data_root=REAL_ROOT,
+        api=real_api,
         mode="dojo",
         element="fire",
     )
     assert (response.status, response.stage, response.element) == ("ok", "4-2", "grass")
 
 
-def test_an_unreadable_tray_falls_back_to_the_given_element(monkeypatch) -> None:
+def test_an_unreadable_tray_falls_back_to_the_given_element(
+    real_api: TatariApi, monkeypatch
+) -> None:
     monkeypatch.setattr(formation_view, "read_tray_element", lambda *_: None)
     response = load_formation_view(
         None,
         grab=_dojo_grab("dojo_prep_cleared.png"),
-        data_root=REAL_ROOT,
+        api=real_api,
         mode="dojo",
         element="fire",
     )
     assert (response.stage, response.element) == ("4-2", "fire")
 
 
-def test_dojo_screen_without_element_keeps_the_stage(monkeypatch) -> None:
+def test_dojo_screen_without_element_keeps_the_stage(
+    real_api: TatariApi, monkeypatch
+) -> None:
     monkeypatch.setattr(formation_view, "read_tray_element", lambda *_: None)
     response = load_formation_view(
-        None, grab=_dojo_grab("dojo_prep_cleared.png"), data_root=REAL_ROOT, mode="dojo"
+        None, grab=_dojo_grab("dojo_prep_cleared.png"), api=real_api, mode="dojo"
     )
     assert (response.status, response.stage, response.element) == (
         "element_unreadable",
@@ -363,9 +358,11 @@ def test_dojo_screen_without_element_keeps_the_stage(monkeypatch) -> None:
     )
 
 
-def test_dojo_typed_stage_with_element_skips_the_screenshot() -> None:
+def test_dojo_typed_stage_with_element_skips_the_screenshot(
+    real_api: TatariApi,
+) -> None:
     response = load_formation_view(
-        "4-3", grab=_no_grab, data_root=REAL_ROOT, mode="dojo", element="grass"
+        "4-3", grab=_no_grab, api=real_api, mode="dojo", element="grass"
     )
     assert (response.status, response.stage, response.element) == (
         "ok",
@@ -374,29 +371,30 @@ def test_dojo_typed_stage_with_element_skips_the_screenshot() -> None:
     )
 
 
-def test_dojo_typed_stage_without_element_is_unreadable() -> None:
-    response = load_formation_view(
-        "4-3", grab=_no_grab, data_root=REAL_ROOT, mode="dojo"
-    )
+def test_dojo_typed_stage_without_element_is_unreadable(real_api: TatariApi) -> None:
+    response = load_formation_view("4-3", grab=_no_grab, api=real_api, mode="dojo")
     assert (response.status, response.stage) == ("element_unreadable", "4-3")
 
 
-def test_a_dojo_has_ten_stages_so_a_typed_eleventh_is_invalid() -> None:
+def test_a_dojo_has_ten_stages_so_a_typed_eleventh_is_invalid(
+    real_api: TatariApi,
+) -> None:
     response = load_formation_view(
-        "4-11", grab=_no_grab, data_root=REAL_ROOT, mode="dojo", element="grass"
+        "4-11", grab=_no_grab, api=real_api, mode="dojo", element="grass"
     )
     assert response.status == "stage_invalid"
     assert response.formations == []
 
 
 def test_a_dojo_stage_read_from_the_screen_above_ten_is_unreadable(
+    real_api: TatariApi,
     monkeypatch,
 ) -> None:
     monkeypatch.setattr(
         formation_view, "read_stage_from_screenshot", lambda *_: StageId(4, 11)
     )
     response = load_formation_view(
-        None, grab=_dojo_grab("dojo_prep_cleared.png"), data_root=REAL_ROOT, mode="dojo"
+        None, grab=_dojo_grab("dojo_prep_cleared.png"), api=real_api, mode="dojo"
     )
     assert response.status == "stage_unreadable"
 
@@ -415,23 +413,23 @@ def test_cards_cut_off_by_the_screen_edge_do_not_vote(monkeypatch) -> None:
     assert len(seen) == len(DOJO_LAYOUT.tray_rows_y)  # only the whole cards
 
 
-def test_dojo_unknown_element_is_unreadable() -> None:
+def test_dojo_unknown_element_is_unreadable(real_api: TatariApi) -> None:
     response = load_formation_view(
-        "4-3", grab=_no_grab, data_root=REAL_ROOT, mode="dojo", element="wind"
+        "4-3", grab=_no_grab, api=real_api, mode="dojo", element="wind"
     )
     assert response.status == "element_unreadable"
 
 
-def test_dojo_screen_without_label_is_stage_unreadable() -> None:
+def test_dojo_screen_without_label_is_stage_unreadable(real_api: TatariApi) -> None:
     response = load_formation_view(
-        None, grab=_grab_of("camp_screen.png"), data_root=REAL_ROOT, mode="dojo"
+        None, grab=_grab_of("camp_screen.png"), api=real_api, mode="dojo"
     )
     assert response.status == "stage_unreadable"
 
 
-def test_dojo_typed_stage_without_file_names_the_element() -> None:
+def test_dojo_typed_stage_without_file_names_the_element(real_api: TatariApi) -> None:
     response = load_formation_view(
-        "9-1", grab=_no_grab, data_root=REAL_ROOT, mode="dojo", element="grass"
+        "9-1", grab=_no_grab, api=real_api, mode="dojo", element="grass"
     )
     assert (response.status, response.element, response.mode) == (
         "no_formation",

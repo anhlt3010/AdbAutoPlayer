@@ -18,6 +18,7 @@ from adb_auto_player.games.clash_of_critters.formation import (
     load_formations,
     parse_stage,
 )
+from adb_auto_player.games.clash_of_critters.tatari_api import get_api
 from adb_auto_player.models.geometry import Point
 from adb_auto_player.ocr import RapidOCRBackend
 
@@ -294,9 +295,7 @@ class AutoBattleMixin(DeployMixin):
         """Make the plan of a stage the current one (built once per stage)."""
         if stage == self._plan_stage and self._plan_steps is not None:
             return
-        formations = load_formations(
-            self.template_dir.parent / "tatari_formations", stage
-        )
+        formations = load_formations(get_api(), stage)
         steps: list[Formation | None] = [] if is_boss else [None]
         steps.extend(formations)
         if not steps:
