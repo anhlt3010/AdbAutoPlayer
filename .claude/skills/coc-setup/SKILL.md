@@ -28,9 +28,14 @@ git status --short
 
 If something is missing, tell the user instead of improvising.
 
-## Step 3 - release note, then build
+## Step 3 - release note (same as the patch), then build
 
-For an updatable build (`--updater`) the release note is needed **before** the build: it becomes the `notes` of `latest.json`, which the in-app update dialog shows as its "Changelog" (without it the dialog only shows a one-line title). Write the short Vietnamese release note (what changed in this setup, version, that it is CoC-only and does not auto-update to upstream), show it for approval, then save it next to the exe as `release_note_coc-setup-v<X.Y.Z>.md` (two levels above the repo, or the `--out` folder). Do not write it to the repo or `CHANGELOG.md`.
+**The setup's changelog is always the same text as the patch's release note of the same version.** Use one note for both: do not write a separate one for the setup.
+
+- Release note file: `release_note_coc-vn-v<X.Y.Z>.md` (two levels above the repo, written by the `coc-patch` skill, Step 3, in the `.github/RELEASE_TEMPLATE.md` sections Patch and App). If it does not exist yet, run that step first and get the user's approval there.
+- Copy it unchanged to `release_note_coc-setup-v<X.Y.Z>.md` (same folder). That copy is both the `--notes-file` of the build and the `--notes-file` of the GitHub release (Step 6), so the in-app update dialog ("Changelog", read from `notes` of `latest.json`) and the release page show the same text as the patch release.
+- For an updatable build (`--updater`) the note is needed **before** the build: it becomes the `notes` of `latest.json` (without it the dialog only shows a one-line title).
+- If the note changes after the build, rebuild or edit the `notes` field of `latest.json` before creating the release, and keep the patch note identical.
 
 The first build recompiles the app crate and takes about 10 minutes; run it in the background and wait for the notification.
 
@@ -78,7 +83,7 @@ One-time setup for the user: `pnpm tauri signer generate -w <path>/coc.key` (set
 
 ## Step 5 - release note, tag, push
 
-- The release note was approved and saved in Step 3 (`release_note_coc-setup-v<X.Y.Z>.md`); the same text must be in `latest.json` (`--notes-file`). If the note changes after the build, rebuild or edit the `notes` field of `latest.json` before creating the release.
+- The release note is the one of Step 3 (identical to the patch's `release_note_coc-vn-v<X.Y.Z>.md`); it is already inside `latest.json` (`--notes-file`).
 - After approval only: `git tag coc-vn-setup-v<X.Y.Z>`, push the branch first, then the tag, then check `git ls-remote --tags origin coc-vn-setup-v<X.Y.Z>`.
 
 ## Step 6 - create the GitHub release (Latest)

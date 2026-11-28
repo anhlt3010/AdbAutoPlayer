@@ -37,6 +37,7 @@ python scripts/build_coc_patch.py <version>
 - Write the note in Vietnamese using `.github/RELEASE_TEMPLATE.md` sections: Patch (cập nhật tự động) and App (cần tải về).
 - List new settings with defaults, removed settings, and anything users must do by hand.
 - Show the draft to the user for approval. Do not write it to a file or `CHANGELOG.md` until they confirm.
+- The setup (`coc-setup` skill) of the same version uses this same note as its changelog (copied unchanged to `release_note_coc-setup-v<X.Y.Z>.md`), so write it for both audiences: the Patch section for what the python-only patch changes, the App section for what needs the full app.
 - Once approved, save it next to the zip as `release_note_coc-vn-v<X.Y.Z>.md` (same folder as `clash_of_critters_patch_v<X.Y.Z>.zip`, two levels above the repo). Do not write it into the repo or `CHANGELOG.md`.
 
 ## Step 4 - tag and push
