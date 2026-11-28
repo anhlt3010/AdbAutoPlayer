@@ -1,7 +1,10 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { listen } from "@tauri-apps/api/event";
-  import { getFormationView } from "#pytauri/apiClient.ts";
+  import {
+    getFormationView,
+    quickDeployFormation,
+  } from "#pytauri/apiClient.ts";
   import { applySettingsFromFile } from "#lib/utils/settings.ts";
   import { t } from "#lib/i18n/i18n.ts";
   import FormationGrid from "#lib/components/formation/FormationGrid.svelte";
@@ -136,6 +139,82 @@
       if (request === latestRequest) {
         loading = false;
       }
+    }
+  }
+
+  // The quick deploy sends input to the game; one run at a time.
+  let deploying = $state(false);
+  let deployMessage = $state<string | null>(null);
+
+  // What was deployed no longer matches what is shown once the formation changes.
+  $effect(() => {
+    void formationIndex;
+    void view;
+    deployMessage = null;
+  });
+
+  /** Put the formation on screen on the field of the game's preparation screen. */
+  async function deploy() {
+    if (deploying || !current) {
+      return;
+    }
+    deploying = true;
+    deployMessage = null;
+    try {
+      const result = await quickDeployFormation({
+        profile_index: profileIndex,
+        units: current.units.map(({ row, col, tatari_id }) => ({
+          row,
+          col,
+          tatari_id,
+        })),
+      });
+      const counts = {
+        count: String(result.count ?? 0),
+        needed: String(result.needed ?? 0),
+      };
+      const message = result.message ?? "";
+      switch (result.status) {
+        case "ok":
+          deployMessage = $t("Deployed {{count}}/{{needed}} units.", counts);
+          break;
+        case "partial":
+          deployMessage = $t(
+            "Only deployed {{count}}/{{needed}} units.",
+            counts,
+          );
+          break;
+        case "unverified":
+          deployMessage = $t(
+            "Pressed Quick Deploy for {{needed}} cells, check the screen.",
+            counts,
+          );
+          break;
+        case "no_device":
+          deployMessage = $t("No device found.");
+          break;
+        case "not_on_preparation":
+          deployMessage = $t(
+            "The game is not on the battle preparation screen.",
+          );
+          break;
+        case "unsupported":
+          deployMessage = $t(
+            "This game version is not supported: {{message}}",
+            {
+              message,
+            },
+          );
+          break;
+        default:
+          deployMessage = $t("Quick deploy failed: {{message}}", { message });
+      }
+    } catch (error) {
+      deployMessage = $t("Quick deploy failed: {{message}}", {
+        message: String(error),
+      });
+    } finally {
+      deploying = false;
     }
   }
 
@@ -290,6 +369,15 @@
       title={$t("Next formation")}
       aria-label={$t("Next formation")}>▶</button
     >
+    {#if mode === "battle" && current}
+      <button
+        class="icon-btn"
+        disabled={deploying}
+        onclick={() => void deploy()}
+        title={$t("Quick deploy")}
+        aria-label={$t("Quick deploy")}>⚡</button
+      >
+    {/if}
     <button
       class="icon-btn"
       onclick={() => {
@@ -339,6 +427,11 @@
     {/if}
     {#if problemText}
       <p class="problem">{problemText}</p>
+    {/if}
+    {#if deploying}
+      <p class="note">{$t("Quick deploy")}...</p>
+    {:else if deployMessage}
+      <p class="note">{deployMessage}</p>
     {/if}
 
     {#if current}
