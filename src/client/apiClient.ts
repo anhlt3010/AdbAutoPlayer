@@ -74,6 +74,19 @@ export async function getFormationView(
 }
 
 /**
+ * Clash of Critters: put a formation on the field with the game's Quick Deploy.
+ *
+ * Sends input to the device: it patches the game's Quick Deploy in RAM and taps
+ * the button, only when the preparation screen's counter can be read.
+ */
+export async function quickDeployFormation(
+    body: Commands["quick_deploy_formation"]["input"],
+    options?: InvokeOptions
+): Promise<Commands["quick_deploy_formation"]["output"]> {
+    return await pyInvoke("quick_deploy_formation", body, options);
+}
+
+/**
  * Clash of Critters: the cards the auto battle did not recognize.
  */
 export async function getUnrecognizedCards(

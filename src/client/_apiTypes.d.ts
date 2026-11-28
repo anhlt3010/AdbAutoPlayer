@@ -34,6 +34,15 @@ export type Units = ViewUnit[]
 export type Formations = ViewFormation[]
 export type Element1 = (string | null)
 export type Mode1 = ("battle" | "dojo")
+export type QuickDeployProfileIndex = number
+export type QuickDeployRow = number
+export type QuickDeployCol = number
+export type QuickDeployTatariId = string
+export type QuickDeployUnits = QuickDeployUnit[]
+export type QuickDeployStatus = ("ok" | "partial" | "unverified" | "no_device" | "not_on_preparation" | "unsupported" | "failed")
+export type QuickDeployCount = number
+export type QuickDeployNeeded = number
+export type QuickDeployMessage = (string | null)
 export type Id = string
 export type Element2 = string
 export type Image = string
@@ -146,6 +155,10 @@ get_formation_view: {
 input: FormationViewBody
 output: FormationViewResponse
 }
+quick_deploy_formation: {
+input: QuickDeployBody
+output: QuickDeployResponse
+}
 get_unrecognized_cards: {
 input: ProfileContext
 output: WaitingCardsResponse
@@ -257,6 +270,30 @@ tatari_id: TatariId1
 tier: Tier1
 glitter: Glitter1
 sprite: Sprite
+[k: string]: unknown
+}
+export interface QuickDeployBody {
+profile_index: QuickDeployProfileIndex
+units: QuickDeployUnits
+[k: string]: unknown
+}
+/**
+ * One cell of the formation to deploy.
+ */
+export interface QuickDeployUnit {
+row: QuickDeployRow
+col: QuickDeployCol
+tatari_id: QuickDeployTatariId
+[k: string]: unknown
+}
+/**
+ * Answer of the quick deploy command.
+ */
+export interface QuickDeployResponse {
+status: QuickDeployStatus
+count?: QuickDeployCount
+needed?: QuickDeployNeeded
+message?: QuickDeployMessage
 [k: string]: unknown
 }
 export interface TeachCardBody {

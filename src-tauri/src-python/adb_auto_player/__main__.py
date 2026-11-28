@@ -64,6 +64,13 @@ from adb_auto_player.games.clash_of_critters.card_teaching import (
 from adb_auto_player.games.clash_of_critters.card_teaching import (
     teach_card as teach_card_impl,
 )
+from adb_auto_player.games.clash_of_critters.formation_deploy import (
+    QuickDeployResponse,
+    QuickDeployUnit,
+)
+from adb_auto_player.games.clash_of_critters.formation_deploy import (
+    quick_deploy_formation as quick_deploy_formation_impl,
+)
 from adb_auto_player.games.clash_of_critters.formation_view import (
     FormationViewResponse,
     ViewMode,
@@ -600,6 +607,28 @@ async def get_formation_view(
                 body.stage, mode=body.mode, element=body.element
             )
         ),
+    )
+
+
+class QuickDeployBody(ProfileContext):
+    units: list[QuickDeployUnit]
+
+
+@tauri_profile_aware_command
+async def quick_deploy_formation(
+    app_handle: AppHandle,
+    body: QuickDeployBody,
+) -> QuickDeployResponse:
+    """Clash of Critters: put a formation on the field with the game's Quick Deploy.
+
+    Sends input to the device: it patches the game's Quick Deploy in RAM and taps
+    the button, only when the preparation screen's counter can be read.
+    """
+    ctx = copy_context()
+    loop = asyncio.get_event_loop()
+    return await loop.run_in_executor(
+        _executor,
+        lambda: ctx.run(lambda: quick_deploy_formation_impl(body.units)),
     )
 
 
