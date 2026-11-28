@@ -28,7 +28,9 @@ git status --short
 
 If something is missing, tell the user instead of improvising.
 
-## Step 3 - build
+## Step 3 - release note, then build
+
+For an updatable build (`--updater`) the release note is needed **before** the build: it becomes the `notes` of `latest.json`, which the in-app update dialog shows as its "Changelog" (without it the dialog only shows a one-line title). Write the short Vietnamese release note (what changed in this setup, version, that it is CoC-only and does not auto-update to upstream), show it for approval, then save it next to the exe as `release_note_coc-setup-v<X.Y.Z>.md` (two levels above the repo, or the `--out` folder). Do not write it to the repo or `CHANGELOG.md`.
 
 The first build recompiles the app crate and takes about 10 minutes; run it in the background and wait for the notification.
 
@@ -57,7 +59,7 @@ Ask the user which kind they want. The updatable build is signed with the user's
 ```bash
 export TAURI_SIGNING_PRIVATE_KEY="<path or content of the .key file>"
 export TAURI_SIGNING_PRIVATE_KEY_PASSWORD="<password>"
-python scripts/build_coc_setup.py <version> --updater --pubkey-file <file>.key.pub
+python scripts/build_coc_setup.py <version> --updater --pubkey-file <file>.key.pub \n  --notes-file <dir>/release_note_coc-setup-v<version>.md
 ```
 
 - With `--updater` the script loads `release-keys/coc.env` (two levels above the repo; lines `TAURI_SIGNING_PRIVATE_KEY=...` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD=...`) and defaults `--pubkey-file` to `release-keys/coc.key.pub`; `--env-file <path>` points to another env file; real env vars take precedence. Never read, print or ask for the password.
@@ -76,7 +78,7 @@ One-time setup for the user: `pnpm tauri signer generate -w <path>/coc.key` (set
 
 ## Step 5 - release note, tag, push
 
-- Write a short Vietnamese release note (what is in this setup, version, that it is CoC-only and does not auto-update to upstream). Show it for approval; once approved save it next to the exe as `release_note_coc-setup-v<X.Y.Z>.md`. Do not write it to the repo or `CHANGELOG.md`.
+- The release note was approved and saved in Step 3 (`release_note_coc-setup-v<X.Y.Z>.md`); the same text must be in `latest.json` (`--notes-file`). If the note changes after the build, rebuild or edit the `notes` field of `latest.json` before creating the release.
 - After approval only: `git tag coc-vn-setup-v<X.Y.Z>`, push the branch first, then the tag, then check `git ls-remote --tags origin coc-vn-setup-v<X.Y.Z>`.
 
 ## Step 6 - create the GitHub release (Latest)

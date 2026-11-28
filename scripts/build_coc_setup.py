@@ -246,15 +246,17 @@ def _build(stage: Path, python_exe: Path) -> Path:
     return exes[-1]
 
 
-def _write_updater_files(built: Path, final: Path, version: str, tag: str) -> None:
-    """Copy the .sig and write latest.json next to the setup."""
+def _write_updater_files(
+    built: Path, final: Path, version: str, tag: str, notes: str
+) -> None:
+    """Copy the .sig and write latest.json (with the changelog) next to the setup."""
     sig = built.with_name(built.name + ".sig")
     if not sig.exists():
         sys.exit(f"missing signature {sig} - is the private key set?")
     shutil.copy2(sig, final.with_name(final.name + ".sig"))
     latest = {
         "version": version,
-        "notes": f"Clash of Critters setup {version}",
+        "notes": notes,
         "pub_date": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "platforms": {
             "windows-x86_64": {
@@ -284,6 +286,39 @@ def _load_env_file(path: Path) -> None:
     print(f"loaded signing env from {path}")
 
 
+def _read_notes(notes_file: Path | None, updater: bool, version: str) -> str:
+    """Return the changelog text of latest.json (a one-line title without a file)."""
+    if notes_file is None:
+        return f"Clash of Critters setup {version}"
+    if not updater:
+        sys.exit("--notes-file only matters with --updater (latest.json)")
+    if not notes_file.exists():
+        sys.exit(f"--notes-file not found: {notes_file}")
+    notes = notes_file.read_text(encoding="utf-8").strip()
+    if not notes:
+        sys.exit(f"--notes-file is empty: {notes_file}")
+    return notes
+
+
+def _load_pubkey(args: argparse.Namespace) -> str:
+    """Load the signing env and return the public key (base64) for tauri.conf."""
+    if args.env_file != KEYS_DIR / "coc.env" and not args.env_file.exists():
+        sys.exit(f"--env-file not found: {args.env_file}")
+    _load_env_file(args.env_file)
+    pubkey_file = args.pubkey_file or KEYS_DIR / "coc.key.pub"
+    if not pubkey_file.exists():
+        sys.exit(f"--updater needs the .pub file ({pubkey_file} not found)")
+    args.pubkey_file = pubkey_file
+    if not os.environ.get("TAURI_SIGNING_PRIVATE_KEY"):
+        sys.exit("--updater needs env TAURI_SIGNING_PRIVATE_KEY (+ _PASSWORD)")
+    raw = args.pubkey_file.read_text(encoding="utf-8").strip()
+    # tauri.conf wants the base64 of the minisign text; the .pub file that
+    # `tauri signer generate` writes is already that base64 string.
+    if raw.startswith("untrusted comment"):
+        raw = base64.b64encode(raw.encode()).decode()
+    return raw
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("version", help="X.Y.Z (a leading v is ignored)")
@@ -300,29 +335,21 @@ def main() -> None:
     )
     parser.add_argument("--icon", type=Path, help="square PNG for the new app icon")
     parser.add_argument("--tag", help="release tag the exe will be uploaded to")
+    parser.add_argument(
+        "--notes-file",
+        type=Path,
+        help="release note (markdown) shown as the Changelog of the in-app update "
+        "dialog; goes into the notes of latest.json (needs --updater)",
+    )
     args = parser.parse_args()
 
     version = args.version.lstrip("v")
     if not VERSION_RE.match(version):
         sys.exit(f"Bad version: {args.version} (expected X.Y.Z)")
 
-    pubkey = None
-    if args.updater:
-        if args.env_file != KEYS_DIR / "coc.env" and not args.env_file.exists():
-            sys.exit(f"--env-file not found: {args.env_file}")
-        _load_env_file(args.env_file)
-        pubkey_file = args.pubkey_file or KEYS_DIR / "coc.key.pub"
-        if not pubkey_file.exists():
-            sys.exit(f"--updater needs the .pub file ({pubkey_file} not found)")
-        args.pubkey_file = pubkey_file
-        if not os.environ.get("TAURI_SIGNING_PRIVATE_KEY"):
-            sys.exit("--updater needs env TAURI_SIGNING_PRIVATE_KEY (+ _PASSWORD)")
-        raw = args.pubkey_file.read_text(encoding="utf-8").strip()
-        # tauri.conf wants the base64 of the minisign text; the .pub file that
-        # `tauri signer generate` writes is already that base64 string.
-        if raw.startswith("untrusted comment"):
-            raw = base64.b64encode(raw.encode()).decode()
-        pubkey = raw
+    notes = _read_notes(args.notes_file, args.updater, version)
+
+    pubkey = _load_pubkey(args) if args.updater else None
 
     stage = REPO.parent.parent / "coc_setup_build" / "src"
     print(f"staging {args.ref} -> {stage}")
@@ -346,7 +373,7 @@ def main() -> None:
     shutil.copy2(built, final)
     if pubkey:
         tag = args.tag or f"coc-vn-setup-v{version}"
-        _write_updater_files(built, final, version, tag)
+        _write_updater_files(built, final, version, tag, notes)
     print(f"\nSetup: {final} ({final.stat().st_size / 1e6:.1f} MB)")
 
 
