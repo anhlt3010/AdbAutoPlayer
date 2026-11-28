@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import struct
 import time
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
@@ -16,6 +17,16 @@ from .patcher import MAX_CELLS, FormationPatcher
 # Verified on the normal battle preparation screen (5 x 5 field): the game's grid has
 # x = column (1 = left) and y = 6 - row (y 5 is the top row).
 BATTLE = "battle"
+# Raised by the memory and Lua readers when the device does not behave as expected;
+# the deployer turns them into QuickDeployError so callers can fall back to dragging.
+_UNEXPECTED_ERRORS = (
+    RuntimeError,
+    KeyError,
+    IndexError,
+    ValueError,
+    OSError,
+    struct.error,
+)
 _FIELD = 5
 
 
@@ -126,7 +137,18 @@ class QuickDeployer:
         cells = self.cells(units, layout)
         started = time.monotonic()
         logging.info(f"Quick deploy: chuẩn bị xếp {len(cells)} quân vào sân.")
-        self._patcher.install(cells)
+        try:
+            self._patcher.install(cells)
+        except QuickDeployError:
+            self._restore_quietly()
+            raise
+        except _UNEXPECTED_ERRORS as error:
+            # e.g. su exists but /proc/<pid>/mem cannot be read, or a write did not
+            # stick: the game may be half patched, so put the original back first.
+            self._restore_quietly()
+            raise QuickDeployError(
+                f"the game memory could not be read or written ({error!r})"
+            ) from error
         logging.info("Quick deploy: đã ghi đội hình vào game, bấm Triển Khai Nhanh.")
         try:
             self._press()
@@ -146,6 +168,13 @@ class QuickDeployer:
         if count is None:
             return DeployResult(0, len(cells), verified=False)
         return DeployResult(count, len(cells))
+
+    def _restore_quietly(self) -> None:
+        """Try to put the original Quick Deploy back; never raises."""
+        try:
+            self._patcher.restore()
+        except Exception as error:
+            logging.warning(f"Could not restore the original Quick Deploy: {error!r}")
 
     def restore(self) -> bool:
         """Put the original Quick Deploy back (True if an original was known)."""

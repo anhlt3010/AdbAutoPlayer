@@ -4,11 +4,14 @@ import base64
 import re
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 from adb_auto_player.games.clash_of_critters.quick_formation import (
     DeployResult,
     QuickDeployer,
+    QuickDeployError,
+    RootUnavailable,
     TatariMap,
     UnknownTatari,
     UnsupportedLayout,
@@ -155,6 +158,42 @@ class DeployerTests(unittest.TestCase):
         self.assertFalse(DeployResult(0, 15, verified=False).complete)
         self.assertTrue(DeployResult(15, 15).complete)
         self.assertFalse(DeployResult(14, 15).complete)
+
+
+class NoRootTests(unittest.TestCase):
+    """Every way the device can refuse must end in QuickDeployError (drag fallback)."""
+
+    _MAPS = "10000000-10001000 r--p 00000000 00:00 0 /x/libigame.so\n"
+    _UNITS = ({"row": 1, "col": 1, "tatari_id": "rock-5"},)
+
+    def _deploy(self, shell):
+        QuickDeployer(shell, lambda: None).deploy(self._UNITS)
+
+    def test_no_su_raises_root_unavailable(self):
+        def shell(cmd):
+            if cmd.startswith("pidof"):
+                return b"1234"
+            return b"/system/bin/sh: su: inaccessible or not found\n"
+
+        with self.assertRaises(RootUnavailable):
+            self._deploy(shell)
+
+    def test_unreadable_game_memory_is_a_quick_deploy_error(self):
+        def shell(cmd):
+            if cmd.startswith("pidof"):
+                return b"1234"
+            return self._MAPS.encode() if "/maps" in cmd else b""
+
+        with self.assertRaises(QuickDeployError):
+            self._deploy(shell)
+
+    def test_failed_install_restores_the_original(self):
+        deployer = QuickDeployer(lambda cmd: b"", lambda: None)
+        deployer._patcher = unittest.mock.MagicMock()
+        deployer._patcher.install.side_effect = RuntimeError("write did not stick")
+        with self.assertRaises(QuickDeployError):
+            deployer.deploy(self._UNITS)
+        deployer._patcher.restore.assert_called_once_with()
 
 
 if __name__ == "__main__":
