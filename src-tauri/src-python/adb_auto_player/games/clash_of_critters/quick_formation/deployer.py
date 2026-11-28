@@ -9,7 +9,8 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-from .errors import QuickDeployError, UnsupportedLayout
+from .errors import QuickDeployError, UnsupportedBuild, UnsupportedLayout
+from .gameinfo import GameVersion, detect_game_version, verified_text
 from .mapping import TatariMap
 from .memory import PACKAGE, DeviceMemory, Shell
 from .patcher import MAX_CELLS, FormationPatcher
@@ -104,6 +105,11 @@ class QuickDeployer:
         self.mapping = mapping or TatariMap()
         self._restore_after = restore_after
         self._settle = settle_seconds
+        # What is known about the running game (reset when the game restarts).
+        self.version: GameVersion | None = None
+        self._game_pid = 0
+        self._unsupported: UnsupportedBuild | None = None
+        self._worked_reported = False
 
     def cells(
         self, units: Iterable, layout: str = BATTLE
@@ -136,12 +142,13 @@ class QuickDeployer:
         """
         cells = self.cells(units, layout)
         started = time.monotonic()
-        logging.info(f"Quick deploy: chuẩn bị xếp {len(cells)} quân vào sân.")
         try:
+            self._prepare()
+            logging.info(f"Quick deploy: chuẩn bị xếp {len(cells)} quân vào sân.")
             self._patcher.install(cells)
-        except QuickDeployError:
-            self._restore_quietly()
-            raise
+        except QuickDeployError as error:
+            # Raised before anything was written, so there is nothing to restore.
+            raise self._remember_unsupported(error) from error
         except _UNEXPECTED_ERRORS as error:
             # e.g. su exists but /proc/<pid>/mem cannot be read, or a write did not
             # stick: the game may be half patched, so put the original back first.
@@ -167,7 +174,67 @@ class QuickDeployer:
         )
         if count is None:
             return DeployResult(0, len(cells), verified=False)
+        self._report_worked(count)
         return DeployResult(count, len(cells))
+
+    def game_version(self) -> GameVersion | None:
+        """Attach to the game and return its version (read once per game process)."""
+        pid = self._memory.attach()
+        if pid != self._game_pid:  # first use, or the game restarted
+            self._game_pid = pid
+            self._unsupported = None
+            self._worked_reported = False
+            self.version = detect_game_version(self._memory)
+            self._announce_version()
+        return self.version
+
+    def _prepare(self) -> None:
+        """Attach to the game, read its version once and refuse a known bad build."""
+        self.game_version()
+        if self._unsupported is not None:
+            raise self._unsupported
+
+    def _version_text(self) -> str:
+        return self.version.describe() if self.version else "không rõ phiên bản"
+
+    def _announce_version(self) -> None:
+        """Tell the user which game version this is and whether it was verified."""
+        if self.version is None:
+            logging.info(
+                "Quick deploy: không đọc được phiên bản game, vẫn thử xếp đội hình."
+            )
+        elif self.version.verified:
+            logging.info(
+                f"Quick deploy: game phiên bản {self.version.describe()} "
+                f"đã được kiểm chứng (các bản đã kiểm chứng: {verified_text()})."
+            )
+        else:
+            logging.info(
+                f"Quick deploy: game phiên bản {self.version.describe()} chưa được "
+                f"kiểm chứng (các bản đã kiểm chứng: {verified_text()}). Vẫn thử xếp "
+                "đội hình bằng Quick deploy, nếu không được bot sẽ kéo thả."
+            )
+
+    def _report_worked(self, count: int) -> None:
+        """Say once that Quick deploy worked on a version that was not verified."""
+        if self._worked_reported or count <= 0:
+            return
+        self._worked_reported = True
+        if self.version is not None and not self.version.verified:
+            logging.info(
+                f"Quick deploy hoạt động với game phiên bản {self.version.describe()} "
+                f"(đã xếp {count} quân) dù chưa nằm trong danh sách đã kiểm chứng."
+            )
+
+    def _remember_unsupported(self, error: QuickDeployError) -> QuickDeployError:
+        """Explain an unsupported game build once and stop searching for it again."""
+        if not isinstance(error, UnsupportedBuild) or error is self._unsupported:
+            return error
+        self._unsupported = UnsupportedBuild(
+            f"game phiên bản {self._version_text()} chưa được Quick deploy hỗ trợ "
+            f"({error}); các bản đã kiểm chứng: {verified_text()}"
+        )
+        return self._unsupported
 
     def _restore_quietly(self) -> None:
         """Try to put the original Quick Deploy back; never raises."""

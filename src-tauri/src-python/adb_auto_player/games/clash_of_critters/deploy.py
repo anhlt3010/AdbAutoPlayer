@@ -34,8 +34,9 @@ from adb_auto_player.games.clash_of_critters.formation import (
 from adb_auto_player.games.clash_of_critters.quick_formation import (
     QuickDeployer,
     QuickDeployError,
+    UnsupportedBuild,
 )
-from adb_auto_player.games.clash_of_critters.tatari_db import TatariDb
+from adb_auto_player.games.clash_of_critters.tatari_api import get_api
 from adb_auto_player.models.geometry import Point
 from adb_auto_player.ocr import RapidOCRBackend
 
@@ -108,6 +109,8 @@ class DeployMixin(Game):
     # Cells of the field that hold a unit (set while a formation is deployed).
     _occupied: set[tuple[int, int]] | None = None
     _quick_deployer: QuickDeployer | None = None
+    # Whether the user was told that this game version has no Quick deploy.
+    _quick_unsupported_told: bool = False
 
     def _get_quick_deployer(self) -> QuickDeployer:
         if self._quick_deployer is None:
@@ -123,10 +126,9 @@ class DeployMixin(Game):
 
     def _get_recognizer(self) -> CardRecognizer:
         if self._recognizer is None:
-            data_root = self.template_dir.parent / "tatari_db"
             config_dir = SettingsLoader.get_app_config_dir()
             self._recognizer = CardRecognizer(
-                TatariDb.load(data_root),
+                get_api().db(),
                 CardTemplateStore(config_dir / TEMPLATE_DIR_NAME),
                 debug_dir=config_dir / UNRECOGNIZED_DIR_NAME,
             )
@@ -391,6 +393,16 @@ class DeployMixin(Game):
                 logging.warning(
                     "Quick deploy could not be confirmed by the counter, "
                     "deploying by drag and drop."
+                )
+            except UnsupportedBuild as error:
+                # The game was updated and its script changed: not a fault of the
+                # user's setup, so tell it once as information.
+                log = logging.debug if self._quick_unsupported_told else logging.info
+                self._quick_unsupported_told = True
+                log(
+                    f"Quick deploy không dùng được: {error}. "
+                    "Bot xếp đội hình bằng kéo thả; hãy cập nhật AdbAutoPlayer khi "
+                    "có bản hỗ trợ phiên bản game mới."
                 )
             except QuickDeployError as error:
                 logging.warning(

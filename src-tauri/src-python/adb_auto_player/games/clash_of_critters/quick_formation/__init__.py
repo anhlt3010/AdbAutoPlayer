@@ -9,12 +9,15 @@ from .errors import (
     UnsupportedBuild,
     UnsupportedLayout,
 )
+from .gameinfo import VERIFIED_VERSIONS, GameVersion, detect_game_version
 from .mapping import TatariMap
 
 __all__ = [
     "BATTLE",
+    "VERIFIED_VERSIONS",
     "DeployResult",
     "GameNotRunning",
+    "GameVersion",
     "QuickDeployError",
     "QuickDeployer",
     "RootUnavailable",
@@ -23,4 +26,5 @@ __all__ = [
     "UnsupportedBuild",
     "UnsupportedLayout",
     "cell_for",
+    "detect_game_version",
 ]

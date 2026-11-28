@@ -26,9 +26,18 @@ mất khi game khởi động lại.
 
 * MuMu (hoặc giả lập) **đã bật root**, lệnh `su -c "..."` chạy được. Nếu root dùng cú pháp khác,
   truyền `su="su 0 sh -c"` (hoặc tương tự) cho `QuickDeployer`.
-* Đã kiểm chứng với game **0.51.1** (gói `com.farlightgames.pgame.gp.vn`) trên **màn chuẩn bị
-  trận thường** (sân 5x5). Hàm `AutoLineup` được kiểm tra hằng số trước khi ghi; nếu game cập
-  nhật làm cấu trúc đổi, module ném `UnsupportedBuild` và **không ghi gì**.
+* Đã kiểm chứng với game **0.51.1** và **0.52.1** (gói `com.farlightgames.pgame.gp.vn`) trên **màn chuẩn bị
+  trận thường** (sân 5x5); danh sách nằm ở `VERIFIED_VERSIONS` trong `gameinfo.py`. Phiên bản game
+  tính theo bản tài nguyên mới nhất (`CombineLpakCatalog.afkarena_v<ver>.<build>.bin` trong
+  `/data/data/<gói>/files`), nếu không có thì theo `versionName` của APK (game cập nhật script Lua
+  mà không đổi APK, ví dụ APK 0.51.1 nhưng tài nguyên 0.52.1).
+* **Game cập nhật thì vẫn được thử.** Patcher không ghi cứng chỉ số hằng số nào: nó tìm hàm
+  `AutoLineup` theo tên (kể cả trong lớp cha, nơi game chuyển hàm đi khi cập nhật), tìm các hằng
+  `OnClickClearAllUnit`, `GetAutoPetList` trong hàm đó, và mượn chuỗi `tid`, `AddUnitToGrid` từ
+  `PresetLineup` (0.52.1) hoặc `BuildAutoLineupGSDict`/`AutoLineupAddUnit` (0.51.1). Thiếu thứ gì
+  thì ném `UnsupportedBuild` và **không ghi gì**; bot log mức info (phiên bản game, lý do, các bản
+  đã kiểm chứng) rồi xếp bằng kéo thả, và không tìm lại cho đến khi game khởi động lại. Nếu bản
+  chưa kiểm chứng chạy được (bộ đếm khác 0) bot cũng log info một lần.
 * **Võ Đường (sân 3x4, tối đa 5 quân) chưa được kiểm chứng**: `deploy(..., layout="dojo")` ném
   `UnsupportedLayout`. Với màn đó hãy giữ nguyên code kéo thả cũ (xem bảng việc còn lại ở
   `research/TODO.md`).
@@ -156,7 +165,7 @@ Các bài kiểm thử chạy offline (thiết bị giả), kiểm tra: tọa đ
 |---|---|
 | `GameNotRunning` | Game chưa chạy. |
 | `RootUnavailable` | `su` không có hoặc cú pháp khác: chỉnh tham số `su=`. |
-| `UnsupportedBuild` | Game đã cập nhật, cấu trúc hàm đổi: quay về kéo thả, cần kiểm chứng lại bản mới. |
+| `UnsupportedBuild` | Game đã cập nhật, cấu trúc hàm đổi: quay về kéo thả. Chạy `python -m quick_formation status` để xem phiên bản, rồi xem bytecode `AutoLineup` của bản mới. |
 | `UnsupportedLayout` | Không phải màn thường (ví dụ Võ Đường). |
 | `UnknownTatari` | Loài chưa có trong bảng: thêm vào file ghi đè. |
 | Kết quả `verified=False` | Game không ở màn chuẩn bị trận hoặc OCR không đọc được bộ đếm. |

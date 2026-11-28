@@ -16,6 +16,12 @@ _LUA_TTHREAD = 8
 _LUA_TTABLE = 5
 _LUA_TSTRING = 4
 _LUA_TNUMBER = 3
+_LUA_TFUNCTION = 6
+# Keys through which a class table reaches its parent classes (``self:Method()`` finds
+# a method of a parent class through them; the game moves methods between classes
+# when it updates).
+_PARENT_KEYS = ("super", "super1", "__index")
+_MAX_PARENT_DEPTH = 6
 
 
 @dataclass(frozen=True)
@@ -176,6 +182,41 @@ class LuaMemory:
             except (RuntimeError, ValueError):
                 continue
         return out
+
+    def find_function(self, table: dict, name: str) -> dict | None:
+        """Find the method ``name`` of a class table or of one of its parent classes.
+
+        Args:
+            table: The decoded class table (for example the result of ``module``).
+            name: The method name.
+
+        Returns:
+            The function value (``{'address': ...}``), or None if no class has it.
+        """
+        seen: set[int] = set()
+        level = [table]
+        for _ in range(_MAX_PARENT_DEPTH):
+            parents = []
+            for current in level:
+                value = current.get(name)
+                if isinstance(value, dict) and value.get("type") == _LUA_TFUNCTION:
+                    return value
+                for key in _PARENT_KEYS:
+                    parent = current.get(key)
+                    if (
+                        isinstance(parent, dict)
+                        and parent.get("type") == _LUA_TTABLE
+                        and parent["address"] not in seen
+                    ):
+                        seen.add(parent["address"])
+                        try:
+                            parents.append(self.table(parent["address"]))
+                        except (RuntimeError, ValueError):
+                            continue
+            if not parents:
+                return None
+            level = parents
+        return None
 
     def proto_at(self, proto_addr: int) -> Proto:
         """Decode the function prototype stored at ``proto_addr``."""

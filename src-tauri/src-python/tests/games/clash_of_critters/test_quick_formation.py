@@ -189,6 +189,8 @@ class NoRootTests(unittest.TestCase):
 
     def test_failed_install_restores_the_original(self):
         deployer = QuickDeployer(lambda cmd: b"", lambda: None)
+        deployer._memory = unittest.mock.MagicMock()
+        deployer._memory.attach.return_value = 1
         deployer._patcher = unittest.mock.MagicMock()
         deployer._patcher.install.side_effect = RuntimeError("write did not stick")
         with self.assertRaises(QuickDeployError):

@@ -16,7 +16,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import QuickDeployer, QuickDeployError
+from . import VERIFIED_VERSIONS, QuickDeployer, QuickDeployError
 
 # "Triển Khai Nhanh" on the 1080x1920 preparation screen.
 QUICK_DEPLOY_POINT = (390, 1800)
@@ -58,6 +58,15 @@ def main(argv: list[str] | None = None) -> int:
     deployer = QuickDeployer(shell, press, state_dir=Path.cwd())
     try:
         if args.command == "status":
+            version = deployer.game_version()
+            if version is None:
+                print("game version: unknown")
+            else:
+                print(
+                    f"game version: {version.describe()} "
+                    f"({'verified' if version.verified else 'NOT verified'}; "
+                    f"verified versions: {', '.join(VERIFIED_VERSIONS)})"
+                )
             print(
                 "AutoLineup is original"
                 if deployer.is_original()

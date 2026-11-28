@@ -48,6 +48,10 @@ class DeviceMemory:
     def _root(self, command: str) -> str:
         return _text(self._shell(f'{self._su} "{command}"'))
 
+    def run_root(self, command: str) -> str:
+        """Run a shell command as root and return its output as text."""
+        return self._root(command)
+
     def attach(self) -> int:
         """Find the game process and its memory map; returns the pid."""
         out = _text(self._shell(f"pidof {self.package}")).strip().split()
