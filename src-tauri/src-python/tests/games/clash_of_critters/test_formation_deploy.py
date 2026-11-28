@@ -121,6 +121,29 @@ def test_units_reach_the_deployer():
     ]
 
 
+def test_default_deployer_targets_the_game_display_before_tapping():
+    controller = MagicMock()
+    with (
+        patch.object(formation_deploy, "AdbController", return_value=controller),
+        patch.object(formation_deploy, "QuickDeployer") as deployer_class,
+        patch.object(formation_deploy.SettingsLoader, "get_app_config_dir"),
+        patch.object(
+            formation_deploy._InputMixin,
+            "_apply_vertical_offset",
+            side_effect=lambda point: point,
+        ),
+    ):
+        formation_deploy._default_make_deployer(lambda: 3)
+        press = deployer_class.call_args.kwargs["press_quick_deploy"]
+        press()
+
+    controller.resolve_display_targeting.assert_called_once_with(
+        formation_deploy._PACKAGE_NAME_PREFIXES
+    )
+    names = [call[0] for call in controller.method_calls]
+    assert names.index("resolve_display_targeting") < names.index("tap")
+
+
 def test_read_deployed_counter():
     with _ocr_reading("Đã triển khai: 7/15"):
         assert read_deployed_counter(_grab()) == 7

@@ -19,6 +19,7 @@ from adb_auto_player.games.clash_of_critters.deploy import (
     _QUICK_DEPLOY_POINT,
 )
 from adb_auto_player.games.clash_of_critters.formation_view import (
+    _PACKAGE_NAME_PREFIXES,
     _ocr,
     _scaled,
     grab_screenshot,
@@ -79,6 +80,8 @@ def _default_make_deployer(
     read_counter: Callable[[], int | None],
 ) -> QuickDeployer:
     controller = AdbController()
+    # On a multi-display emulator the tap must go to the display of the game.
+    controller.resolve_display_targeting(_PACKAGE_NAME_PREFIXES)
     return QuickDeployer(
         shell=lambda command: controller.d.shell(command, encoding=None),
         press_quick_deploy=lambda: controller.tap(
