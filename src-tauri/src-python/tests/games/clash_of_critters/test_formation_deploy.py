@@ -25,6 +25,13 @@ UNITS = [
 ]
 
 
+@pytest.fixture(autouse=True)
+def _fresh_deployer_cache():
+    formation_deploy._DEPLOYER_CACHE.clear()
+    yield
+    formation_deploy._DEPLOYER_CACHE.clear()
+
+
 def _grab() -> np.ndarray:
     return np.zeros((1920, 1080, 3), np.uint8)
 
@@ -142,6 +149,78 @@ def test_default_deployer_targets_the_game_display_before_tapping():
     )
     names = [call[0] for call in controller.method_calls]
     assert names.index("resolve_display_targeting") < names.index("tap")
+
+
+def test_ocr_error_in_the_pre_check_is_a_failed_status():
+    deployer = MagicMock()
+    make_deployer = MagicMock(return_value=deployer)
+    with patch.object(formation_deploy, "_ocr", side_effect=RuntimeError("models")):
+        response = quick_deploy_formation(
+            UNITS, grab=_grab, make_deployer=make_deployer
+        )
+
+    assert response.status == "failed"
+    assert response.message is not None
+    assert "models" in response.message
+    make_deployer.assert_not_called()
+
+
+def test_screenshot_failing_after_the_press_is_unverified_not_failed():
+    shots = []
+
+    def grab() -> np.ndarray:
+        shots.append(1)
+        if len(shots) > 1:
+            raise RuntimeError("gone")
+        return _grab()
+
+    captured = {}
+    deployer = MagicMock()
+    deployer.deploy.return_value = DeployResult(0, 2, verified=False)
+
+    def make_deployer(read_counter):
+        captured["read"] = read_counter
+        return deployer
+
+    with _ocr_reading("3/15"):
+        response = quick_deploy_formation(UNITS, grab=grab, make_deployer=make_deployer)
+        assert captured["read"]() is None
+
+    assert response.status == "unverified"
+
+
+def test_default_deployer_is_built_once_and_reads_the_latest_counter():
+    with (
+        patch.object(formation_deploy, "AdbController") as controller_class,
+        patch.object(formation_deploy, "QuickDeployer") as deployer_class,
+        patch.object(formation_deploy.SettingsLoader, "get_app_config_dir"),
+    ):
+        first = formation_deploy._default_make_deployer(lambda: 1)
+        second = formation_deploy._default_make_deployer(lambda: 2)
+        reader = deployer_class.call_args.kwargs["read_deployed_count"]
+
+        assert first is second
+        controller_class.assert_called_once()
+        deployer_class.assert_called_once()
+        assert reader() == 2
+
+        formation_deploy._forget_deployer()
+        formation_deploy._default_make_deployer(lambda: 3)
+        assert deployer_class.call_count == 2
+
+
+def test_failed_deploy_forgets_the_cached_deployer():
+    with (
+        patch.object(formation_deploy, "AdbController"),
+        patch.object(formation_deploy, "QuickDeployer") as deployer_class,
+        patch.object(formation_deploy.SettingsLoader, "get_app_config_dir"),
+        _ocr_reading("3/15"),
+    ):
+        deployer_class.return_value.deploy.side_effect = RootUnavailable("r")
+        response = quick_deploy_formation(UNITS, grab=_grab)
+
+    assert response.status == "failed"
+    assert formation_deploy._DEPLOYER_CACHE == {}
 
 
 def test_read_deployed_counter():

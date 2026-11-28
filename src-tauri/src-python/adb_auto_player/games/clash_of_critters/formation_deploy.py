@@ -7,6 +7,7 @@ counter of the preparation screen can be read first.
 
 import logging
 from collections.abc import Callable
+from pathlib import Path
 from typing import Literal
 
 import numpy as np
@@ -76,20 +77,48 @@ def read_deployed_counter(screenshot: np.ndarray) -> int | None:
     return int(match.group(1)) if match else None
 
 
+# One deployer per profile (its settings folder): building it attaches to the device
+# and detects the game version, which should not repeat on every press. It reads the
+# counter through the function of the latest call.
+_DEPLOYER_CACHE: dict[Path, tuple[QuickDeployer, list[Callable[[], int | None]]]] = {}
+
+
+def _forget_deployer() -> None:
+    """Drop the cached deployers so the next press connects to the device again."""
+    _DEPLOYER_CACHE.clear()
+
+
 def _default_make_deployer(
     read_counter: Callable[[], int | None],
 ) -> QuickDeployer:
+    key = SettingsLoader.get_app_config_dir()
+    cached = _DEPLOYER_CACHE.get(key)
+    if cached is not None:
+        cached[1][0] = read_counter
+        return cached[0]
     controller = AdbController()
     # On a multi-display emulator the tap must go to the display of the game.
     controller.resolve_display_targeting(_PACKAGE_NAME_PREFIXES)
-    return QuickDeployer(
+    reader = [read_counter]
+    deployer = QuickDeployer(
         shell=lambda command: controller.d.shell(command, encoding=None),
         press_quick_deploy=lambda: controller.tap(
             _InputMixin._apply_vertical_offset(_QUICK_DEPLOY_POINT)
         ),
-        read_deployed_count=read_counter,
-        state_dir=SettingsLoader.get_app_config_dir(),
+        read_deployed_count=lambda: reader[0](),
+        state_dir=key,
     )
+    _DEPLOYER_CACHE[key] = (deployer, reader)
+    return deployer
+
+
+def _counter_or_none(grab: Callable[[], np.ndarray]) -> int | None:
+    """Read the counter after the press; a failed screenshot only means "unknown"."""
+    try:
+        return read_deployed_counter(grab())
+    except Exception as error:
+        logging.debug(f"Quick deploy could not read the counter: {error!r}")
+        return None
 
 
 def _answer(result: DeployResult) -> QuickDeployResponse:
@@ -124,17 +153,19 @@ def quick_deploy_formation(
     except Exception as error:
         logging.debug(f"Quick deploy could not take a screenshot: {error!r}")
         return QuickDeployResponse(status="no_device")
-    if read_deployed_counter(screenshot) is None:
-        return QuickDeployResponse(status="not_on_preparation")
     try:
+        if read_deployed_counter(screenshot) is None:
+            return QuickDeployResponse(status="not_on_preparation")
         deployer = (make_deployer or _default_make_deployer)(
-            lambda: read_deployed_counter(grab())
+            lambda: _counter_or_none(grab)
         )
         return _answer(deployer.deploy(units))
     except (UnsupportedBuild, UnsupportedLayout) as error:
         return QuickDeployResponse(status="unsupported", message=str(error))
     except QuickDeployError as error:
+        _forget_deployer()
         return QuickDeployResponse(status="failed", message=str(error))
     except Exception as error:
         logging.warning(f"Quick deploy failed: {error!r}")
+        _forget_deployer()
         return QuickDeployResponse(status="failed", message=str(error))

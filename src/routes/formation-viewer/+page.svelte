@@ -158,6 +158,8 @@
     if (deploying || !current) {
       return;
     }
+    // The formation the press is for; a late answer must not show under another.
+    const shown = current;
     deploying = true;
     deployMessage = null;
     try {
@@ -169,6 +171,9 @@
           tatari_id,
         })),
       });
+      if (current !== shown) {
+        return;
+      }
       const counts = {
         count: String(result.count ?? 0),
         needed: String(result.needed ?? 0),
@@ -210,9 +215,11 @@
           deployMessage = $t("Quick deploy failed: {{message}}", { message });
       }
     } catch (error) {
-      deployMessage = $t("Quick deploy failed: {{message}}", {
-        message: String(error),
-      });
+      if (current === shown) {
+        deployMessage = $t("Quick deploy failed: {{message}}", {
+          message: String(error),
+        });
+      }
     } finally {
       deploying = false;
     }
