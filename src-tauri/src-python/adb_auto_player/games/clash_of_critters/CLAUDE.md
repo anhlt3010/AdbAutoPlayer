@@ -7,7 +7,7 @@ Game module for Clash of Critters (`com.farlightgames.pgame.gp.vn`, base resolut
 | Category | Commands |
 | --- | --- |
 | Battle | `auto_battle` (Tự Động Chiến Đấu) |
-| Events | `artifact_adventure` (Phiêu Lưu Cổ Vật), `artifact_adventure_limited` (Phiêu Lưu Cổ Vật Giới Hạn), `zobo_hunt` (Săn Bắn Zobo), `fishing_contest` (Cuộc Thi Câu Cá) |
+| Events | `artifact_adventure` (Phiêu Lưu Cổ Vật), `artifact_adventure_limited` (Phiêu Lưu Cổ Vật Giới Hạn), `zobo_hunt` (Săn Bắn Zobo), `fishing_contest` (Cuộc Thi Câu Cá), `treasure_hunt` (Truy Tìm Kho Báu, only opens the event screen so far; icon `treasure_hunt_icon.png` (x 918-1040, y 548-612 of the pinball screen, badge and countdown excluded), title `treasure_hunt_title.png` (x 300-780, y 38-98): if the title is shown the pinball step is skipped, and after the tap the title confirms the screen opened) |
 | Chế Độ | `badge_dojo` (Võ Đường Huy Hiệu) |
 
 ## Auto Battle (Battle category)

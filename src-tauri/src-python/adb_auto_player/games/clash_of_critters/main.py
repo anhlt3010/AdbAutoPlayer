@@ -29,6 +29,13 @@ ZOBO_HUNT_ICON = "zobo_hunt_icon.png"
 # head and eye only: the rod count bubble, the number and the "ends in N days" label
 # change.
 FISHING_CONTEST_ICON = "fishing_contest_icon.png"
+# Treasure bag card of the Treasure Hunt event ("Truy Tìm Kho Báu") on the pinball
+# screen. Cropped to the gold and the red bag only: the badge with the number and the
+# countdown below the picture change.
+TREASURE_HUNT_ICON = "treasure_hunt_icon.png"
+# "Truy Tìm Kho Báu" title of the event screen (x 300-780, y 38-98); the countdown
+# below it changes.
+TREASURE_HUNT_TITLE = "treasure_hunt_title.png"
 # "Cuộc Thi Câu Cá" title of the event screen.
 FISHING_CONTEST_TITLE = "fishing_contest_title.png"
 # "người chơi trên" text of the catch result screen ("Đánh bại N% người chơi trên
@@ -536,6 +543,35 @@ class ClashOfCritters(BadgeDojoMixin):
         else:
             logging.info("Already on Fishing Contest screen.")
         self._run_fishing_contest()
+
+    @register_command(
+        gui=GUIMetadata(
+            label="Truy Tìm Kho Báu",
+            category="Events",
+            tooltip=(
+                "Treasure Hunt event: opens the event screen from the pinball "
+                "screen (further steps not implemented yet)."
+            ),
+        )
+    )
+    def treasure_hunt(self) -> None:
+        self.open_eyes(device_streaming=False)
+        if self.find_any_template([TREASURE_HUNT_TITLE]) is None:
+            self._open_pinball_screen()
+            icon = self.wait_for_template(
+                TREASURE_HUNT_ICON,
+                timeout=_EVENT_ICON_TIMEOUT_SECONDS,
+                timeout_message="Treasure Hunt icon not found on Pinball screen.",
+            )
+            logging.info("Opening Truy Tìm Kho Báu.")
+            self.tap(icon, log=False)
+            self.wait_for_template(
+                TREASURE_HUNT_TITLE,
+                timeout=_EVENT_ICON_TIMEOUT_SECONDS,
+                timeout_message="Treasure Hunt screen did not open.",
+            )
+        else:
+            logging.info("Already on Truy Tìm Kho Báu screen.")
 
     @register_command(
         gui=GUIMetadata(
