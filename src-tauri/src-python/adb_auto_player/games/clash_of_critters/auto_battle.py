@@ -296,7 +296,12 @@ class AutoBattleMixin(DeployMixin):
         if stage == self._plan_stage and self._plan_steps is not None:
             return
         formations = load_formations(get_api(), stage)
-        steps: list[Formation | None] = [] if is_boss else [None]
+        # The game's own Quick Deploy is only a first try: with the formation quick
+        # deploy (root) the prepared formations cost one press, so it is skipped.
+        skip_game_quick = is_boss or (
+            bool(formations) and self._quick_formation_available()
+        )
+        steps: list[Formation | None] = [] if skip_game_quick else [None]
         steps.extend(formations)
         if not steps:
             logging.warning(f"No formation for stage {stage}, using Quick Deploy.")

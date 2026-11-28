@@ -77,6 +77,7 @@ def bot() -> MagicMock:
     game._read_stage = MagicMock(return_value=NORMAL)
     game._deploy_formation = MagicMock(return_value=DeployResult(15, 15))
     game._read_deployed_count = MagicMock(return_value=15)
+    game._quick_formation_available = MagicMock(return_value=False)
     game.find_any_template = MagicMock(return_value=None)
     game.template_dir = MagicMock()
     game._screens: set[str] = set()
@@ -209,6 +210,28 @@ def test_normal_stage_uses_quick_deploy_once_then_fights(bot: MagicMock) -> None
     bot._auto_battle_step()
     bot._auto_battle_step()
     assert _tapped(bot) == [QUICK_DEPLOY_BUTTON, FIGHT_BUTTON, FIGHT_BUTTON]
+    bot._deploy_formation.assert_not_called()
+
+
+def test_normal_stage_skips_the_game_quick_deploy_when_the_formation_quick_deploy_works(
+    bot: MagicMock,
+) -> None:
+    bot._quick_formation_available.return_value = True
+    _show(bot, QUICK_DEPLOY_BUTTON, FIGHT_BUTTON)
+    bot._auto_battle_step()
+    assert QUICK_DEPLOY_BUTTON not in _tapped(bot)
+    assert _tapped(bot) == [FIGHT_BUTTON]
+    bot._deploy_formation.assert_called_once()
+
+
+def test_stage_without_formation_keeps_the_game_quick_deploy(
+    bot: MagicMock, a_formation: MagicMock
+) -> None:
+    bot._quick_formation_available.return_value = True
+    a_formation.return_value = ()
+    _show(bot, QUICK_DEPLOY_BUTTON, FIGHT_BUTTON)
+    bot._auto_battle_step()
+    assert _tapped(bot) == [QUICK_DEPLOY_BUTTON]
     bot._deploy_formation.assert_not_called()
 
 

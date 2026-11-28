@@ -177,6 +177,28 @@ class QuickDeployer:
         self._report_worked(count)
         return DeployResult(count, len(cells))
 
+    def available(self) -> bool:
+        """Tell whether a formation can be put on the field with the quick deploy.
+
+        Read-only for the game: it attaches (root needed), reads the version and finds
+        the function to rewrite, but writes nothing into the game's memory.
+
+        Returns:
+            False when there is no root, the build is unsupported or the memory
+            cannot be read.
+        """
+        try:
+            self._prepare()
+            self._patcher.resolve()
+        except QuickDeployError as error:
+            self._remember_unsupported(error)
+            logging.debug(f"Quick deploy is not available: {error}")
+            return False
+        except _UNEXPECTED_ERRORS as error:
+            logging.debug(f"Quick deploy is not available: {error!r}")
+            return False
+        return True
+
     def game_version(self) -> GameVersion | None:
         """Attach to the game and return its version (read once per game process)."""
         pid = self._memory.attach()

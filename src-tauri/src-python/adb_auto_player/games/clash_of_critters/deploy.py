@@ -124,6 +124,16 @@ class DeployMixin(Game):
             )
         return self._quick_deployer
 
+    def _quick_formation_available(self) -> bool:
+        """Tell whether `_deploy_formation` can use the quick deploy (read-only)."""
+        if self._layout is not BATTLE_LAYOUT:
+            return False
+        try:
+            return self._get_quick_deployer().available()
+        except (OSError, AttributeError, RuntimeError) as error:
+            logging.debug(f"Quick deploy check failed: {error!r}")
+            return False
+
     def _get_recognizer(self) -> CardRecognizer:
         if self._recognizer is None:
             config_dir = SettingsLoader.get_app_config_dir()

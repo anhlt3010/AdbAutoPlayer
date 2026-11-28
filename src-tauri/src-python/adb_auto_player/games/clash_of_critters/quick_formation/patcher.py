@@ -319,6 +319,10 @@ class FormationPatcher:
         self._save_state(state)
 
     # -- public API ----------------------------------------------------------------
+    def resolve(self) -> None:
+        """Find ``AutoLineup`` without changing the game (raises when it cannot)."""
+        self._resolve()
+
     def install(self, cells: list[tuple[int, int, int]]) -> int:
         """Rewrite ``AutoLineup`` for these ``(tid, x, y)`` cells; returns the code size."""
         if len(cells) > MAX_CELLS:
