@@ -357,6 +357,7 @@ def load_formation_view(
     api: TatariApi | None = None,
     mode: ViewMode = "battle",
     element: str | None = None,
+    refresh: bool = False,
 ) -> FormationViewResponse:
     """Find the prepared formations of a stage typed by the user or read from screen.
 
@@ -371,11 +372,15 @@ def load_formation_view(
             earlier answer already knows it. A typed stage without it answers
             "element_unreadable". A screenshot reads the element from the tray
             first; the given one is only the fallback when the tray is unreadable.
+        refresh: True (the refresh button) makes the API client ask the server
+            again even when its copy is younger than ``MEMO_SECONDS``.
 
     Returns:
         The formations, or a status telling why none can be shown.
     """
     api = api or get_api()
+    if refresh:
+        api.forget_memo()
     if mode == "dojo":
         return _load_dojo_view(stage_text, grab, api, element)
     if stage_text is not None:

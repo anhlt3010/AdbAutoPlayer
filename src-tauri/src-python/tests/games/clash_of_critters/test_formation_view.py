@@ -228,6 +228,26 @@ def test_formation_with_only_bad_units_gives_no_formation() -> None:
     assert response.stage == "15-1"
 
 
+def test_refresh_makes_the_api_forget_its_memo() -> None:
+    api = MagicMock()
+    api.stage.return_value = None
+    api.db.return_value = TatariDb([])
+    load_formation_view("15-1", grab=_no_grab, api=api)
+    api.forget_memo.assert_not_called()
+    load_formation_view("15-1", grab=_no_grab, api=api, refresh=True)
+    api.forget_memo.assert_called_once_with()
+
+
+def test_refresh_also_applies_to_the_dojo_view() -> None:
+    api = MagicMock()
+    api.dojo_stage.return_value = None
+    api.db.return_value = TatariDb([])
+    load_formation_view(
+        "4-3", grab=_no_grab, api=api, mode="dojo", element="grass", refresh=True
+    )
+    api.forget_memo.assert_called_once_with()
+
+
 def test_screen_stage_comes_from_the_capture(real_api: TatariApi) -> None:
     response = load_formation_view(
         None, grab=_grab_of("battle_screen.png"), api=real_api

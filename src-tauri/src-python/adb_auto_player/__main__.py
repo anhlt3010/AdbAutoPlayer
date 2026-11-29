@@ -606,6 +606,7 @@ class FormationViewBody(ProfileContext):
     stage: str | None = None
     mode: ViewMode = "battle"
     element: str | None = None
+    refresh: bool = False
 
 
 @tauri_profile_aware_command
@@ -625,7 +626,10 @@ async def get_formation_view(
         _executor,
         lambda: ctx.run(
             lambda: load_formation_view(
-                body.stage, mode=body.mode, element=body.element
+                body.stage,
+                mode=body.mode,
+                element=body.element,
+                refresh=body.refresh,
             )
         ),
     )

@@ -108,6 +108,20 @@ def test_a_long_running_process_asks_the_server_again(tmp_path: Path) -> None:
     assert server.sent == [None, '"v1"', '"v2"']
 
 
+def test_forgetting_the_memo_asks_the_server_at_once(tmp_path: Path) -> None:
+    now = [0.0]
+    server = _EtagServer("api/stages/5-7", STAGE_DATA)
+    api = TatariApi(tmp_path, base_url=BASE, fetch_json=server, clock=lambda: now[0])
+    assert api.stage(StageId(5, 7)) == STAGE_DATA
+    server.data = {"stage": "5-7", "formations": [{"units": []}]}
+    server.version = 2
+    now[0] = 1.0  # far below MEMO_SECONDS
+    assert api.stage(StageId(5, 7)) == STAGE_DATA  # still memoised
+    api.forget_memo()
+    assert api.stage(StageId(5, 7)) == server.data  # asked again, with the ETag
+    assert server.sent == [None, '"v1"']
+
+
 def test_a_new_process_asks_the_server_again(tmp_path: Path) -> None:
     _api(tmp_path, _stage_server()).stage(StageId(5, 7))
     changed = {"stage": "5-7", "formations": [{"units": []}]}

@@ -20,6 +20,7 @@ export type ProfileIndex2 = number
 export type Stage = (string | null)
 export type Mode = ("battle" | "dojo")
 export type Element = (string | null)
+export type Refresh = boolean
 export type Status = ("ok" | "no_device" | "stage_unreadable" | "stage_invalid" | "no_formation" | "element_unreadable")
 export type Stage1 = (string | null)
 export type Level = (number | null)
@@ -204,6 +205,7 @@ profile_index: ProfileIndex2
 stage?: Stage
 mode?: Mode
 element?: Element
+refresh?: Refresh
 [k: string]: unknown
 }
 /**

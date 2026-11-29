@@ -174,6 +174,14 @@ class TatariApi:
         """Return the file of a Võ Đường stage (None if it has no data)."""
         return self._json(f"api/dojo/{element}/{stage}")
 
+    def forget_memo(self) -> None:
+        """Drop the in-memory answers so the next read asks the server again.
+
+        The ETag still travels with the request: a 304 keeps the cached file, a
+        200 replaces it.
+        """
+        self._memo.clear()
+
     def db(self) -> TatariDb:
         """Return the tatari database, downloading missing sprites once.
 

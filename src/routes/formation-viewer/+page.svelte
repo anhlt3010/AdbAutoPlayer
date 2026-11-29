@@ -93,8 +93,15 @@
     }
   });
 
-  /** Load a typed stage, or read the stage from the device screen when null. */
-  async function load(stage: string | null) {
+  /**
+   * Load a typed stage, or read the stage from the device screen when null.
+   * `refresh` makes the API be asked again even if its copy is under 30 s old.
+   */
+  async function load(
+    stage: string | null,
+    refresh = false,
+    keepFormation = false,
+  ) {
     const request = ++latestRequest;
     loading = true;
     loadingTyped = stage !== null;
@@ -105,6 +112,7 @@
         stage,
         mode,
         element,
+        refresh,
       });
       if (request !== latestRequest) {
         return;
@@ -116,7 +124,10 @@
       }
       problem = result.status === "ok" ? null : result.status;
       view = result.status === "ok" ? result : null;
-      formationIndex = 0;
+      // A reload on focus keeps the formation the user was looking at.
+      formationIndex = keepFormation
+        ? Math.min(formationIndex, Math.max(result.formations.length - 1, 0))
+        : 0;
       answeredStage = result.stage ?? "";
       if (result.stage && !inputDirty) {
         stageInput = result.stage;
@@ -262,7 +273,33 @@
     }
   }
 
+  // Focus events closer than this are ignored (alt-tab back and forth).
+  const FOCUS_RELOAD_MIN_MS = 5000;
+  let lastFocusReload = 0;
+
+  /**
+   * The window got the focus back: ask the API again for the stage on show, so a
+   * formation added on the server meanwhile appears without pressing refresh.
+   * It never reads the device screen, and leaves a typed-but-unsent stage alone.
+   */
+  function reloadOnFocus() {
+    const now = Date.now();
+    if (
+      tab !== "formation" ||
+      loading ||
+      deploying ||
+      !answeredStage ||
+      stageInput.trim() !== answeredStage ||
+      now - lastFocusReload < FOCUS_RELOAD_MIN_MS
+    ) {
+      return;
+    }
+    lastFocusReload = now;
+    void load(answeredStage, true, true);
+  }
+
   onMount(() => {
+    window.addEventListener("focus", reloadOnFocus);
     const params = new URLSearchParams(window.location.search);
     profileIndex = Number(params.get("profile") ?? "0") || 0;
     if (params.get("mode") === "dojo") {
@@ -300,6 +337,7 @@
     void load(null);
 
     return () => {
+      window.removeEventListener("focus", reloadOnFocus);
       unlisten?.();
       unlistenTab?.();
     };
@@ -390,7 +428,7 @@
       class="icon-btn"
       onclick={() => {
         cardsReload++;
-        void load(null);
+        void load(null, true);
       }}
       title={$t("Refresh (read the screen)")}
       aria-label={$t("Refresh (read the screen)")}>⟳</button
