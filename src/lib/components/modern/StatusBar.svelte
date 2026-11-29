@@ -33,8 +33,15 @@
   }: Props = $props();
 
   const profile = $derived(profiles.states[profiles.active]);
+  // No state event yet: the first device/game detection is still running.
   const status = $derived(
-    profile?.device_id ? (profile.active_task ? "running" : "idle") : "offline",
+    !profile
+      ? "detecting"
+      : profile.device_id
+        ? profile.active_task
+          ? "running"
+          : "idle"
+        : "offline",
   );
 
   const dotColor = $derived(
@@ -42,6 +49,7 @@
       running: "var(--ok)",
       idle: "var(--warn)",
       offline: "var(--text-4)",
+      detecting: "var(--text-4)",
     }[status],
   );
 
@@ -50,6 +58,7 @@
       running: $t("Running"),
       idle: $t("Idle"),
       offline: $t("Offline"),
+      detecting: $t("Detecting…"),
     }[status],
   );
 </script>
@@ -115,7 +124,9 @@
         "Profile"}</span
     >
     <span class="sep">·</span>
-    <span class="device-id">{profile?.device_id || $t("no device")}</span>
+    <span class="device-id"
+      >{profile?.device_id || (profile ? $t("no device") : "…")}</span
+    >
     <span class="sep-alt">·</span>
     <span class="status-label">{statusText}</span>
   </div>

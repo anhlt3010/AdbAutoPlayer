@@ -12,6 +12,9 @@
   let { onStop, activeTaskButton }: Props = $props();
 
   const profile = $derived(profiles.states[profiles.active]);
+  // No state event has arrived yet: the first device/game detection is still
+  // running (slow right after a fresh install, when ADB has to start up).
+  const detecting = $derived(!profile);
   const gameTitle = $derived(profile?.game_menu?.game_title);
   const activeTask = $derived(profile?.active_task);
   const displayTaskName = $derived(
@@ -66,17 +69,29 @@
     </div>
     <div class="content">
       <div class="meta">
-        {gameTitle ? $t(gameTitle) : $t("No game detected")}
+        {#if detecting}
+          {$t("Detecting…")}
+        {:else}
+          {gameTitle ? $t(gameTitle) : $t("No game detected")}
+        {/if}
       </div>
       <div class="title">
-        {gameTitle
-          ? $t("Pick a task to begin")
-          : $t("Start any supported game")}
+        {#if detecting}
+          {$t("Detecting device and game…")}
+        {:else}
+          {gameTitle
+            ? $t("Pick a task to begin")
+            : $t("Start any supported game")}
+        {/if}
       </div>
       <div class="status">
-        {deviceId
-          ? `${profileName || "Profile"} · ${deviceId}`
-          : $t("No device connected — check ADB settings")}
+        {#if detecting}
+          {$t("This can take a few seconds when the app starts")}
+        {:else}
+          {deviceId
+            ? `${profileName || "Profile"} · ${deviceId}`
+            : $t("No device connected — check ADB settings")}
+        {/if}
       </div>
     </div>
   </div>

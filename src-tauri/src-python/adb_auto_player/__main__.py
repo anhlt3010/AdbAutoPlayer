@@ -41,6 +41,7 @@ import asyncio
 import logging
 import multiprocessing
 import queue
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import copy_context
 from datetime import datetime
@@ -55,6 +56,7 @@ from adb_auto_player.device.adb import AdbClientHelper, AdbController
 from adb_auto_player.device.adb.adb_scanner import (
     scan_emulator_ports as scan_emulator_ports_impl,
 )
+from adb_auto_player.device.adb.adb_warmup import warm_up_adb
 from adb_auto_player.file_loader import SettingsLoader
 from adb_auto_player.games.clash_of_critters.card_teaching import (
     TeachStatus,
@@ -139,6 +141,45 @@ class ProfileContext(BaseModel):
     profile_index: int
 
 
+def _ensure_base_dirs(app_handle: AppHandle) -> tuple[Path, Path]:
+    """Resolve (and cache) the app config dir and the resource dir."""
+    global _base_app_config_dir, _base_resource_dir
+    if not _base_app_config_dir:
+        _base_app_config_dir = Manager.path(app_handle).app_config_dir()
+
+    if not _base_resource_dir:
+        resource_dir = Manager.path(app_handle).resource_dir()
+        # Tauri Dev Mode Path Correction
+        # In Dev mode, resource_dir points to the target/debug directory.
+        # We need to find the project root and navigate to the python source.
+        if "target" in resource_dir.parts:
+            # Find index of 'target' and go one level up to get to 'src-tauri'
+            try:
+                target_idx = resource_dir.parts.index("target")
+                project_root = Path(*resource_dir.parts[:target_idx])
+                resource_dir = (
+                    project_root / "src-tauri" / "src-python" / "adb_auto_player"
+                )
+            except (ValueError, IndexError):
+                pass
+        _base_resource_dir = resource_dir
+
+    return _base_app_config_dir, _base_resource_dir
+
+
+def _start_adb_warm_up(app_handle: AppHandle) -> None:
+    """Start ADB in a background thread while the window is still loading."""
+
+    def run() -> None:
+        try:
+            base_app_config_dir, base_resource_dir = _ensure_base_dirs(app_handle)
+            warm_up_adb(base_app_config_dir, base_resource_dir)
+        except Exception as e:
+            logging.debug(f"ADB warm-up failed: {e}")
+
+    threading.Thread(target=run, name="adb-warm-up", daemon=True).start()
+
+
 def tauri_profile_aware_command(func):
     """Combines @commands.command() and context handling.
 
@@ -147,34 +188,14 @@ def tauri_profile_aware_command(func):
 
     @wraps(func)
     async def wrapper(app_handle: AppHandle, body: ProfileContext, *args, **kwargs):
-        global _base_app_config_dir, _base_resource_dir
         TauriContext.set_app_handle(app_handle)
         if not isinstance(body, ProfileContext):
             raise RuntimeError("body must be of type ProfileContext")
         TauriContext.set_profile_index(body.profile_index)
-        if not _base_app_config_dir:
-            _base_app_config_dir = Manager.path(app_handle).app_config_dir()
+        base_app_config_dir, base_resource_dir = _ensure_base_dirs(app_handle)
 
-        if not _base_resource_dir:
-            _base_resource_dir = Manager.path(app_handle).resource_dir()
-            # Tauri Dev Mode Path Correction
-            # In Dev mode, resource_dir points to the target/debug directory.
-            # We need to find the project root and navigate to the python source.
-            if "target" in _base_resource_dir.parts:
-                # Find index of 'target' and go one level up to get to 'src-tauri'
-                try:
-                    target_idx = _base_resource_dir.parts.index("target")
-                    project_root = Path(*_base_resource_dir.parts[:target_idx])
-                    _base_resource_dir = (
-                        project_root / "src-tauri" / "src-python" / "adb_auto_player"
-                    )
-                except (ValueError, IndexError):
-                    pass
-
-        SettingsLoader.set_app_config_dir(
-            _base_app_config_dir / f"{body.profile_index}"
-        )
-        SettingsLoader.set_resource_dir(_base_resource_dir)
+        SettingsLoader.set_app_config_dir(base_app_config_dir / f"{body.profile_index}")
+        SettingsLoader.set_resource_dir(base_resource_dir)
         try:
             return await func(app_handle, body, *args, **kwargs)
         finally:
@@ -762,6 +783,7 @@ def main() -> int:
             context=context_factory(),
             invoke_handler=commands.generate_handler(portal),
         )
+        _start_adb_warm_up(app.handle())
 
         def handler(event: Event):
             for process in task_processes.values():
