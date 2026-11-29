@@ -8,6 +8,36 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
+import cv2
+import numpy as np
+
+# Templates (cut from real 1080x1920 screens; only the static parts).
+# Hình chiếc loa in the bubble above the "Săn Vàng" button of the pinball screen
+# (x 395-480, y 1685-1765).
+RALLY_MEGAPHONE = "rally_megaphone.png"
+# White X in the bottom bar of the hunt map (x 500-580, y 1810-1880).
+RALLY_MAP_CLOSE = "rally_map_close.png"
+# Labels under a "Tổng Tấn Công" card, text only (the avatar behind them changes).
+RALLY_STATUS_FULL = "rally_status_full.png"  # red "Đã đầy"
+RALLY_STATUS_JOINED = "rally_status_joined.png"  # green "Đã tham gia"
+RALLY_STATUS_WAITING = "rally_status_waiting.png"  # white "Đang chờ"
+# Buttons of the join screen, text only.
+RALLY_JOIN_BUTTON = "rally_join_button.png"  # green "Tham gia"
+RALLY_PENDING_BUTTON = "rally_pending_button.png"  # grey "Chờ chấp thuận"
+
+# The cyan "Tổng Tấn Công!" title of a card. Cards draw it at different sizes, so a
+# template does not fit them all: it is found by colour (OpenCV hue 85-100, bright).
+_TITLE_HUE = (85, 100)
+_TITLE_MIN_SATURATION = 170
+_TITLE_MIN_VALUE = 230
+# The map lies between the top bar and the bottom bar; the HUD sits outside of it.
+_MAP_TOP, _MAP_BOTTOM = 110, 1780
+# The letters are joined into one blob with a dilation of this size.
+_TITLE_JOIN_SIZE = 25
+_TITLE_MIN_AREA = 800
+_TITLE_WIDTH = (140, 200)  # of the joined blob
+_TITLE_HEIGHT = (80, 120)
+
 # View directions of a spiral, in turn: right, down, left, up.
 _SPIRAL_DIRECTIONS = ((1, 0), (0, 1), (-1, 0), (0, -1))
 
@@ -34,6 +64,40 @@ class RallyCard:
     x: int
     y: int
     status: CardStatus
+
+
+def find_card_titles(screenshot: np.ndarray) -> list[tuple[int, int, int, int]]:
+    """Find the "Tổng Tấn Công" titles on the hunt map.
+
+    Args:
+        screenshot: BGR screenshot at 1080x1920.
+
+    Returns:
+        (x, y, width, height) of each title, in no particular order.
+    """
+    hsv = cv2.cvtColor(screenshot, cv2.COLOR_BGR2HSV)
+    hue, saturation, value = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    mask = (
+        (hue >= _TITLE_HUE[0])
+        & (hue <= _TITLE_HUE[1])
+        & (saturation >= _TITLE_MIN_SATURATION)
+        & (value >= _TITLE_MIN_VALUE)
+    ).astype(np.uint8)
+    mask[:_MAP_TOP] = 0
+    mask[_MAP_BOTTOM:] = 0
+    joined = cv2.dilate(
+        mask,
+        cv2.getStructuringElement(cv2.MORPH_RECT, (_TITLE_JOIN_SIZE, _TITLE_JOIN_SIZE)),
+    )
+    _, _, stats, _ = cv2.connectedComponentsWithStats(joined)
+    margin = _TITLE_JOIN_SIZE // 2
+    return [
+        (int(x) + margin, int(y) + margin, int(w) - 2 * margin, int(h) - 2 * margin)
+        for x, y, w, h, area in stats[1:]
+        if area >= _TITLE_MIN_AREA
+        and _TITLE_WIDTH[0] <= w <= _TITLE_WIDTH[1]
+        and _TITLE_HEIGHT[0] <= h <= _TITLE_HEIGHT[1]
+    ]
 
 
 def pick_candidate(cards: Sequence[RallyCard]) -> RallyCard | None:
