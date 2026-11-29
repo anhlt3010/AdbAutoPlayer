@@ -13,3 +13,10 @@ limited_advance_count = 100
 
 [fishing_contest]
 tap_lead_seconds = 0.2
+
+[rally]
+poll_seconds = 2
+rejoin_cooldown_seconds = 60
+screen_timeout_seconds = 15
+idle_limit_seconds = 300
+max_scroll_steps = 8

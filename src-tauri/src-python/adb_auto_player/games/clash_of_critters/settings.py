@@ -14,6 +14,9 @@ AdvanceCount = Annotated[int, Field(ge=1, le=1000)]
 TrayPollSeconds = Annotated[float, Field(ge=0.1, le=5)]
 CardTeachingWaitSeconds = Annotated[int, Field(ge=10, le=3600)]
 TapLeadSeconds = Annotated[float, Field(ge=0.0, le=0.5)]
+RejoinCooldownSeconds = Annotated[int, Field(ge=0, le=3600)]
+ScreenTimeoutSeconds = Annotated[int, Field(ge=5, le=120)]
+ScrollSteps = Annotated[int, Field(ge=0, le=30)]
 
 
 class AutoBattleSettings(BaseModel):
@@ -107,6 +110,47 @@ class FishingContestSettings(BaseModel):
     )
 
 
+class RallySettings(BaseModel):
+    """Settings for the Tự Động Tổng Tấn Công task."""
+
+    poll_seconds: PollIntervalSeconds = Field(
+        default=2,
+        title="Poll Interval (seconds)",
+        description="How often the bot looks for the megaphone while it waits.",
+    )
+    rejoin_cooldown_seconds: RejoinCooldownSeconds = Field(
+        default=60,
+        title="Rejoin Cooldown (seconds)",
+        description=(
+            "Minimum time between two visits of the hunt map. The rally just "
+            "joined can still show as waiting, so without a pause the bot would "
+            "open it again and again."
+        ),
+    )
+    screen_timeout_seconds: ScreenTimeoutSeconds = Field(
+        default=15,
+        title="Screen Timeout (seconds)",
+        description=(
+            "How long the bot waits for a screen (the map, the join screen) "
+            "before it goes back."
+        ),
+    )
+    idle_limit_seconds: IdleLimitSeconds = Field(
+        default=300,
+        title="Idle Limit (seconds)",
+        description="Stop when no known screen was seen for this long.",
+    )
+    max_scroll_steps: ScrollSteps = Field(
+        default=8,
+        title="Max Map Scrolls",
+        description=(
+            "When no open rally is on the visible part of the map, the bot swipes "
+            "the map in a spiral around the start up to this many times to find "
+            "one. 0 = do not scroll."
+        ),
+    )
+
+
 class Settings(TomlSettings):
     """Clash of Critters Settings model."""
 
@@ -118,4 +162,7 @@ class Settings(TomlSettings):
     )
     fishing_contest: FishingContestSettings = Field(
         default_factory=FishingContestSettings, title="Cuộc Thi Câu Cá"
+    )
+    rally: RallySettings = Field(
+        default_factory=RallySettings, title="Tự Động Tổng Tấn Công"
     )
