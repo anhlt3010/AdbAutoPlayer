@@ -39,6 +39,7 @@ export type QuickDeployRow = number
 export type QuickDeployCol = number
 export type QuickDeployTatariId = string
 export type QuickDeployUnits = QuickDeployUnit[]
+export type QuickDeployMode = ("battle" | "dojo")
 export type QuickDeployStatus = ("ok" | "partial" | "unverified" | "no_device" | "not_on_preparation" | "unsupported" | "failed")
 export type QuickDeployCount = number
 export type QuickDeployNeeded = number
@@ -275,6 +276,7 @@ sprite: Sprite
 export interface QuickDeployBody {
 profile_index: QuickDeployProfileIndex
 units: QuickDeployUnits
+mode?: QuickDeployMode
 [k: string]: unknown
 }
 /**

@@ -165,6 +165,7 @@
     try {
       const result = await quickDeployFormation({
         profile_index: profileIndex,
+        mode,
         units: current.units.map(({ row, col, tatari_id }) => ({
           row,
           col,
@@ -376,7 +377,7 @@
       title={$t("Next formation")}
       aria-label={$t("Next formation")}>▶</button
     >
-    {#if mode === "battle" && current}
+    {#if current}
       <button
         class="icon-btn"
         disabled={deploying}

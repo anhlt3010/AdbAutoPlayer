@@ -822,11 +822,24 @@ def test_quick_deploy_error_falls_back_to_drag(bot: MagicMock) -> None:
     bot._deploy_formation_by_drag.assert_called_once_with(formation)
 
 
-def test_dojo_layout_never_uses_quick_deploy(bot: MagicMock) -> None:
+def test_dojo_layout_uses_quick_deploy_with_the_dojo_grid(bot: MagicMock) -> None:
     bot._layout = DOJO_LAYOUT
-    bot._get_quick_deployer = MagicMock()
+    deployer = MagicMock()
+    deployer.deploy.return_value = _quick_result(2, 2)
+    bot._get_quick_deployer = MagicMock(return_value=deployer)
+    bot._deploy_formation_by_drag = MagicMock()
+    formation = Formation(STAGE, (_unit("grass-4-2", 1, 1),))
+    assert bot._deploy_formation(formation) == DeployResult(2, 2)
+    deployer.deploy.assert_called_once_with(formation.units, layout=deploy.DOJO)
+    bot._deploy_formation_by_drag.assert_not_called()
+
+
+def test_dojo_unverified_quick_deploy_falls_back_to_drag(bot: MagicMock) -> None:
+    bot._layout = DOJO_LAYOUT
+    deployer = MagicMock()
+    deployer.deploy.return_value = _quick_result(0, 1, verified=False)
+    bot._get_quick_deployer = MagicMock(return_value=deployer)
     bot._deploy_formation_by_drag = MagicMock(return_value=DeployResult(1, 1))
     formation = Formation(STAGE, (_unit("grass-4-2", 1, 1),))
-    bot._deploy_formation(formation)
-    bot._get_quick_deployer.assert_not_called()
+    assert bot._deploy_formation(formation) == DeployResult(1, 1)
     bot._deploy_formation_by_drag.assert_called_once_with(formation)

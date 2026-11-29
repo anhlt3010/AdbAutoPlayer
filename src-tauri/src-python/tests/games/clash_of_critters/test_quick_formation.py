@@ -65,9 +65,19 @@ class CellTests(unittest.TestCase):
         self.assertEqual(cell_for(5, 1), (1, 1))  # bottom row, left column
         self.assertEqual(cell_for(3, 3), (3, 3))
 
+    def test_dojo_grid(self):
+        # Measured live on the Võ Đường screen: x = col + 1, y = 5 - row.
+        self.assertEqual(cell_for(1, 1, "dojo"), (2, 4))  # top row, left column
+        self.assertEqual(cell_for(4, 3, "dojo"), (4, 1))  # bottom row, right column
+        self.assertEqual(cell_for(2, 2, "dojo"), (3, 3))
+        with self.assertRaises(ValueError):
+            cell_for(5, 1, "dojo")
+        with self.assertRaises(ValueError):
+            cell_for(1, 4, "dojo")
+
     def test_other_layouts_are_refused(self):
         with self.assertRaises(UnsupportedLayout):
-            cell_for(1, 1, "dojo")
+            cell_for(1, 1, "pvp")
         with self.assertRaises(ValueError):
             cell_for(6, 1)
 

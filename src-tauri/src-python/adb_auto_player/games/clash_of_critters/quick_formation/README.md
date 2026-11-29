@@ -38,9 +38,10 @@ mất khi game khởi động lại.
   thì ném `UnsupportedBuild` và **không ghi gì**; bot log mức info (phiên bản game, lý do, các bản
   đã kiểm chứng) rồi xếp bằng kéo thả, và không tìm lại cho đến khi game khởi động lại. Nếu bản
   chưa kiểm chứng chạy được (bộ đếm khác 0) bot cũng log info một lần.
-* **Võ Đường (sân 3x4, tối đa 5 quân) chưa được kiểm chứng**: `deploy(..., layout="dojo")` ném
-  `UnsupportedLayout`. Với màn đó hãy giữ nguyên code kéo thả cũ (xem bảng việc còn lại ở
-  `research/TODO.md`).
+* **Võ Đường (sân 3x4, tối đa 5 quân)** dùng cùng hàm `AutoLineup`: `deploy(..., layout="dojo")`
+  đã kiểm chứng trực tiếp (Võ Đường Thủy 4-1, game 0.52.1, bộ đếm 5/5). Ô của game là
+  `x = cột + 1`, `y = 5 - hàng` (y 1 = hàng dưới cùng, y 4 = hàng trên cùng; y 5 là hàng trung lập,
+  quân đặt vào đó không được nhận).
 * Module không biết bạn có sở hữu loài nào. Loài chưa sở hữu bị bỏ qua và bộ đếm sẽ thấp hơn
   `needed`; khi đó `result.complete` là `False` như code cũ.
 * Cú bấm nút phải rơi đúng màn chuẩn bị trận. Nếu game không ở màn đó, bộ đếm không đọc được và

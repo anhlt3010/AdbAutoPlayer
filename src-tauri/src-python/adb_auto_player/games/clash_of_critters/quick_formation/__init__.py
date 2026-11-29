@@ -1,6 +1,6 @@
 """Instant formation deploy for Clash of Critters (see README.md)."""
 
-from .deployer import BATTLE, DeployResult, QuickDeployer, cell_for
+from .deployer import BATTLE, DOJO, DeployResult, QuickDeployer, cell_for
 from .errors import (
     GameNotRunning,
     QuickDeployError,
@@ -14,6 +14,7 @@ from .mapping import TatariMap
 
 __all__ = [
     "BATTLE",
+    "DOJO",
     "VERIFIED_VERSIONS",
     "DeployResult",
     "GameNotRunning",

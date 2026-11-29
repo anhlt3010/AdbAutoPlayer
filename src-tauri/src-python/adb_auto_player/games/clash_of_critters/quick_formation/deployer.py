@@ -18,6 +18,11 @@ from .patcher import MAX_CELLS, FormationPatcher
 # Verified on the normal battle preparation screen (5 x 5 field): the game's grid has
 # x = column (1 = left) and y = 6 - row (y 5 is the top row).
 BATTLE = "battle"
+# Verified live on the Võ Đường preparation screen (3 columns x 4 rows): the same
+# ``AutoLineup``; the three columns are the game's x 2..4 (x = column + 1) and the rows
+# are y 1 (bottom) to 4, so y = 5 - row. Row y 5 is the neutral row (a unit put there
+# does not register).
+DOJO = "dojo"
 # Raised by the memory and Lua readers when the device does not behave as expected;
 # the deployer turns them into QuickDeployError so callers can fall back to dragging.
 _UNEXPECTED_ERRORS = (
@@ -29,6 +34,8 @@ _UNEXPECTED_ERRORS = (
     struct.error,
 )
 _FIELD = 5
+_DOJO_ROWS = 4
+_DOJO_COLUMNS = 3
 
 
 @dataclass(frozen=True)
@@ -57,9 +64,13 @@ class DeployResult:
 
 def cell_for(row: int, col: int, layout: str = BATTLE) -> tuple[int, int]:
     """Game grid ``(x, y)`` of a formation cell (1-based row from the top, col from the left)."""
+    if layout == DOJO:
+        if not (1 <= row <= _DOJO_ROWS and 1 <= col <= _DOJO_COLUMNS):
+            raise ValueError(f"cell ({row}, {col}) is outside the field")
+        return col + 1, _DOJO_ROWS + 1 - row
     if layout != BATTLE:
         raise UnsupportedLayout(
-            f"layout {layout!r} has not been verified (only {BATTLE!r})"
+            f"layout {layout!r} has not been verified (only {BATTLE!r} and {DOJO!r})"
         )
     if not (1 <= row <= _FIELD and 1 <= col <= _FIELD):
         raise ValueError(f"cell ({row}, {col}) is outside the field")
@@ -131,7 +142,7 @@ class QuickDeployer:
         Args:
             units: Objects (or dicts) with ``row``, ``col`` and ``tatari_id``, for example
                 ``Formation.units``.
-            layout: Screen kind; only ``"battle"`` is supported so far.
+            layout: Screen kind: ``"battle"`` (5x5 field) or ``"dojo"`` (3x4).
 
         Returns:
             The deployment result.

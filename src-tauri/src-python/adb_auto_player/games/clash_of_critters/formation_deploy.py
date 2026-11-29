@@ -14,7 +14,11 @@ import numpy as np
 from adb_auto_player.device.adb import AdbController
 from adb_auto_player.file_loader import SettingsLoader
 from adb_auto_player.game._input_mixin import _InputMixin
-from adb_auto_player.games.clash_of_critters.battle_layout import BATTLE_LAYOUT
+from adb_auto_player.games.clash_of_critters.battle_layout import (
+    BATTLE_LAYOUT,
+    DOJO_LAYOUT,
+    PrepLayout,
+)
 from adb_auto_player.games.clash_of_critters.deploy import (
     _COUNTER_PATTERN,
     _QUICK_DEPLOY_POINT,
@@ -23,9 +27,11 @@ from adb_auto_player.games.clash_of_critters.formation_view import (
     _PACKAGE_NAME_PREFIXES,
     _ocr,
     _scaled,
+    ViewMode,
     grab_screenshot,
 )
 from adb_auto_player.games.clash_of_critters.quick_formation import (
+    DOJO,
     DeployResult,
     QuickDeployer,
     QuickDeployError,
@@ -62,16 +68,19 @@ class QuickDeployResponse(BaseModel):
     message: str | None = None
 
 
-def read_deployed_counter(screenshot: np.ndarray) -> int | None:
+def read_deployed_counter(
+    screenshot: np.ndarray, layout: PrepLayout = BATTLE_LAYOUT
+) -> int | None:
     """Read n from the "Đã triển khai: n/15" counter of the preparation screen.
 
     Args:
         screenshot: BGR screenshot of any size (scaled to 1080x1920 first).
+        layout: The preparation screen (the Võ Đường counter sits elsewhere).
 
     Returns:
         The number of deployed units, or None if the counter is not readable.
     """
-    left, top, right, bottom = BATTLE_LAYOUT.counter_box
+    left, top, right, bottom = layout.counter_box
     crop = _scaled(screenshot)[top:bottom, left:right]
     match = _COUNTER_PATTERN.search(_ocr().extract_text(crop))
     return int(match.group(1)) if match else None
@@ -112,10 +121,12 @@ def _default_make_deployer(
     return deployer
 
 
-def _counter_or_none(grab: Callable[[], np.ndarray]) -> int | None:
+def _counter_or_none(
+    grab: Callable[[], np.ndarray], layout: PrepLayout = BATTLE_LAYOUT
+) -> int | None:
     """Read the counter after the press; a failed screenshot only means "unknown"."""
     try:
-        return read_deployed_counter(grab())
+        return read_deployed_counter(grab(), layout)
     except Exception as error:
         logging.debug(f"Quick deploy could not read the counter: {error!r}")
         return None
@@ -135,6 +146,7 @@ def quick_deploy_formation(
     units: list[QuickDeployUnit],
     grab: Callable[[], np.ndarray] = grab_screenshot,
     make_deployer: Callable[[Callable[[], int | None]], QuickDeployer] | None = None,
+    mode: ViewMode = "battle",
 ) -> QuickDeployResponse:
     """Put a formation on the field of the preparation screen with Quick Deploy.
 
@@ -143,23 +155,29 @@ def quick_deploy_formation(
         grab: Takes one screenshot of the device.
         make_deployer: Builds the deployer from a function that reads the deployed
             counter. Defaults to one on the ADB device of the current profile.
+        mode: "battle" (5x5 field) or "dojo" (Võ Đường, 3x4 field).
 
     Returns:
         A status; "not_on_preparation" when the counter cannot be read (nothing is
         written or tapped then).
     """
+    layout = DOJO_LAYOUT if mode == "dojo" else BATTLE_LAYOUT
     try:
         screenshot = grab()
     except Exception as error:
         logging.debug(f"Quick deploy could not take a screenshot: {error!r}")
         return QuickDeployResponse(status="no_device")
     try:
-        if read_deployed_counter(screenshot) is None:
+        if read_deployed_counter(screenshot, layout) is None:
             return QuickDeployResponse(status="not_on_preparation")
         deployer = (make_deployer or _default_make_deployer)(
-            lambda: _counter_or_none(grab)
+            lambda: _counter_or_none(grab, layout)
         )
-        return _answer(deployer.deploy(units))
+        if mode == "dojo":
+            result = deployer.deploy(units, layout=DOJO)
+        else:
+            result = deployer.deploy(units)
+        return _answer(result)
     except (UnsupportedBuild, UnsupportedLayout) as error:
         return QuickDeployResponse(status="unsupported", message=str(error))
     except QuickDeployError as error:

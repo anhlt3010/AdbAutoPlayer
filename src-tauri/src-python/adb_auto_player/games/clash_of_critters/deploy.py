@@ -32,6 +32,7 @@ from adb_auto_player.games.clash_of_critters.formation import (
     FormationUnit,
 )
 from adb_auto_player.games.clash_of_critters.quick_formation import (
+    DOJO,
     QuickDeployer,
     QuickDeployError,
     UnsupportedBuild,
@@ -375,8 +376,8 @@ class DeployMixin(Game):
     def _deploy_formation(self, formation: Formation) -> DeployResult:
         """Deploy a formation at once, falling back to drag and drop.
 
-        The quick deploy is only used on the normal preparation screen (the Võ Đường
-        layout is not supported) and must be confirmed by the deployed counter.
+        The quick deploy is used on the normal preparation screen and on the Võ Đường
+        one (3x4 field), and must be confirmed by the deployed counter.
 
         Args:
             formation: The formation to deploy.
@@ -384,9 +385,13 @@ class DeployMixin(Game):
         Returns:
             The tatari on the field and how many the formation can have.
         """
-        if self._layout is BATTLE_LAYOUT:
+        if self._layout in (BATTLE_LAYOUT, DOJO_LAYOUT):
             try:
-                result = self._get_quick_deployer().deploy(formation.units)
+                deployer = self._get_quick_deployer()
+                if self._layout is DOJO_LAYOUT:
+                    result = deployer.deploy(formation.units, layout=DOJO)
+                else:
+                    result = deployer.deploy(formation.units)
                 if result.verified:
                     self._deployed_count = result.count
                     return DeployResult(result.count, result.needed)

@@ -10,7 +10,9 @@ from adb_auto_player.games.clash_of_critters.formation_deploy import (
     quick_deploy_formation,
     read_deployed_counter,
 )
+from adb_auto_player.games.clash_of_critters.battle_layout import DOJO_LAYOUT
 from adb_auto_player.games.clash_of_critters.quick_formation import (
+    DOJO,
     DeployResult,
     GameNotRunning,
     RootUnavailable,
@@ -42,7 +44,7 @@ def _ocr_reading(text: str):
     return patch.object(formation_deploy, "_ocr", return_value=ocr)
 
 
-def _run(deploy_result=None, deploy_error=None, text="3/15", grab=_grab):
+def _run(deploy_result=None, deploy_error=None, text="3/15", grab=_grab, mode="battle"):
     deployer = MagicMock()
     if deploy_error is not None:
         deployer.deploy.side_effect = deploy_error
@@ -50,7 +52,9 @@ def _run(deploy_result=None, deploy_error=None, text="3/15", grab=_grab):
         deployer.deploy.return_value = deploy_result
     make_deployer = MagicMock(return_value=deployer)
     with _ocr_reading(text):
-        response = quick_deploy_formation(UNITS, grab=grab, make_deployer=make_deployer)
+        response = quick_deploy_formation(
+            UNITS, grab=grab, make_deployer=make_deployer, mode=mode
+        )
     return response, deployer, make_deployer
 
 
@@ -60,6 +64,36 @@ def test_counter_unreadable_does_nothing():
     assert response.status == "not_on_preparation"
     make_deployer.assert_not_called()
     deployer.deploy.assert_not_called()
+
+
+def test_dojo_mode_deploys_with_the_dojo_grid_and_its_counter():
+    response, deployer, _ = _run(DeployResult(5, 5), mode="dojo")
+
+    assert response.status == "ok"
+    deployer.deploy.assert_called_once_with(UNITS, layout=DOJO)
+
+
+def test_dojo_mode_reads_the_counter_in_the_dojo_box():
+    boxes = []
+
+    def scaled(shot):
+        return np.zeros((1920, 1080, 3), np.uint8)
+
+    with (
+        patch.object(formation_deploy, "_scaled", side_effect=scaled),
+        _ocr_reading("3/5") as ocr,
+    ):
+        read_deployed_counter(_grab(), DOJO_LAYOUT)
+        crop = ocr.return_value.extract_text.call_args.args[0]
+        boxes.append(crop.shape[:2])
+    left, top, right, bottom = DOJO_LAYOUT.counter_box
+    assert boxes == [(bottom - top, right - left)]
+
+
+def test_battle_mode_keeps_the_default_grid():
+    _, deployer, _ = _run(DeployResult(5, 5))
+
+    deployer.deploy.assert_called_once_with(UNITS)
 
 
 def test_no_device():

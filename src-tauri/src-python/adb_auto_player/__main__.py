@@ -612,6 +612,7 @@ async def get_formation_view(
 
 class QuickDeployBody(ProfileContext):
     units: list[QuickDeployUnit]
+    mode: ViewMode = "battle"
 
 
 @tauri_profile_aware_command
@@ -628,7 +629,9 @@ async def quick_deploy_formation(
     loop = asyncio.get_event_loop()
     return await loop.run_in_executor(
         _executor,
-        lambda: ctx.run(lambda: quick_deploy_formation_impl(body.units)),
+        lambda: ctx.run(
+            lambda: quick_deploy_formation_impl(body.units, mode=body.mode)
+        ),
     )
 
 
