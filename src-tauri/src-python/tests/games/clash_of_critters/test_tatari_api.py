@@ -5,7 +5,11 @@ from pathlib import Path
 
 import pytest
 from adb_auto_player.games.clash_of_critters.formation import StageId
-from adb_auto_player.games.clash_of_critters.tatari_api import Reply, TatariApi
+from adb_auto_player.games.clash_of_critters.tatari_api import (
+    MEMO_SECONDS,
+    Reply,
+    TatariApi,
+)
 
 BASE = "https://api.test"
 STAGE_DATA = {"stage": "5-7", "formations": []}
@@ -84,6 +88,24 @@ def test_stage_is_fetched_and_memoised(tmp_path: Path) -> None:
     assert api.stage(StageId(5, 7)) == STAGE_DATA
     assert api.stage(StageId(5, 7)) == STAGE_DATA
     assert len(server.calls) == 1
+
+
+def test_a_long_running_process_asks_the_server_again(tmp_path: Path) -> None:
+    now = [0.0]
+    server = _EtagServer("api/stages/5-7", STAGE_DATA)
+    api = TatariApi(tmp_path, base_url=BASE, fetch_json=server, clock=lambda: now[0])
+    assert api.stage(StageId(5, 7)) == STAGE_DATA
+    server.data = {"stage": "5-7", "formations": [{"units": []}]}
+    server.version = 2
+    now[0] = MEMO_SECONDS - 1
+    assert api.stage(StageId(5, 7)) == STAGE_DATA  # still memoised
+    assert server.sent == [None]
+    now[0] = MEMO_SECONDS + 1
+    assert api.stage(StageId(5, 7)) == server.data  # a formation added meanwhile
+    assert server.sent == [None, '"v1"']
+    now[0] = 2 * MEMO_SECONDS + 5
+    assert api.stage(StageId(5, 7)) == server.data  # a 304 keeps it
+    assert server.sent == [None, '"v1"', '"v2"']
 
 
 def test_a_new_process_asks_the_server_again(tmp_path: Path) -> None:

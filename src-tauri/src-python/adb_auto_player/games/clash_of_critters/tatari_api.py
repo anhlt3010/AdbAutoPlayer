@@ -3,8 +3,10 @@
 Formations (story stages and Võ Đường), the tatari database and its sprites come
 from the public API (see ``api/openapi.yaml``). Every answer is cached in a folder
 of the app config dir together with its ``ETag``. Each JSON answer is asked again
-once per process with ``If-None-Match``: a ``304`` keeps the cached file (cheap), a
-``200`` replaces it, so a formation added to the server is seen on the next run.
+with ``If-None-Match`` when the process first needs it and then again once its
+in-memory copy is older than ``MEMO_SECONDS``: a ``304`` keeps the cached file
+(cheap), a ``200`` replaces it, so a formation added to the server is seen within
+that time, also by a run or an app window that has been open for hours.
 When the server cannot be reached the older file is used, so a run does not stop
 offline.
 """
@@ -12,6 +14,7 @@ offline.
 import json
 import logging
 import os
+import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable
@@ -35,6 +38,7 @@ _IMAGE_WORKERS = 8
 _NOT_FOUND = 404
 _NOT_MODIFIED = 304
 _ETAG_SUFFIX = ".etag"
+MEMO_SECONDS = 30.0
 
 # Returns the body, or None when the server answers 404; raises OSError otherwise.
 Fetch = Callable[[str], bytes | None]
@@ -129,6 +133,7 @@ class TatariApi:
         base_url: str | None = None,
         fetch: Fetch = http_get,
         fetch_json: ConditionalFetch | None = None,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
         """Set up the client.
 
@@ -139,6 +144,8 @@ class TatariApi:
             fetch_json: Reads a JSON answer with its ETag. By default the real
                 conditional request, or, when ``fetch`` is replaced, a wrapper of
                 ``fetch`` that knows no ETag.
+            clock: Seconds counter that ages the in-memory copies (replaced in
+                tests).
         """
         self._cache_dir = cache_dir
         url = base_url or os.environ.get(BASE_URL_ENV) or DEFAULT_BASE_URL
@@ -150,7 +157,8 @@ class TatariApi:
             self._fetch_json = http_get_conditional
         else:
             self._fetch_json = lambda url, _etag: Reply(fetch(url))
-        self._memo: dict[str, dict | None] = {}
+        self._clock = clock
+        self._memo: dict[str, tuple[float, dict | None]] = {}
         self._db: TatariDb | None = None
 
     @property
@@ -184,8 +192,9 @@ class TatariApi:
         return self._db
 
     def _json(self, path: str) -> dict | None:
-        if path in self._memo:
-            return self._memo[path]
+        memo = self._memo.get(path)
+        if memo is not None and self._clock() - memo[0] < MEMO_SECONDS:
+            return memo[1]
         file = self._cache_dir / _JSON_FOLDER / (path.replace("/", "__") + ".json")
         etag_file = file.with_name(file.name + _ETAG_SUFFIX)
         cached = self._read_cache(file)
@@ -193,26 +202,29 @@ class TatariApi:
         try:
             reply = self._fetch_json(f"{self._base_url}/{path}", etag)
             if reply.not_modified and cached is not None:
-                self._memo[path] = cached
+                self._remember(path, cached)
                 return cached
             body = reply.body
             data = None if body is None else json.loads(body.decode("utf-8"))
         except (OSError, ValueError) as error:
             logging.warning(f"API {path} failed ({error!r}); using the cached copy.")
-            self._memo[path] = cached
+            self._remember(path, cached)
             return cached
         if not isinstance(data, dict):
             file.unlink(missing_ok=True)
             etag_file.unlink(missing_ok=True)
-            self._memo[path] = None
+            self._remember(path, None)
             return None
         _write(file, json.dumps(data).encode("utf-8"))
         if reply.etag:
             _write(etag_file, reply.etag.encode("utf-8"))
         else:
             etag_file.unlink(missing_ok=True)
-        self._memo[path] = data
+        self._remember(path, data)
         return data
+
+    def _remember(self, path: str, data: dict | None) -> None:
+        self._memo[path] = (self._clock(), data)
 
     @staticmethod
     def _read_etag(file: Path) -> str | None:
