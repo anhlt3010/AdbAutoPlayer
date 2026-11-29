@@ -17,6 +17,11 @@ PACKAGE = "com.farlightgames.pgame.gp.vn"
 # Runs one shell command on the device and returns its stdout.
 Shell = Callable[[str], "bytes | str"]
 
+_SU_FALLBACKS = ("su 0 sh -c", "su root -c")  # other su syntaxes, tried in order
+_ANSWER_CHARS = 120  # how much of a failed su answer goes into the error
+_MAPS_LINE = re.compile(
+    r"^[0-9a-f]+-[0-9a-f]+ ", re.M
+)  # a real maps line, not an error
 _PAGE = 4096
 _READ_AHEAD = 3  # extra pages fetched after a missing page
 _RUNS_PER_CALL = 30  # dd commands joined into one device call
@@ -48,6 +53,24 @@ class DeviceMemory:
     def _root(self, command: str) -> str:
         return _text(self._shell(f'{self._su} "{command}"'))
 
+    def _read_maps(self, pid: int) -> str:
+        """Read ``/proc/<pid>/maps``, trying other ``su`` syntaxes when one fails.
+
+        The ``su`` form that worked is kept for every later root command. When none
+        works, the error carries what the device answered, so the cause is visible.
+        """
+        answers: list[str] = []
+        for su in dict.fromkeys((self._su, *_SU_FALLBACKS)):
+            maps = _text(self._shell(f'{su} "cat /proc/{pid}/maps"'))
+            if _MAPS_LINE.search(maps):
+                self._su = su
+                return maps
+            answers.append(f"{su!r} -> {maps.strip()[:_ANSWER_CHARS] or '(empty)'}")
+        raise RootUnavailable(
+            "cannot read /proc/<pid>/maps as root (is su available?): "
+            + "; ".join(answers)
+        )
+
     def run_root(self, command: str) -> str:
         """Run a shell command as root and return its output as text."""
         return self._root(command)
@@ -60,11 +83,7 @@ class DeviceMemory:
         pid = int(out[0])
         if pid == self.pid and self._maps:
             return pid
-        maps = self._root(f"cat /proc/{pid}/maps")
-        if "-" not in maps:
-            raise RootUnavailable(
-                "cannot read /proc/<pid>/maps as root (is su available?)"
-            )
+        maps = self._read_maps(pid)
         self._pages.clear()
         self.pid = pid
         self._maps = []

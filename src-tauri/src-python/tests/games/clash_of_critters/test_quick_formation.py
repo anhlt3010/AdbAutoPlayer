@@ -148,6 +148,34 @@ class MemoryTests(unittest.TestCase):
         mem.write(0x10000 + 64, bytes([9, 9, 9, 9, 8, 8, 8, 8]))
         self.assertEqual(mem.read(0x10000 + 64, 8), bytes([9, 9, 9, 9, 8, 8, 8, 8]))
 
+    def test_error_shows_what_su_answered(self):
+        def shell(command: str) -> str:
+            if command.startswith("pidof"):
+                return "4242\n"
+            return "/system/bin/sh: su: inaccessible or not found\n"
+
+        with self.assertRaises(RootUnavailable) as ctx:
+            DeviceMemory(shell).attach()
+        self.assertIn("su: inaccessible or not found", str(ctx.exception))
+        self.assertIn("'su 0 sh -c'", str(ctx.exception))
+
+    def test_falls_back_to_another_su_syntax(self):
+        commands: list[str] = []
+
+        def shell(command: str) -> str:
+            commands.append(command)
+            if command.startswith("pidof"):
+                return "4242\n"
+            if command.startswith("su 0 sh -c"):
+                return "10000-18000 r-xp 00000000 00:00 0 /lib/libigame.so\n"
+            return "su: invalid uid/gid '-c'\n"
+
+        mem = DeviceMemory(shell)
+        mem.attach()
+        self.assertEqual(mem.module_base("libigame.so"), 0x10000)
+        mem.run_root("id")
+        self.assertTrue(commands[-1].startswith("su 0 sh -c"))  # kept for later calls
+
     def test_unaligned_write_is_refused(self):
         mem = DeviceMemory(FakeDevice())
         mem.attach()
