@@ -69,6 +69,24 @@ RALLY_SWIPE_SECONDS = 0.6
 RALLY_SCROLL_SETTLE_SECONDS = 1.0  # the map glides after a swipe
 _SETTLE_SECONDS = 1.0
 _BACK_ATTEMPTS = 2  # presses of the arrow before the join screen is given up
+# A card that only waits for the leader (or shows an odd screen) is left, and the next
+# one is tried, at most this many cards per visit of the map.
+_MAX_CARD_TRIES = 3
+# Two reads of one card differ by a few pixels (its title and the label sit apart).
+SAME_CARD_PIXELS = 80
+# After a visit the X of the map may still be there (a lost tap, a popup on top): for
+# this many screen timeouts the bot taps it again when it sees it.
+_RECOVER_TIMEOUTS = 2
+_CAMP_SCREEN_TAB = HOME_SCREENS[0]  # the "Pinball" tab is shown on the camp screen
+# Buttons that sit on top of the map: (left, top, right, bottom). A card tapped
+# through one of them opens the shop or the arena instead of the rally.
+RALLY_HUD_BOXES = (
+    (0, 110, 320, 450),  # "Xếp Hạng" panel, top left
+    (860, 110, 1080, 640),  # "Đội Mạnh Nhất" and "Bảng Xếp Hạng", top right
+    (0, 1120, 140, 1560),  # column of buttons, left
+    (930, 1410, 1080, 1560),  # chat button
+    (0, 1560, 1080, 1920),  # bottom bar: Cửa Hàng ... Liên Minh and the X
+)
 
 # View directions of a spiral, in turn: right, down, left, up.
 _SPIRAL_DIRECTIONS = ((1, 0), (0, 1), (-1, 0), (0, -1))
@@ -132,11 +150,31 @@ def find_card_titles(screenshot: np.ndarray) -> list[tuple[int, int, int, int]]:
     ]
 
 
-def pick_candidate(cards: Sequence[RallyCard]) -> RallyCard | None:
+def tap_is_safe(x: int, y: int) -> bool:
+    """Tell whether a tap on the map reaches the map and not a HUD button.
+
+    Args:
+        x: Tap x.
+        y: Tap y.
+
+    Returns:
+        False when the point is inside one of `RALLY_HUD_BOXES`.
+    """
+    return not any(
+        left <= x < right and top <= y < bottom
+        for left, top, right, bottom in RALLY_HUD_BOXES
+    )
+
+
+def pick_candidate(
+    cards: Sequence[RallyCard], skip: Sequence[tuple[int, int]] = ()
+) -> RallyCard | None:
     """Choose the card to join.
 
     Args:
         cards: The cards on the screen.
+        skip: Tap points of cards already tried in this visit; a card within
+            `SAME_CARD_PIXELS` of one of them is the same card and is ignored.
 
     Returns:
         The topmost card that is neither full nor already joined (the leftmost
@@ -146,6 +184,10 @@ def pick_candidate(cards: Sequence[RallyCard]) -> RallyCard | None:
         card
         for card in cards
         if card.status not in (CardStatus.FULL, CardStatus.JOINED)
+        and not any(
+            abs(card.x - x) <= SAME_CARD_PIXELS and abs(card.y - y) <= SAME_CARD_PIXELS
+            for x, y in skip
+        )
     ]
     if not open_cards:
         return None
@@ -238,10 +280,11 @@ class RallyMixin(Game):
     def _auto_rally(self) -> None:
         """Wait for rallies on the pinball screen and join one at a time.
 
-        A hunt map left open by an earlier run is closed first. The loop stops
-        when no known screen was seen for `rally.idle_limit_seconds`.
+        A join screen or hunt map left open by an earlier run is left first. The
+        loop stops when no known screen was seen for `rally.idle_limit_seconds`.
         """
         settings = self.settings.rally
+        self._leave_rally_screens()
         if self.find_any_template([RALLY_MAP_CLOSE]) is not None:
             logging.info("The hunt map is open, closing it.")
             self.tap(RALLY_MAP_CLOSE_POINT, log=False)
@@ -250,26 +293,69 @@ class RallyMixin(Game):
 
         gate = RejoinGate(settings.rejoin_cooldown_seconds)
         idle_since = monotonic()
+        recover_until = 0.0
         while monotonic() - idle_since < settings.idle_limit_seconds:
             if self._tap_common_button():
                 idle_since = monotonic()
                 sleep(settings.poll_seconds)
                 continue
             screenshot = self.get_screenshot()
-            megaphone = self.find_any_template([RALLY_MEGAPHONE], screenshot=screenshot)
-            home = megaphone is not None or (
-                self.find_any_template(HOME_SCREENS, screenshot=screenshot) is not None
-            )
-            if home:
+            if self._leave_rally_screens(screenshot):
                 idle_since = monotonic()
+                continue
+            if (
+                monotonic() < recover_until
+                and self.find_any_template([RALLY_MAP_CLOSE], screenshot=screenshot)
+                is not None
+            ):
+                logging.info("The hunt map is still open, closing it.")
+                self.tap(RALLY_MAP_CLOSE_POINT, log=False)
+                sleep(_SETTLE_SECONDS)
+                idle_since = monotonic()
+                continue
+            megaphone = self.find_any_template([RALLY_MEGAPHONE], screenshot=screenshot)
+            home = (
+                None
+                if megaphone is not None
+                else self.find_any_template(HOME_SCREENS, screenshot=screenshot)
+            )
+            if megaphone is not None or home is not None:
+                idle_since = monotonic()
+            if home is not None and home.template == _CAMP_SCREEN_TAB:
+                # The megaphone is only known on the pinball screen.
+                logging.info("On the camp screen, going to the pinball screen.")
+                self._open_pinball_screen()
             if gate.may_enter(megaphone is not None, monotonic()):
                 logging.info("Megaphone seen, opening the hunt map.")
-                gate.entered(monotonic())
                 self._rally_visit()
+                # The pause counts from the end of the visit, however long it took.
+                gate.entered(monotonic())
+                recover_until = monotonic() + (
+                    _RECOVER_TIMEOUTS * settings.screen_timeout_seconds
+                )
                 idle_since = monotonic()
                 continue
             sleep(settings.poll_seconds)
         logging.warning("No known screen seen for a long time, stopping.")
+
+    def _leave_rally_screens(self, screenshot: np.ndarray | None = None) -> bool:
+        """Press the arrow when the join screen is open.
+
+        Args:
+            screenshot: Screenshot to look at; None takes a new one.
+
+        Returns:
+            True when a join screen was seen and left.
+        """
+        found = self.find_any_template(
+            [RALLY_JOIN_BUTTON, RALLY_PENDING_BUTTON], screenshot=screenshot
+        )
+        if found is None:
+            return False
+        logging.info("A join screen is open, going back.")
+        self.tap(RALLY_BACK_POINT, log=False)
+        sleep(_SETTLE_SECONDS)
+        return True
 
     def _rally_visit(self) -> None:
         """Open the hunt map, join one open rally and leave the map again."""
@@ -286,30 +372,40 @@ class RallyMixin(Game):
             return
 
         on_map = True
-        card = self._find_rally_card()
-        if card is None:
-            logging.info("No open rally on the map.")
-        else:
+        tried: list[tuple[int, int]] = []
+        for _ in range(_MAX_CARD_TRIES):
+            card = self._find_rally_card(tried)
+            if card is None:
+                logging.info("No open rally on the map.")
+                break
             logging.info("Opening a rally.")
             self.tap(Point(card.x, card.y), log=False)
-            on_map = self._rally_join_screen()
+            tried.append((card.x, card.y))
+            joined, on_map = self._rally_join_screen()
+            if joined or not on_map:
+                break
         if on_map:
             self._close_rally_map()
         else:
             logging.warning("The hunt map did not come back, not tapping its X.")
 
-    def _find_rally_card(self) -> RallyCard | None:
+    def _find_rally_card(
+        self, skip: Sequence[tuple[int, int]] = ()
+    ) -> RallyCard | None:
         """Look for a rally to join, swiping the map when the view has none.
+
+        Args:
+            skip: Tap points of the cards already tried in this visit.
 
         Returns:
             The card to join, or None when none was found in the views visited.
         """
-        card = pick_candidate(self._read_rally_cards())
+        card = pick_candidate(self._read_rally_cards(), skip)
         if card is not None:
             return card
         for move in spiral_moves(self.settings.rally.max_scroll_steps):
             self._scroll_map(move)
-            card = pick_candidate(self._read_rally_cards())
+            card = pick_candidate(self._read_rally_cards(), skip)
             if card is not None:
                 return card
         return None
@@ -356,14 +452,18 @@ class RallyMixin(Game):
             status = (
                 CardStatus.OPEN if label is None else _STATUS_OF_LABEL[label.template]
             )
-            cards.append(RallyCard(x + w // 2, y + h + _CARD_TAP_OFFSET, status))
+            tap_x, tap_y = x + w // 2, y + h + _CARD_TAP_OFFSET
+            if not tap_is_safe(tap_x, tap_y):
+                logging.debug(f"Card at ({tap_x}, {tap_y}) is under a HUD button.")
+                continue
+            cards.append(RallyCard(tap_x, tap_y, status))
         return cards
 
-    def _rally_join_screen(self) -> bool:
+    def _rally_join_screen(self) -> tuple[bool, bool]:
         """Join on the join screen (or give up) and go back to the map.
 
         Returns:
-            True when the hunt map is shown again.
+            (joined, on_map): "Tham gia" was pressed; the hunt map is shown again.
         """
         timeout = self.settings.rally.screen_timeout_seconds
         try:
@@ -376,7 +476,8 @@ class RallyMixin(Game):
         except GameTimeoutError as error:
             logging.warning(f"{error} Going back.")
             found = None
-        if found is not None and found.template == RALLY_JOIN_BUTTON:
+        joined = found is not None and found.template == RALLY_JOIN_BUTTON
+        if joined:
             logging.info("Joining the rally.")
             self.tap(found, log=False)
             try:
@@ -390,7 +491,7 @@ class RallyMixin(Game):
                 logging.info(str(error))
         elif found is not None:
             logging.info("Waiting for the leader to accept, going back.")
-        return self._back_to_rally_map()
+        return joined, self._back_to_rally_map()
 
     def _back_to_rally_map(self) -> bool:
         """Press the arrow of the join screen until the hunt map shows again.

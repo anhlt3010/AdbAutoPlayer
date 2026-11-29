@@ -306,7 +306,7 @@ def test_auto_rally_closes_a_map_left_open_before_the_pinball_check(
     bot: MagicMock,
 ) -> None:
     order: list[str] = []
-    bot.find_any_template.side_effect = [_match(RALLY_MAP_CLOSE)] + [None] * 1000
+    bot.find_any_template.side_effect = [None, _match(RALLY_MAP_CLOSE)] + [None] * 1000
     bot.tap.side_effect = lambda *_a, **_k: order.append("tap")
     bot._open_pinball_screen.side_effect = lambda: order.append("pinball")
     bot._auto_rally()
@@ -344,3 +344,133 @@ def test_auto_rally_waits_on_the_home_screen_without_visiting(
         bot._auto_rally()
     bot._rally_visit.assert_not_called()
     assert clock.now >= 50 * POLL
+
+
+# --- review fixes ------------------------------------------------------------------
+
+
+def test_visit_tries_the_next_card_when_the_first_one_only_waits(
+    bot: MagicMock,
+) -> None:
+    first = RallyCard(400, 400, CardStatus.WAITING)
+    second = RallyCard(700, 900, CardStatus.OPEN)
+    bot._read_rally_cards.return_value = [first, second]
+    bot.wait_for_any_template.side_effect = [
+        _match(RALLY_PENDING_BUTTON),  # the first card: nothing to press
+        _match(RALLY_JOIN_BUTTON, *JOIN_POINT),  # the second card: join
+        _match(RALLY_PENDING_BUTTON),
+        _match("pinball_tab.png"),
+    ]
+    bot._rally_visit()
+    assert _taps(bot) == [
+        _xy(HUNT_TAB_POINT),
+        (400, 400),
+        _xy(RALLY_BACK_POINT),
+        (700, 900),
+        JOIN_POINT,
+        _xy(RALLY_BACK_POINT),
+        _xy(RALLY_MAP_CLOSE_POINT),
+    ]
+
+
+def test_visit_tries_at_most_three_cards(bot: MagicMock) -> None:
+    bot._read_rally_cards.return_value = [
+        RallyCard(300, 300 + 300 * i, CardStatus.WAITING) for i in range(5)
+    ]
+    bot.wait_for_any_template.return_value = _match(RALLY_PENDING_BUTTON)
+    bot._rally_visit()
+    card_taps = [
+        t for t in _taps(bot) if t not in (_xy(HUNT_TAB_POINT), _xy(RALLY_BACK_POINT))
+    ]
+    assert len(card_taps) == 3 + 1  # three cards, then the X of the map
+    assert card_taps[-1] == _xy(RALLY_MAP_CLOSE_POINT)
+
+
+def test_read_rally_cards_drops_cards_under_the_hud(bot: MagicMock) -> None:
+    titles = [(500, 1480, 150, 80), (500, 400, 150, 80)]  # taps at y 1595 and 515
+    with patch.object(rally, "find_card_titles", return_value=titles):
+        cards = RallyMixin._read_rally_cards(bot)
+    assert [(card.x, card.y) for card in cards] == [(575, 515)]
+
+
+def test_cooldown_counts_from_the_end_of_the_visit(
+    bot: MagicMock, clock: _Clock
+) -> None:
+    bot.find_any_template.side_effect = _seen(RALLY_MEGAPHONE)
+    starts: list[float] = []
+    visit_seconds = 100
+
+    def visit() -> None:
+        starts.append(clock.now)
+        if len(starts) == 2:
+            raise _StopLoopError
+        clock.now += visit_seconds
+
+    bot._rally_visit = visit
+    with pytest.raises(_StopLoopError):
+        bot._auto_rally()
+    assert starts[1] - starts[0] >= visit_seconds + COOLDOWN
+
+
+def test_auto_rally_leaves_a_join_screen_left_open(bot: MagicMock) -> None:
+    # Stopped on "Chờ chấp thuận": back to the map, then its X, then the pinball.
+    bot.find_any_template.side_effect = [
+        _match(RALLY_PENDING_BUTTON),
+        _match(RALLY_MAP_CLOSE),
+    ] + [None] * 1000
+    bot._auto_rally()
+    assert _taps(bot)[:2] == [_xy(RALLY_BACK_POINT), _xy(RALLY_MAP_CLOSE_POINT)]
+    bot._open_pinball_screen.assert_called()
+
+
+def test_auto_rally_backs_out_of_a_join_screen_during_the_run(
+    bot: MagicMock,
+) -> None:
+    looks = {"join_screen": 0}
+
+    def find(templates, **_kwargs):
+        if RALLY_PENDING_BUTTON in templates:
+            looks["join_screen"] += 1
+            # The first look is the startup one, the second is in the loop.
+            if looks["join_screen"] == 2:
+                return _match(RALLY_PENDING_BUTTON)
+        return None
+
+    bot.find_any_template.side_effect = find
+    bot._auto_rally()
+    assert _taps(bot) == [_xy(RALLY_BACK_POINT)]
+
+
+def test_auto_rally_closes_a_map_that_stays_open_after_a_visit(
+    bot: MagicMock, clock: _Clock
+) -> None:
+    state = {"megaphone": True, "map": False}
+
+    def find(templates, **_kwargs):
+        if RALLY_MEGAPHONE in templates and state["megaphone"]:
+            return _match(RALLY_MEGAPHONE)
+        if RALLY_MAP_CLOSE in templates and state["map"]:
+            state["map"] = False  # the second X tap works
+            return _match(RALLY_MAP_CLOSE)
+        return None
+
+    def visit() -> None:
+        state["megaphone"] = False
+        state["map"] = True  # the visit ended with the map still open
+
+    bot.find_any_template.side_effect = find
+    bot._rally_visit = visit
+    bot._auto_rally()
+    assert _xy(RALLY_MAP_CLOSE_POINT) in _taps(bot)
+
+
+def test_auto_rally_leaves_the_camp_screen(bot: MagicMock) -> None:
+    # The megaphone is only known on the pinball screen: from the camp screen (its
+    # "Pinball" tab is visible) the bot goes there.
+    bot.find_any_template.side_effect = _seen("pinball_tab.png")
+    bot.get_screenshot.side_effect = [np.zeros((1920, 1080, 3), np.uint8)] * 3 + [
+        _StopLoopError()
+    ]
+    with pytest.raises(_StopLoopError):
+        bot._auto_rally()
+    assert bot._open_pinball_screen.call_count >= 2  # at the start and in the loop

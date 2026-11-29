@@ -6,6 +6,7 @@ from adb_auto_player.games.clash_of_critters.rally import (
     RejoinGate,
     pick_candidate,
     spiral_moves,
+    tap_is_safe,
 )
 
 COOLDOWN = 60
@@ -84,3 +85,30 @@ def test_spiral_never_revisits() -> None:
         x, y = x + dx, y + dy
         assert (x, y) not in seen
         seen.add((x, y))
+
+
+def test_pick_candidate_skips_cards_already_tried() -> None:
+    tried = _card(300, CardStatus.WAITING)
+    other = _card(900, CardStatus.OPEN)
+    near_tried = _card(320, CardStatus.WAITING, x=520)  # same card, read again
+    assert pick_candidate([tried, other], skip=[(500, 300)]) is other
+    assert pick_candidate([near_tried, other], skip=[(500, 300)]) is other
+    assert pick_candidate([tried], skip=[(500, 300)]) is None
+
+
+def test_pick_candidate_keeps_far_cards_when_skipping() -> None:
+    far = _card(300, CardStatus.OPEN, x=900)
+    assert pick_candidate([far], skip=[(500, 300)]) is far
+
+
+def test_tap_is_safe_on_the_open_map() -> None:
+    assert tap_is_safe(540, 900) is True
+    assert tap_is_safe(1000, 1000) is True  # right side, between the HUD buttons
+
+
+def test_tap_is_not_safe_on_the_hud() -> None:
+    assert tap_is_safe(540, 1650) is False  # bottom bar (Cửa Hàng ... Liên Minh)
+    assert tap_is_safe(60, 1300) is False  # left column of buttons
+    assert tap_is_safe(1000, 500) is False  # ranking buttons, top right
+    assert tap_is_safe(100, 300) is False  # "Xếp Hạng" panel, top left
+    assert tap_is_safe(1000, 1480) is False  # chat button
