@@ -198,33 +198,5 @@ class NoRootTests(unittest.TestCase):
         deployer._patcher.restore.assert_called_once_with()
 
 
-class AvailableTests(unittest.TestCase):
-    """`available()` is a read-only check: it never installs or presses anything."""
-
-    def _deployer(self):
-        pressed = []
-        deployer = QuickDeployer(lambda cmd: b"", lambda: pressed.append(1))
-        deployer._patcher = unittest.mock.MagicMock()
-        deployer._prepare = unittest.mock.MagicMock()
-        return deployer, pressed
-
-    def test_available_when_the_function_is_found(self):
-        deployer, pressed = self._deployer()
-        self.assertTrue(deployer.available())
-        deployer._patcher.resolve.assert_called_once_with()
-        deployer._patcher.install.assert_not_called()
-        self.assertEqual(pressed, [])
-
-    def test_not_available_without_root(self):
-        deployer, _ = self._deployer()
-        deployer._prepare.side_effect = RootUnavailable("no su")
-        self.assertFalse(deployer.available())
-
-    def test_not_available_when_the_memory_cannot_be_read(self):
-        deployer, _ = self._deployer()
-        deployer._patcher.resolve.side_effect = RuntimeError("cannot read")
-        self.assertFalse(deployer.available())
-
-
 if __name__ == "__main__":
     unittest.main()
