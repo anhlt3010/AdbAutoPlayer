@@ -2,8 +2,11 @@
 
 Formations (story stages and Võ Đường), the tatari database and its sprites come
 from the public API (see ``api/openapi.yaml``). Every answer is cached in a folder
-of the app config dir: a fresh file is used without asking the server, and when the
-server cannot be reached the older file is used, so a run does not stop offline.
+of the app config dir together with its ``ETag``. Each JSON answer is asked again
+once per process with ``If-None-Match``: a ``304`` keeps the cached file (cheap), a
+``200`` replaces it, so a formation added to the server is seen on the next run.
+When the server cannot be reached the older file is used, so a run does not stop
+offline.
 """
 
 import json
@@ -13,7 +16,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
@@ -27,13 +30,33 @@ _DB_FOLDER = "tatari_db"
 _DB_FILE = "tatari_db.json"
 _JSON_FOLDER = "json"
 _IMAGE_PREFIX = "images/"
-_FRESH_SECONDS = 6 * 3600
 _TIMEOUT_SECONDS = 15
 _IMAGE_WORKERS = 8
 _NOT_FOUND = 404
+_NOT_MODIFIED = 304
+_ETAG_SUFFIX = ".etag"
 
 # Returns the body, or None when the server answers 404; raises OSError otherwise.
 Fetch = Callable[[str], bytes | None]
+
+
+@dataclass(frozen=True)
+class Reply:
+    """Answer of a conditional request.
+
+    Attributes:
+        body: The body; None for a 404 and for a 304.
+        etag: The ``ETag`` of the body (None when the server sent none).
+        not_modified: The server answered 304: the copy with the sent ETag is current.
+    """
+
+    body: bytes | None
+    etag: str | None = None
+    not_modified: bool = False
+
+
+# Reads a URL, sending the ETag of the cached copy (or None); raises OSError.
+ConditionalFetch = Callable[[str, str | None], Reply]
 
 
 def http_get(url: str) -> bytes | None:
@@ -60,8 +83,34 @@ def http_get(url: str) -> bytes | None:
         raise OSError(f"{url}: {error.reason}") from error
 
 
-def _age_seconds(path: Path) -> float:
-    return datetime.now().timestamp() - path.stat().st_mtime
+def http_get_conditional(url: str, etag: str | None = None) -> Reply:
+    """Download a URL, asking the server to skip the body if the ETag is current.
+
+    Args:
+        url: The address to read.
+        etag: The ETag of the copy already held, if any.
+
+    Returns:
+        The reply: a body with its ETag, ``not_modified``, or no body (404).
+
+    Raises:
+        OSError: The server cannot be reached or answers an error.
+    """
+    headers = {"User-Agent": "AdbAutoPlayer"}
+    if etag:
+        headers["If-None-Match"] = etag
+    request = urllib.request.Request(url, headers=headers)
+    try:
+        with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS) as response:
+            return Reply(response.read(), response.headers.get("ETag"))
+    except urllib.error.HTTPError as error:
+        if error.code == _NOT_MODIFIED:
+            return Reply(None, etag, not_modified=True)
+        if error.code == _NOT_FOUND:
+            return Reply(None)
+        raise OSError(f"{url}: HTTP {error.code}") from error
+    except urllib.error.URLError as error:
+        raise OSError(f"{url}: {error.reason}") from error
 
 
 def _write(path: Path, data: bytes) -> None:
@@ -79,21 +128,28 @@ class TatariApi:
         cache_dir: Path,
         base_url: str | None = None,
         fetch: Fetch = http_get,
-        fresh_seconds: float = _FRESH_SECONDS,
+        fetch_json: ConditionalFetch | None = None,
     ) -> None:
         """Set up the client.
 
         Args:
             cache_dir: Folder that holds the cached answers and sprites.
             base_url: Server address; defaults to ``COC_API_URL`` or the public one.
-            fetch: Downloads a URL (replaced in tests).
-            fresh_seconds: How long a cached answer is used without asking again.
+            fetch: Downloads a URL, used for the sprites (replaced in tests).
+            fetch_json: Reads a JSON answer with its ETag. By default the real
+                conditional request, or, when ``fetch`` is replaced, a wrapper of
+                ``fetch`` that knows no ETag.
         """
         self._cache_dir = cache_dir
         url = base_url or os.environ.get(BASE_URL_ENV) or DEFAULT_BASE_URL
         self._base_url = url.rstrip("/")
         self._fetch = fetch
-        self._fresh_seconds = fresh_seconds
+        if fetch_json is not None:
+            self._fetch_json = fetch_json
+        elif fetch is http_get:
+            self._fetch_json = http_get_conditional
+        else:
+            self._fetch_json = lambda url, _etag: Reply(fetch(url))
         self._memo: dict[str, dict | None] = {}
         self._db: TatariDb | None = None
 
@@ -131,12 +187,15 @@ class TatariApi:
         if path in self._memo:
             return self._memo[path]
         file = self._cache_dir / _JSON_FOLDER / (path.replace("/", "__") + ".json")
+        etag_file = file.with_name(file.name + _ETAG_SUFFIX)
         cached = self._read_cache(file)
-        if cached is not None and _age_seconds(file) < self._fresh_seconds:
-            self._memo[path] = cached
-            return cached
+        etag = self._read_etag(etag_file) if cached is not None else None
         try:
-            body = self._fetch(f"{self._base_url}/{path}")
+            reply = self._fetch_json(f"{self._base_url}/{path}", etag)
+            if reply.not_modified and cached is not None:
+                self._memo[path] = cached
+                return cached
+            body = reply.body
             data = None if body is None else json.loads(body.decode("utf-8"))
         except (OSError, ValueError) as error:
             logging.warning(f"API {path} failed ({error!r}); using the cached copy.")
@@ -144,11 +203,23 @@ class TatariApi:
             return cached
         if not isinstance(data, dict):
             file.unlink(missing_ok=True)
+            etag_file.unlink(missing_ok=True)
             self._memo[path] = None
             return None
         _write(file, json.dumps(data).encode("utf-8"))
+        if reply.etag:
+            _write(etag_file, reply.etag.encode("utf-8"))
+        else:
+            etag_file.unlink(missing_ok=True)
         self._memo[path] = data
         return data
+
+    @staticmethod
+    def _read_etag(file: Path) -> str | None:
+        try:
+            return file.read_text(encoding="utf-8").strip() or None
+        except OSError:
+            return None
 
     @staticmethod
     def _read_cache(file: Path) -> dict | None:

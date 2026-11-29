@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from adb_auto_player.games.clash_of_critters.formation import StageId
-from adb_auto_player.games.clash_of_critters.tatari_api import TatariApi
+from adb_auto_player.games.clash_of_critters.tatari_api import Reply, TatariApi
 
 BASE = "https://api.test"
 STAGE_DATA = {"stage": "5-7", "formations": []}
@@ -45,8 +45,33 @@ class _Server:
         return [c for c in self.calls if "/images/" in c]
 
 
-def _api(tmp_path: Path, server: _Server, fresh: float = 3600) -> TatariApi:
-    return TatariApi(tmp_path, base_url=BASE, fetch=server, fresh_seconds=fresh)
+class _EtagServer:
+    """A fake conditional fetch: one body per path, versioned by an ETag."""
+
+    def __init__(self, path: str, data: dict, version: int = 1) -> None:
+        self.path = path
+        self.data = data
+        self.version = version
+        self.sent: list[str | None] = []
+        self.down = False
+
+    def __call__(self, url: str, etag: str | None) -> Reply:
+        self.sent.append(etag)
+        if self.down:
+            raise OSError("offline")
+        assert url == f"{BASE}/{self.path}"
+        current = f'"v{self.version}"'
+        if etag == current:
+            return Reply(None, current, not_modified=True)
+        return Reply(json.dumps(self.data).encode(), current)
+
+
+def _api(tmp_path: Path, server: _Server) -> TatariApi:
+    return TatariApi(tmp_path, base_url=BASE, fetch=server)
+
+
+def _etag_api(tmp_path: Path, server: _EtagServer) -> TatariApi:
+    return TatariApi(tmp_path, base_url=BASE, fetch_json=server)
 
 
 def _stage_server() -> _Server:
@@ -61,18 +86,51 @@ def test_stage_is_fetched_and_memoised(tmp_path: Path) -> None:
     assert len(server.calls) == 1
 
 
-def test_fresh_cache_file_skips_the_server(tmp_path: Path) -> None:
+def test_a_new_process_asks_the_server_again(tmp_path: Path) -> None:
     _api(tmp_path, _stage_server()).stage(StageId(5, 7))
-    second = _Server({})
-    assert _api(tmp_path, second).stage(StageId(5, 7)) == STAGE_DATA
-    assert second.calls == []
+    changed = {"stage": "5-7", "formations": [{"units": []}]}
+    second = _Server({"api/stages/5-7": json.dumps(changed).encode()})
+    assert _api(tmp_path, second).stage(StageId(5, 7)) == changed
+    assert len(second.calls) == 1
+
+
+def test_the_etag_is_sent_and_a_304_keeps_the_cached_copy(tmp_path: Path) -> None:
+    server = _EtagServer("api/stages/5-7", STAGE_DATA)
+    assert _etag_api(tmp_path, server).stage(StageId(5, 7)) == STAGE_DATA
+    server.data = {"stage": "never sent"}  # a 304 must not need the body
+    assert _etag_api(tmp_path, server).stage(StageId(5, 7)) == STAGE_DATA
+    assert server.sent == [None, '"v1"']
+
+
+def test_a_new_etag_replaces_the_cached_copy(tmp_path: Path) -> None:
+    server = _EtagServer("api/stages/5-7", STAGE_DATA)
+    _etag_api(tmp_path, server).stage(StageId(5, 7))
+    server.data = {"stage": "5-7", "formations": [{"units": []}]}
+    server.version = 2
+    assert _etag_api(tmp_path, server).stage(StageId(5, 7)) == server.data
+    assert _etag_api(tmp_path, server).stage(StageId(5, 7)) == server.data
+    assert server.sent == [None, '"v1"', '"v2"']
+
+
+def test_a_cached_copy_without_etag_is_fetched_without_one(tmp_path: Path) -> None:
+    _api(tmp_path, _stage_server()).stage(StageId(5, 7))  # an old cache: no etag
+    server = _EtagServer("api/stages/5-7", STAGE_DATA)
+    assert _etag_api(tmp_path, server).stage(StageId(5, 7)) == STAGE_DATA
+    assert server.sent == [None]
+
+
+def test_the_cached_copy_is_used_when_the_etag_server_is_down(tmp_path: Path) -> None:
+    server = _EtagServer("api/stages/5-7", STAGE_DATA)
+    _etag_api(tmp_path, server).stage(StageId(5, 7))
+    server.down = True
+    assert _etag_api(tmp_path, server).stage(StageId(5, 7)) == STAGE_DATA
 
 
 def test_stale_cache_is_used_when_the_server_is_down(tmp_path: Path) -> None:
     server = _stage_server()
     _api(tmp_path, server).stage(StageId(5, 7))
     server.down = True
-    assert _api(tmp_path, server, fresh=0).stage(StageId(5, 7)) == STAGE_DATA
+    assert _api(tmp_path, server).stage(StageId(5, 7)) == STAGE_DATA
 
 
 def test_offline_without_cache_is_none(tmp_path: Path) -> None:
@@ -85,9 +143,9 @@ def test_404_is_none_and_drops_the_stale_copy(tmp_path: Path) -> None:
     server = _stage_server()
     _api(tmp_path, server).stage(StageId(5, 7))
     server.routes.clear()
-    assert _api(tmp_path, server, fresh=0).stage(StageId(5, 7)) is None
+    assert _api(tmp_path, server).stage(StageId(5, 7)) is None
     server.down = True
-    assert _api(tmp_path, server, fresh=0).stage(StageId(5, 7)) is None
+    assert _api(tmp_path, server).stage(StageId(5, 7)) is None
 
 
 def test_dojo_stage_path(tmp_path: Path) -> None:
@@ -108,7 +166,7 @@ def test_db_downloads_the_sprites_once(tmp_path: Path) -> None:
     assert sprite is not None
     assert sprite.image_path.read_bytes() == b"png2"
     assert len(server.image_calls()) == SPRITES
-    _api(tmp_path, server, fresh=0).db()
+    _api(tmp_path, server).db()
     assert len(server.image_calls()) == SPRITES
 
 
