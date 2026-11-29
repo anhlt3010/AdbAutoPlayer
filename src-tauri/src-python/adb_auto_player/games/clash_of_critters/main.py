@@ -9,6 +9,7 @@ import cv2
 import numpy as np
 from adb_auto_player.decorators import register_command, register_game
 from adb_auto_player.games.clash_of_critters.badge_dojo import BadgeDojoMixin
+from adb_auto_player.games.clash_of_critters.rally import RallyMixin
 from adb_auto_player.games.clash_of_critters.settings import Settings
 from adb_auto_player.models.decorators import GameGUIMetadata, GUIMetadata
 from adb_auto_player.models.device import Resolution
@@ -437,7 +438,7 @@ def fishing_button_state(screenshot: np.ndarray) -> str | None:
     settings_file="ClashOfCritters.toml",
     gui_metadata=GameGUIMetadata(settings_class=Settings),
 )
-class ClashOfCritters(BadgeDojoMixin):
+class ClashOfCritters(BadgeDojoMixin, RallyMixin):
     def __init__(self) -> None:
         """Initialize ClashOfCritters."""
         super().__init__()
@@ -549,6 +550,22 @@ class ClashOfCritters(BadgeDojoMixin):
     )
     def badge_dojo(self) -> None:
         self._badge_dojo()
+
+    @register_command(
+        gui=GUIMetadata(
+            label="Tự Động Tổng Tấn Công",
+            category="Events",
+            tooltip=(
+                "Wait on the pinball screen; when the megaphone shows on the Săn "
+                "Vàng button, open the hunt map and join an open Tổng Tấn Công."
+            ),
+        )
+    )
+    def auto_rally(self) -> None:
+        # The loop opens the pinball screen itself, after closing a hunt map that
+        # an earlier run left open.
+        self.open_eyes(device_streaming=False)
+        self._auto_rally()
 
     def _run_fishing_contest(self) -> None:
         """Cast, wait for a bite and reel in, until no cast starts anymore.
