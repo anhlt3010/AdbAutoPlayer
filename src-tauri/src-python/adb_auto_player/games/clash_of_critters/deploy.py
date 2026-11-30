@@ -35,6 +35,7 @@ from adb_auto_player.games.clash_of_critters.quick_formation import (
     DOJO,
     QuickDeployer,
     QuickDeployError,
+    RootUnavailable,
     UnsupportedBuild,
 )
 from adb_auto_player.games.clash_of_critters.tatari_api import get_api
@@ -112,6 +113,8 @@ class DeployMixin(Game):
     _quick_deployer: QuickDeployer | None = None
     # Whether the user was told that this game version has no Quick deploy.
     _quick_unsupported_told: bool = False
+    # Whether the user was told how to give the adb shell root.
+    _quick_root_told: bool = False
 
     def _get_quick_deployer(self) -> QuickDeployer:
         if self._quick_deployer is None:
@@ -408,6 +411,18 @@ class DeployMixin(Game):
                     f"Quick deploy không dùng được: {error}. "
                     "Bot xếp đội hình bằng kéo thả; hãy cập nhật AdbAutoPlayer khi "
                     "có bản hỗ trợ phiên bản game mới."
+                )
+            except RootUnavailable as error:
+                # Fixable by the user: say how once, then keep the log short.
+                log = logging.debug if self._quick_root_told else logging.warning
+                self._quick_root_told = True
+                log(
+                    f"Xếp đội hình nhanh cần root nhưng adb shell chưa có quyền root "
+                    f"({error}). Bot xếp bằng kéo thả (chậm hơn). Cách bật: bật root "
+                    "của giả lập, mở KernelSU > Superuser > Shell (com.android.shell) "
+                    'và bật công tắc Superuser, rồi kiểm tra adb shell "su -c id" '
+                    "ra uid=0(root). Hướng dẫn có ảnh: mục 'Xếp đội hình nhanh' "
+                    "trên trang chủ CocAutoPlayer."
                 )
             except QuickDeployError as error:
                 logging.warning(

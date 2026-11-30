@@ -822,6 +822,22 @@ def test_quick_deploy_error_falls_back_to_drag(bot: MagicMock) -> None:
     bot._deploy_formation_by_drag.assert_called_once_with(formation)
 
 
+def test_missing_root_logs_how_to_grant_it_once(
+    bot: MagicMock, caplog: pytest.LogCaptureFixture
+) -> None:
+    deployer = MagicMock()
+    deployer.deploy.side_effect = deploy.RootUnavailable("su: not found")
+    bot._get_quick_deployer = MagicMock(return_value=deployer)
+    bot._deploy_formation_by_drag = MagicMock(return_value=DeployResult(1, 1))
+    formation = Formation(STAGE, (_unit("grass-4-2", 1, 1),))
+    with caplog.at_level(logging.DEBUG):
+        assert bot._deploy_formation(formation) == DeployResult(1, 1)
+        assert bot._deploy_formation(formation) == DeployResult(1, 1)
+    told = [r for r in caplog.records if "KernelSU" in r.getMessage()]
+    assert [r.levelno for r in told] == [logging.WARNING, logging.DEBUG]
+    assert bot._deploy_formation_by_drag.call_count == 2
+
+
 def test_dojo_layout_uses_quick_deploy_with_the_dojo_grid(bot: MagicMock) -> None:
     bot._layout = DOJO_LAYOUT
     deployer = MagicMock()
