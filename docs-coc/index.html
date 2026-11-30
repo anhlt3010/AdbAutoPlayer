@@ -24,6 +24,10 @@
   .btn { display:inline-block; margin:8px 0; padding:10px 18px; background:var(--accent); color:#fff; border-radius:8px; text-decoration:none; font-weight:600; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:4px 18px; }
   code { background:var(--card); border:1px solid var(--line); border-radius:4px; padding:1px 5px; }
+  .shots { display:flex; flex-wrap:wrap; gap:16px; margin:12px 0 24px; }
+  .shots figure { margin:0; flex:1 1 180px; max-width:220px; }
+  .shots img { width:100%; height:auto; border:1px solid var(--line); border-radius:10px; }
+  .shots figcaption { font-size:.85rem; color:var(--muted); margin-top:4px; }
   footer { margin-top:48px; padding-top:16px; border-top:1px solid var(--line); font-size:.9rem; color:var(--muted); }
 </style>
 </head>
@@ -62,6 +66,22 @@
     <li>Mở game trên giả lập, mở CocAutoPlayer và chọn thiết bị trong phần cài đặt ADB.</li>
     <li>Chọn lệnh muốn chạy và bấm chạy. Ứng dụng tự cập nhật khi có bản mới.</li>
   </ol>
+
+  <h2>Xếp đội hình nhanh (cần root)</h2>
+  <p>Tự Động Chiến Đấu xếp cả đội hình chỉ trong vài giây nếu giả lập có root. Không có root, ứng dụng vẫn chạy nhưng phải kéo thả từng con nên chậm hơn nhiều. Hướng dẫn dưới đây dùng MuMu Player (Android 15) với KernelSU. Chỉ cần làm một lần cho mỗi giả lập.</p>
+  <ol>
+    <li>Bật quyền root của giả lập (trong cài đặt của MuMu Player), rồi khởi động lại giả lập. Giả lập đã bật root sẽ có sẵn ứng dụng <b>KernelSU</b>.</li>
+    <li>Mở <b>KernelSU</b>. Trang chủ phải báo <b>Working</b>. Số <b>Superuser</b> bằng 0 nghĩa là chưa ứng dụng nào được cấp quyền.</li>
+    <li>Chuyển sang tab <b>Superuser</b>, chọn mục <b>Shell</b> (<code>com.android.shell</code>). Nếu không thấy, bật hiển thị ứng dụng hệ thống trong menu <code>…</code>.</li>
+    <li>Bật công tắc <b>Superuser</b>. Chỉ cấp cho Shell, không cần cấp cho game hay trình duyệt.</li>
+  </ol>
+  <div class="shots">
+    <figure><img src="img/root-1-home.png" alt="Trang chủ KernelSU, Superuser bằng 0" loading="lazy"><figcaption>1. Trang chủ KernelSU</figcaption></figure>
+    <figure><img src="img/root-2-superuser.png" alt="Tab Superuser với mục Shell" loading="lazy"><figcaption>2. Tab Superuser, chọn Shell</figcaption></figure>
+    <figure><img src="img/root-3-off.png" alt="Công tắc Superuser đang tắt" loading="lazy"><figcaption>3. Công tắc đang tắt</figcaption></figure>
+    <figure><img src="img/root-4-on.png" alt="Công tắc Superuser đã bật" loading="lazy"><figcaption>4. Đã bật</figcaption></figure>
+  </div>
+  <p class="muted">Kiểm tra: lệnh <code>adb shell "su -c id"</code> trả về <code>uid=0(root)</code>. Nếu báo <code>su: inaccessible or not found</code>, công tắc ở bước 4 chưa bật (hoặc bị mất sau khi cập nhật KernelSU): làm lại bước 3 và 4.</p>
 
   <h2>Hỏi đáp</h2>
   <p>Báo lỗi hoặc góp ý tại <a href="https://github.com/anhlt3010/AdbAutoPlayer/issues">GitHub Issues</a>.</p>
