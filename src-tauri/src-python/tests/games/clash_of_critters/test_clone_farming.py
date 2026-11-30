@@ -554,7 +554,11 @@ def test_reinforce_step_reads_the_report_after_a_loss(
     monkeypatch.setattr(clone_farming, "sleep", lambda _: None)
     bot = _bot_seeing({PREP_REPORT_ICON})
     bot.get_screenshot = MagicMock(
-        side_effect=[_image("prep_report_1_24"), _image("prep_1_24")]
+        side_effect=[
+            _image("prep_1_10"),  # no element Zobo: the lane move is used
+            _image("prep_report_1_24"),
+            _image("prep_1_24"),
+        ]
     )
     bot._field_move = MagicMock(return_value=True)
     assert not bot._reinforce_step()  # no loss yet
@@ -572,3 +576,78 @@ def test_raid_boxes_are_tapped_one_after_the_other() -> None:
     assert bot._clone_step()
     taps = [(c.args[0].x, c.args[0].y) for c in bot.tap.call_args_list]
     assert taps == [(135, 1360), (325, 1430)]
+
+
+def test_lane_elements_are_read_from_the_enemy_badges() -> None:
+    assert clone_farming.lane_elements(_image("prep_1_24")) == {
+        420: "water",
+        540: "grass",
+    }
+    assert clone_farming.lane_elements(_image("prep_1_10")) == {}
+
+
+def test_card_elements_are_read_from_the_tray_icons() -> None:
+    image = _image("prep_1_10")
+    elements = [
+        clone_farming.card_element(image, card)
+        for card in clone_farming.undeployed_cards(image)
+    ]
+    assert elements == ["lightning", "water", "water", "water", "grass"]
+
+
+def test_counter_table_follows_the_element_wheel() -> None:
+    # water -> fire -> grass -> rock -> lightning -> water: each beats the next.
+    assert clone_farming.COUNTER_OF["grass"] == "fire"  # seen live at 1-8
+    assert clone_farming.COUNTER_OF["water"] == "lightning"
+
+
+def test_fill_puts_the_counter_in_its_lane_first() -> None:
+    image = _image("prep_1_10")
+    cards = [
+        (card, clone_farming.card_element(image, card))
+        for card in clone_farming.undeployed_cards(image)
+    ]
+    cells = clone_farming.free_cells(image)
+    plan = clone_farming.plan_fill(cards, cells, {660: "water"})
+    card, drop, target = plan[0]
+    # The lightning card goes first, to the front free cell of the water lane.
+    assert (card.x, card.y, target.x, target.y) == (287, 1285, 660, 490)
+    assert clone_farming.is_steep(card, drop)
+    targets = [(t.x, t.y) for _, _, t in plan]
+    assert len(set(targets)) == len(targets) == 5
+
+
+def test_fill_without_elements_takes_the_front_steep_cells() -> None:
+    image = _image("prep_1_10")
+    cards = [(card, None) for card in clone_farming.undeployed_cards(image)]
+    plan = clone_farming.plan_fill(cards, clone_farming.free_cells(image), {})
+    for card, drop, target in plan:
+        assert drop is target
+        assert clone_farming.is_steep(card, target)
+
+
+def test_first_loss_against_element_zobo_deploys_the_counters(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(clone_farming, "sleep", lambda _: None)
+    bot = _bot_seeing({PREP_REPORT_ICON})
+    bot.get_screenshot = MagicMock(return_value=_image("prep_1_24"))
+    bot._fill_field = MagicMock(return_value=9)
+    bot._reinforce_pending = True
+    bot._losses = 1
+    assert bot._reinforce_step()
+    point = bot.tap.call_args.args[0]
+    assert (point.x, point.y) == (1000, 880)  # clear the field
+    bot._fill_field.assert_called_once()
+
+
+def test_a_loss_after_a_handled_prep_screen_is_counted() -> None:
+    # Regression: the preparation screen was handled before _loss_step ran, so
+    # the defeat flag stayed set and the next defeat was not counted.
+    bot = _bot_seeing({DEFEAT_TITLE})
+    bot._clone_step()
+    _see(bot, {FIGHT_BUTTON})
+    bot._clone_step()  # preparation screen: Chiến Đấu
+    _see(bot, {DEFEAT_TITLE})
+    bot._clone_step()
+    assert bot._losses == 2

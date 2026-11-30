@@ -30,11 +30,15 @@ from adb_auto_player.games.clash_of_critters.badge_dojo import master_dialog_sho
 from adb_auto_player.games.clash_of_critters.battle_layout import (
     BATTLE_LAYOUT,
     DRAG_MAX_RATIO,
+    ELEMENT_ICON_BOX,
     PrepLayout,
     card_box,
     find_card_lefts,
 )
-from adb_auto_player.games.clash_of_critters.card_recognition import is_deployed
+from adb_auto_player.games.clash_of_critters.card_recognition import (
+    classify_element,
+    is_deployed,
+)
 from adb_auto_player.games.clash_of_critters.settings import CloneFarmingSettings
 from adb_auto_player.models.geometry import Point
 from adb_auto_player.models.image_manipulation import CropRegions
@@ -139,6 +143,22 @@ _RED_MIN_VALUE = 150
 _UNIT_MIN_STD = 45.0
 # A lane gives a unit only when it keeps one.
 _MIN_DONOR_UNITS = 2
+# Enemy panel of the preparation screen ("Cấp 16"): one column of Zobo per lane, at
+# the lane's x; an element Zobo has a round element badge at its top right (rows of
+# the panel 75 px apart, the first badge at y 171).
+_BADGE_OFFSET_X = 36
+_BADGE_ROWS_Y = (171, 246, 321)
+_BADGE_HALF = 22
+# The element wheel at the top left of the preparation screen: water -> fire ->
+# grass -> rock -> lightning -> water, each beats the next one. Zobo element ->
+# the element that beats it.
+COUNTER_OF = {
+    "fire": "water",
+    "grass": "fire",
+    "rock": "grass",
+    "lightning": "rock",
+    "water": "lightning",
+}
 # Raid target screen (another player's camp, "Chuyển Trại" button): tap one of the
 # cyan rings around its tatari to raid it (the result has "Quay lại"). The rings
 # spin, so they are found by colour: a cyan component about one ring wide.
@@ -262,14 +282,16 @@ class CloneFarmingMixin(AutoBattleMixin):
         Returns:
             True when the screen was handled here.
         """
+        # Losses first: every poll must reach it, or a defeat screen seen before a
+        # handled preparation screen is never cleared and the next loss is missed.
         return (
-            self._deploy_more_step()
+            self._loss_step()
+            or self._deploy_more_step()
             or self._reinforce_step()
             or self._tutorial_step()
             or self._close_popup_step()
             or self._raid_step()
             or self._dig_step()
-            or self._loss_step()
             or self._upgrade_step()
             or self._balance_step()
         )
@@ -335,6 +357,14 @@ class CloneFarmingMixin(AutoBattleMixin):
         if report is None or self.find_any_template([QUICK_DEPLOY_BUTTON]):
             return False
         self._reinforce_pending = False
+        lanes = lane_elements(self.get_screenshot())
+        if lanes and self._losses == 1:
+            # First loss against element Zobo: deploy again with the counters.
+            logging.info(f"Zobo elements per lane {lanes}, deploying the counters.")
+            self.tap(self._layout.clear_field_point, log=False)
+            sleep(_REPORT_SETTLE_SECONDS)
+            self._fill_field()
+            return True
         self.tap(report, log=False)
         sleep(_REPORT_SETTLE_SECONDS)
         broken = broken_lane_columns(self.get_screenshot())
@@ -370,25 +400,31 @@ class CloneFarmingMixin(AutoBattleMixin):
     def _fill_field(self) -> int:
         """Drag every tray card that is not on the field onto a free cell.
 
-        Each drop is checked with the "Đã triển khai" counter (or the cell when the
-        counter cannot be read) and tried twice; after a few cards that could not
-        be dropped (the field may be full) the fill stops.
-        shortcut: only the cards visible without scrolling, in tray order, without
-        picking the element that counters the stage; upgrade when the tray grows.
+        A card whose element beats the Zobo of a lane goes to that lane (dropped on
+        a steep cell first and moved when the lane is too far sideways); the other
+        cards take the front-most free cells. Each drop is checked with the "Đã
+        triển khai" counter (or the cell when the counter cannot be read) and tried
+        twice; after a few cards that could not be dropped (the field may be full)
+        the fill stops.
+        shortcut: only the cards visible without scrolling; upgrade when the tray
+        grows.
 
         Returns:
             The number of cards put on the field.
         """
         self._select_element(None)
         screenshot = self.get_screenshot()
-        cells = free_cells(screenshot)
+        lanes = lane_elements(screenshot)
+        cards = [
+            (card, card_element(screenshot, card))
+            for card in undeployed_cards(screenshot)
+        ]
         placed = failed = 0
-        for card in undeployed_cards(screenshot):
-            cell = next((c for c in cells if is_steep(card, c)), None)
-            if cell is None:
-                continue
-            if self._drop_card(card, cell):
-                cells.remove(cell)
+        for card, drop, target in plan_fill(cards, free_cells(screenshot), lanes):
+            if self._drop_card(card, drop) and (
+                drop is target
+                or self._field_move(drop, target, duration=_FILL_DRAG_SECONDS)
+            ):
                 placed += 1
                 continue
             failed += 1
@@ -815,6 +851,87 @@ def undeployed_cards(
             if float(crop.mean()) < _EMPTY_SLOT_MIN_MEAN and not is_deployed(crop):
                 cards.append(center)
     return cards
+
+
+def lane_elements(
+    screenshot: np.ndarray, layout: PrepLayout = BATTLE_LAYOUT
+) -> dict[int, str]:
+    """Read the element of the Zobo of each lane from the enemy panel.
+
+    Args:
+        screenshot: A full screenshot of the preparation screen (BGR).
+        layout: The preparation screen.
+
+    Returns:
+        Field column x -> element of the first element badge of that lane; lanes
+        with plain Zobo only are left out.
+    """
+    half = _BADGE_HALF
+    unlocked = {x for x, _ in field_cells(screenshot, layout)}
+    lanes: dict[int, str] = {}
+    for x in sorted(unlocked):
+        bx = x + _BADGE_OFFSET_X
+        for y in _BADGE_ROWS_Y:
+            element = classify_element(
+                screenshot[y - half : y + half, bx - half : bx + half]
+            )
+            if element is not None:
+                lanes[x] = element
+                break
+    return lanes
+
+
+def card_element(screenshot: np.ndarray, card: Point) -> str | None:
+    """Read the element of a tray card from its icon colour."""
+    left, top, _, _ = card_box(card)
+    icon_left, icon_top, icon_right, icon_bottom = ELEMENT_ICON_BOX
+    return classify_element(
+        screenshot[
+            top + icon_top : top + icon_bottom, left + icon_left : left + icon_right
+        ]
+    )
+
+
+def plan_fill(
+    cards: list[tuple[Point, str | None]],
+    cells: list[Point],
+    lanes: dict[int, str],
+) -> list[tuple[Point, Point, Point]]:
+    """Plan where each tray card goes: its counter lane first, else the front.
+
+    Args:
+        cards: Tray card centres with their element.
+        cells: Free cells, front row first.
+        lanes: Lane x -> element of its Zobo (`lane_elements`).
+
+    Returns:
+        (card, cell to drop it on, cell it must end on) per card that fits; the
+        drop cell is the target unless the target is too far sideways.
+    """
+    cells = list(cells)
+    beaten = {COUNTER_OF[element]: x for x, element in lanes.items()}
+
+    def lane_of(card: tuple[Point, str | None]) -> int | None:
+        return beaten.get(card[1] or "")
+
+    plan: list[tuple[Point, Point, Point]] = []
+    for card, element in sorted(cards, key=lambda c: lane_of(c) is None):
+        lane = lane_of((card, element))
+        steep = [c for c in cells if is_steep(card, c)]
+        in_lane = [c for c in cells if c.x == lane]
+        target = in_lane[0] if in_lane else (steep[0] if steep else None)
+        if target is None:
+            continue
+        if is_steep(card, target):
+            drop = target
+        else:
+            drop = next((c for c in steep if c is not target), None)
+            if drop is None:
+                continue
+        # Point == is always True in this repo: remove by identity.
+        cells = [c for c in cells if c is not target]
+        plan.append((card, drop, target))
+    return plan
 
 
 def is_steep(card: Point, cell: Point) -> bool:
