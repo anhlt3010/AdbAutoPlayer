@@ -10,7 +10,10 @@ import cv2
 import numpy as np
 import pytest
 from adb_auto_player.games.clash_of_critters.rally import (
+    RALLY_CONFIRM_BUTTON,
     RALLY_JOIN_BUTTON,
+    RALLY_LIST_JOIN_BUTTON,
+    RALLY_LIST_TITLE,
     RALLY_MAP_CLOSE,
     RALLY_MEGAPHONE,
     RALLY_PENDING_BUTTON,
@@ -52,6 +55,10 @@ def _score(template: str, number: int) -> float:
         (RALLY_STATUS_WAITING, 4),
         (RALLY_JOIN_BUTTON, 5),
         (RALLY_PENDING_BUTTON, 6),
+        (RALLY_LIST_TITLE, 7),
+        (RALLY_LIST_TITLE, 8),
+        (RALLY_LIST_JOIN_BUTTON, 7),
+        (RALLY_CONFIRM_BUTTON, 9),
     ],
 )
 def test_template_matches_its_screen(template: str, screen: int) -> None:
@@ -69,6 +76,10 @@ def test_template_matches_its_screen(template: str, screen: int) -> None:
         (RALLY_STATUS_WAITING, 3),
         (RALLY_JOIN_BUTTON, 6),
         (RALLY_PENDING_BUTTON, 5),
+        (RALLY_LIST_TITLE, 5),
+        (RALLY_LIST_JOIN_BUTTON, 5),
+        (RALLY_LIST_JOIN_BUTTON, 8),  # all joined: grey buttons
+        (RALLY_CONFIRM_BUTTON, 7),
     ],
 )
 def test_template_does_not_match_other_screens(template: str, screen: int) -> None:
@@ -91,3 +102,10 @@ def test_find_card_titles_boxes_sit_on_the_titles() -> None:
     assert abs(centres[0][1] - 375) < 40
     assert abs(centres[1][0] - 675) < 30
     assert abs(centres[1][1] - 1115) < 40
+
+
+def test_list_join_button_matches_both_rows_of_rally_7() -> None:
+    image = cv2.imread(str(TEMPLATES / RALLY_LIST_JOIN_BUTTON))
+    result = cv2.matchTemplate(_screen(7), image, cv2.TM_CCOEFF_NORMED)
+    ys = sorted({int(y) // 100 for y in np.where(result >= THRESHOLD)[0]})
+    assert ys == [6, 10]

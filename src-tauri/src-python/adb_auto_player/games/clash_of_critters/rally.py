@@ -30,6 +30,12 @@ RALLY_STATUS_WAITING = "rally_status_waiting.png"  # white "Đang chờ"
 # Buttons of the join screen, text only.
 RALLY_JOIN_BUTTON = "rally_join_button.png"  # green "Tham gia"
 RALLY_PENDING_BUTTON = "rally_pending_button.png"  # grey "Chờ chấp thuận"
+# List screen of a tile that many players attack: the "Tổng Tấn Công" header, the
+# green "Tham gia" button of each row (text only) and the popup "Xác Nhận" button
+# shown when a rally has ended (it can come up on any screen).
+RALLY_LIST_TITLE = "rally_list_title.png"
+RALLY_LIST_JOIN_BUTTON = "rally_list_join_button.png"
+RALLY_CONFIRM_BUTTON = "rally_confirm_button.png"
 
 # The cyan "Tổng Tấn Công!" title of a card. Cards draw it at different sizes, so a
 # template does not fit them all: it is found by colour (OpenCV hue 85-100, bright).
@@ -68,6 +74,7 @@ RALLY_SWIPE_AREA = (160, 150, 920, 1540)
 RALLY_SWIPE_SECONDS = 0.6
 RALLY_SCROLL_SETTLE_SECONDS = 1.0  # the map glides after a swipe
 _SETTLE_SECONDS = 1.0
+_MAX_LIST_JOINS = 8  # "Tham gia" presses on one list screen
 _BACK_ATTEMPTS = 2  # presses of the arrow before the join screen is given up
 # A card that only waits for the leader (or shows an odd screen) is left, and the next
 # one is tried, at most this many cards per visit of the map.
@@ -303,6 +310,15 @@ class RallyMixin(Game):
             if self._leave_rally_screens(screenshot):
                 idle_since = monotonic()
                 continue
+            confirm = self.find_any_template(
+                [RALLY_CONFIRM_BUTTON], screenshot=screenshot
+            )
+            if confirm is not None:
+                logging.info("A rally ended, pressing Xác Nhận.")
+                self.tap(confirm, log=False)
+                sleep(_SETTLE_SECONDS)
+                idle_since = monotonic()
+                continue
             if (
                 monotonic() < recover_until
                 and self.find_any_template([RALLY_MAP_CLOSE], screenshot=screenshot)
@@ -468,7 +484,7 @@ class RallyMixin(Game):
         timeout = self.settings.rally.screen_timeout_seconds
         try:
             found = self.wait_for_any_template(
-                [RALLY_JOIN_BUTTON, RALLY_PENDING_BUTTON],
+                [RALLY_LIST_TITLE, RALLY_JOIN_BUTTON, RALLY_PENDING_BUTTON],
                 timeout=timeout,
                 ensure_order=False,
                 timeout_message="The join screen was not recognised.",
@@ -476,6 +492,8 @@ class RallyMixin(Game):
         except GameTimeoutError as error:
             logging.warning(f"{error} Going back.")
             found = None
+        if found is not None and found.template == RALLY_LIST_TITLE:
+            return self._join_rally_list()
         joined = found is not None and found.template == RALLY_JOIN_BUTTON
         if joined:
             logging.info("Joining the rally.")
@@ -492,6 +510,34 @@ class RallyMixin(Game):
         elif found is not None:
             logging.info("Waiting for the leader to accept, going back.")
         return joined, self._back_to_rally_map()
+
+    def _join_rally_list(self) -> tuple[bool, bool]:
+        """Press every "Tham gia" of the list screen, then its X.
+
+        The rows can swap places after a join, so the screen is read again after
+        each press.
+
+        Returns:
+            (joined, on_map): a "Tham gia" was pressed; the hunt map is shown again.
+        """
+        joined = False
+        previous = _MAX_LIST_JOINS + 1
+        for _ in range(_MAX_LIST_JOINS):
+            buttons = self.find_all_template_matches(RALLY_LIST_JOIN_BUTTON)
+            # A press that does not shrink the list is not tried again.
+            if not buttons or len(buttons) >= previous:
+                break
+            previous = len(buttons)
+            logging.info("Joining a rally of the list.")
+            self.tap(min(buttons, key=lambda match: match.y), log=False)
+            joined = True
+            sleep(_SETTLE_SECONDS)
+        for _ in range(_BACK_ATTEMPTS):
+            self.tap(RALLY_MAP_CLOSE_POINT, log=False)
+            sleep(_SETTLE_SECONDS)
+            if self.find_any_template([RALLY_LIST_TITLE]) is None:
+                return joined, True
+        return joined, False
 
     def _back_to_rally_map(self) -> bool:
         """Press the arrow of the join screen until the hunt map shows again.

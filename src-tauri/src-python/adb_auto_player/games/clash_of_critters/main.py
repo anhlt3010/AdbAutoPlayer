@@ -553,7 +553,7 @@ class ClashOfCritters(BadgeDojoMixin, RallyMixin):
 
     @register_command(
         gui=GUIMetadata(
-            label="Tự Động Tổng Tấn Công",
+            label="Tự động tham gia Tổng Tấn Công",
             category="Events",
             tooltip=(
                 "Wait on the pinball screen; when the megaphone shows on the Săn "

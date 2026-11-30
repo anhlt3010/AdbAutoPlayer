@@ -13,7 +13,7 @@ MODULE = "clash_of_critters"
 def test_auto_rally_is_registered_in_the_events_category() -> None:
     command = COMMAND_REGISTRY[MODULE][f"{MODULE}.auto_rally"]
     assert command.menu_item is not None
-    assert command.menu_item.label == "Tự Động Tổng Tấn Công"
+    assert command.menu_item.label == "Tự động tham gia Tổng Tấn Công"
     assert command.menu_item.category == "Events"
 
 

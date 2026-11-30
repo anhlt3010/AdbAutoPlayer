@@ -164,5 +164,5 @@ class Settings(TomlSettings):
         default_factory=FishingContestSettings, title="Cuộc Thi Câu Cá"
     )
     rally: RallySettings = Field(
-        default_factory=RallySettings, title="Tự Động Tổng Tấn Công"
+        default_factory=RallySettings, title="Tự động tham gia Tổng Tấn Công"
     )

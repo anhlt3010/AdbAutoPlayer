@@ -12,7 +12,10 @@ from adb_auto_player.games.clash_of_critters import rally
 from adb_auto_player.games.clash_of_critters.rally import (
     HUNT_TAB_POINT,
     RALLY_BACK_POINT,
+    RALLY_CONFIRM_BUTTON,
     RALLY_JOIN_BUTTON,
+    RALLY_LIST_JOIN_BUTTON,
+    RALLY_LIST_TITLE,
     RALLY_MAP_CLOSE,
     RALLY_MAP_CLOSE_POINT,
     RALLY_MEGAPHONE,
@@ -474,3 +477,57 @@ def test_auto_rally_leaves_the_camp_screen(bot: MagicMock) -> None:
     with pytest.raises(_StopLoopError):
         bot._auto_rally()
     assert bot._open_pinball_screen.call_count >= 2  # at the start and in the loop
+
+
+# --- list screen (many players on one tile) and the "Xác Nhận" popup -----------------
+
+
+def test_visit_joins_every_row_of_the_list_then_taps_the_x(bot: MagicMock) -> None:
+    bot._read_rally_cards.return_value = [CARD]
+    bot.wait_for_any_template.side_effect = [
+        _match(RALLY_LIST_TITLE),
+        _match("pinball_tab.png"),
+    ]
+    rows = [
+        _match(RALLY_LIST_JOIN_BUTTON, 840, 1068),
+        _match(RALLY_LIST_JOIN_BUTTON, 840, 655),
+    ]
+    bot.find_all_template_matches = MagicMock(side_effect=[rows, rows[:1], []])
+    bot.find_any_template.return_value = None  # the list title is gone after the X
+    bot._rally_visit()
+    assert _taps(bot) == [
+        _xy(HUNT_TAB_POINT),
+        (CARD.x, CARD.y),
+        (840, 655),  # topmost first
+        (840, 1068),
+        _xy(RALLY_MAP_CLOSE_POINT),  # X of the list
+        _xy(RALLY_MAP_CLOSE_POINT),  # X of the map
+    ]
+
+
+def test_list_does_not_press_a_button_that_stays(bot: MagicMock) -> None:
+    row = [_match(RALLY_LIST_JOIN_BUTTON, 840, 655)]
+    bot.find_all_template_matches = MagicMock(return_value=row)
+    bot.find_any_template.return_value = None
+    assert bot._join_rally_list() == (True, True)
+    assert _taps(bot) == [(840, 655), _xy(RALLY_MAP_CLOSE_POINT)]
+
+
+def test_list_reports_the_map_missing_when_the_title_stays(bot: MagicMock) -> None:
+    bot.find_all_template_matches = MagicMock(return_value=[])
+    bot.find_any_template.return_value = _match(RALLY_LIST_TITLE)
+    assert bot._join_rally_list() == (False, False)
+
+
+def test_auto_rally_presses_xac_nhan(bot: MagicMock, clock: _Clock) -> None:
+    state = {"confirm": True}
+
+    def find(templates, **_kwargs):
+        if templates == [RALLY_CONFIRM_BUTTON] and state["confirm"]:
+            state["confirm"] = False
+            return _match(RALLY_CONFIRM_BUTTON, 540, 1600)
+        return None
+
+    bot.find_any_template.side_effect = find
+    bot._auto_rally()
+    assert (540, 1600) in _taps(bot)
