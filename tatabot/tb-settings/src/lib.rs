@@ -21,8 +21,12 @@ pub enum SettingsError {
         min: String,
         max: String,
     },
-    #[error("cannot parse settings: {0}")]
-    Parse(#[from] toml::de::Error),
+    #[error("cannot parse settings{}: {source}", field.as_deref().map(|f| format!(" ({f})")).unwrap_or_default())]
+    Parse {
+        /// Dotted path of the offending key (`rally.poll_seconds`), when known.
+        field: Option<String>,
+        source: toml::de::Error,
+    },
     #[error("cannot serialize settings: {0}")]
     Serialize(#[from] toml::ser::Error),
     #[error("{path}: {source}")]
@@ -58,4 +62,37 @@ pub(crate) fn check_float(field: &str, value: f64, min: f64, max: f64) -> Result
             max: max.to_string(),
         })
     }
+}
+
+/// Dotted path (`section.key`) of the key the parse error points at.
+fn field_at(text: &str, error: &toml::de::Error) -> Option<String> {
+    let start = error.span()?.start;
+    let before = text.get(..start)?;
+    let line_no = before
+        .lines()
+        .count()
+        .saturating_sub(usize::from(!before.ends_with('\n')));
+    let lines: Vec<&str> = text.lines().collect();
+    let key = lines.get(line_no)?.split('=').next()?.trim();
+    if key.is_empty() || !lines.get(line_no)?.contains('=') {
+        return None;
+    }
+    let section = lines[..line_no].iter().rev().find_map(|l| {
+        let l = l.trim();
+        l.strip_prefix('[')
+            .and_then(|r| r.strip_suffix(']'))
+            .filter(|r| !r.starts_with('['))
+            .map(str::trim)
+    });
+    Some(match section {
+        Some(s) => format!("{s}.{key}"),
+        None => key.to_string(),
+    })
+}
+
+pub(crate) fn parse_toml<T: serde::de::DeserializeOwned>(text: &str) -> Result<T> {
+    toml::from_str(text).map_err(|source| SettingsError::Parse {
+        field: field_at(text, &source),
+        source,
+    })
 }

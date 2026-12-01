@@ -247,7 +247,7 @@ impl CocSettings {
     /// Parse TOML text. Missing keys take defaults, unknown keys are ignored
     /// (pydantic `extra="ignore"`), out-of-range values name the field.
     pub fn from_toml_str(text: &str) -> Result<Self> {
-        let s: Self = toml::from_str(text)?;
+        let s: Self = crate::parse_toml(text)?;
         s.validate()?;
         Ok(s)
     }

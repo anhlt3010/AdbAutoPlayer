@@ -93,7 +93,7 @@ pub struct AdbSettings {
 impl AdbSettings {
     /// Parse TOML text (missing keys default, unknown keys ignored, ranges checked).
     pub fn from_toml_str(text: &str) -> Result<Self> {
-        let s: Self = toml::from_str(text)?;
+        let s: Self = crate::parse_toml(text)?;
         s.validate()?;
         Ok(s)
     }
