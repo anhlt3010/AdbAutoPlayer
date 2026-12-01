@@ -91,6 +91,10 @@ RALLY_SWIPE_AREA = (160, 150, 920, 1540)
 RALLY_SWIPE_SECONDS = 0.6
 RALLY_SCROLL_SETTLE_SECONDS = 1.0  # the map glides after a swipe
 _SETTLE_SECONDS = 1.0
+# The map keeps loading after its X shows: the cards come a moment later. The bot
+# looks for them this long (every `_MAP_LOOK_POLL_SECONDS`) before it swipes away.
+_MAP_LOOK_SECONDS = 4.0
+_MAP_LOOK_POLL_SECONDS = 0.5
 _MAX_LIST_JOINS = 8  # "Tham gia" presses on one list screen
 _STARTUP_MISSES = 2  # looks without a button before the first poll
 _MAX_STARTUP_CLEARS = 12  # popup/reward buttons pressed before the first poll
@@ -486,7 +490,7 @@ class RallyMixin(Game):
         on_map = True
         tried: list[tuple[int, int]] = []
         for _ in range(_MAX_CARD_TRIES):
-            card = self._find_rally_card(tried)
+            card = self._find_rally_card(tried, wait_for_cards=not tried)
             if card is None:
                 logging.info("No open rally on the map.")
                 break
@@ -502,17 +506,25 @@ class RallyMixin(Game):
             logging.warning("The hunt map did not come back, not tapping its X.")
 
     def _find_rally_card(
-        self, skip: Sequence[tuple[int, int]] = ()
+        self, skip: Sequence[tuple[int, int]] = (), wait_for_cards: bool = False
     ) -> RallyCard | None:
         """Look for a rally to join, swiping the map when the view has none.
 
         Args:
             skip: Tap points of the cards already tried in this visit.
+            wait_for_cards: Just opened map: look again for a few seconds while no
+                card at all shows, because the cards load after the map.
 
         Returns:
             The card to join, or None when none was found in the views visited.
         """
-        card = pick_candidate(self._read_rally_cards(), skip)
+        cards = self._read_rally_cards()
+        if wait_for_cards:
+            deadline = monotonic() + _MAP_LOOK_SECONDS
+            while not cards and monotonic() < deadline:
+                sleep(_MAP_LOOK_POLL_SECONDS)
+                cards = self._read_rally_cards()
+        card = pick_candidate(cards, skip)
         if card is not None:
             return card
         for move in spiral_moves(self.settings.rally.max_scroll_steps):

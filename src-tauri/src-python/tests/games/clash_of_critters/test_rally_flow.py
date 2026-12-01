@@ -605,3 +605,31 @@ def test_auto_rally_presses_mo_them_nhom_after_the_popup(
     )
     bot._auto_rally()
     assert (540, 1710) in _taps(bot)
+
+
+def test_visit_waits_for_the_cards_of_a_map_that_is_still_loading(
+    bot: MagicMock, clock: _Clock
+) -> None:
+    # The first looks find no card; the card shows 1.5 s after the X: no swipe.
+    bot._read_rally_cards.side_effect = lambda: [CARD] if clock.now >= 1.5 else []
+    bot._scroll_map = MagicMock()
+    bot.settings = _settings(max_scroll_steps=8)
+    bot.wait_for_any_template.side_effect = [
+        _match(RALLY_JOIN_BUTTON, *JOIN_POINT),
+        _match(RALLY_PENDING_BUTTON),
+        _match("pinball_tab.png"),
+    ]
+    bot._rally_visit()
+    bot._scroll_map.assert_not_called()
+    assert (CARD.x, CARD.y) in _taps(bot)
+
+
+def test_visit_swipes_after_the_wait_when_no_card_ever_shows(
+    bot: MagicMock, clock: _Clock
+) -> None:
+    bot._read_rally_cards.return_value = []
+    bot._scroll_map = MagicMock()
+    bot.settings = _settings(max_scroll_steps=2)
+    bot._rally_visit()
+    assert bot._scroll_map.call_count == 2
+    assert clock.now >= rally._MAP_LOOK_SECONDS
