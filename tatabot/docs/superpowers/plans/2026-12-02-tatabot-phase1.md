@@ -281,7 +281,7 @@
 - Create: `tatabot/scripts/{package_portable.py,bench_latency.rs}`, `tatabot/docs/benchmarks.md`
 
 **Interfaces:**
-- Produces: `Tatabot_<version>_portable.zip` (exe, `models/`, `templates/`, `adb/`, resources); `bench_latency` measures capture-to-decision time (screenshot -> template match -> OCR) on golden screens and compares with the Python numbers recorded by Task 2.
+- Produces: `Tatabot_<version>_portable.zip` (exe, `models/`, `templates/`, `adb/`, resources); `bench_latency` measures capture-to-decision time (screenshot -> template match -> OCR) on golden screens and compares with Python timings it records itself (`TemplateMatcher.find_template_match` and `RapidOCRBackend.extract_text` on the golden screens/crops, run on an otherwise idle machine; Task 2 recorded no timings). Task 3 measured 34-200 ms per full 1080x1920 template match in Rust under CPU load (f64 tiled FFT), so the matcher is the expected hot spot if the gate fails.
 
 - [ ] **Step 1:** Write `tests/package_layout.py::test_zip_has_required_files_and_no_python` (no `python*.dll`, no `*.pyc`, `models/` has the 3 onnx files, `templates/` count equals the source folder); run, expect FAIL.
 - [ ] **Step 2:** Implement packaging and the benchmark; record real sizes (zip, extracted) and timings in `benchmarks.md` next to the spec estimate (25-35 MB zipped, 50-60 MB on disk).
