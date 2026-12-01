@@ -116,7 +116,7 @@ def test_list_join_button_matches_both_rows_of_rally_7() -> None:
 def test_confirm_template_matches_the_popup_with_confetti_over_the_text() -> None:
     # rally-10: pink confetti hides a letter, the score stays under the default.
     score = _score(RALLY_CONFIRM_BUTTON, 10)
-    assert RALLY_CONFIRM_THRESHOLD <= score < THRESHOLD
+    assert RALLY_CONFIRM_THRESHOLD.value <= score < THRESHOLD
 
 
 @pytest.mark.parametrize("screen", [9, 10])

@@ -13,7 +13,12 @@ from time import monotonic, sleep
 import cv2
 import numpy as np
 from adb_auto_player.exceptions import GameTimeoutError
+from adb_auto_player.games.clash_of_critters.badge_dojo import (
+    REVEAL_BUTTON_POINT,
+    more_group_reveal_shown,
+)
 from adb_auto_player.game import Game
+from adb_auto_player.models import ConfidenceValue
 from adb_auto_player.models.geometry import Point
 from adb_auto_player.models.image_manipulation import CropRegions
 
@@ -38,7 +43,7 @@ RALLY_LIST_JOIN_BUTTON = "rally_list_join_button.png"
 RALLY_CONFIRM_BUTTON = "rally_confirm_button.png"
 # Confetti falls over the popup and hides letters of "Xác Nhận" (a live screen scored
 # 0.69 against the template), so the template needs a lower threshold than the default.
-RALLY_CONFIRM_THRESHOLD = 0.6
+RALLY_CONFIRM_THRESHOLD = ConfidenceValue("60%")
 
 # The cyan "Tổng Tấn Công!" title of a card. Cards draw it at different sizes, so a
 # template does not fit them all: it is found by colour (OpenCV hue 85-100, bright).
@@ -87,6 +92,8 @@ RALLY_SWIPE_SECONDS = 0.6
 RALLY_SCROLL_SETTLE_SECONDS = 1.0  # the map glides after a swipe
 _SETTLE_SECONDS = 1.0
 _MAX_LIST_JOINS = 8  # "Tham gia" presses on one list screen
+_STARTUP_MISSES = 2  # looks without a button before the first poll
+_MAX_STARTUP_CLEARS = 12  # popup/reward buttons pressed before the first poll
 _BACK_ATTEMPTS = 2  # presses of the arrow before the join screen is given up
 # A card that only waits for the leader (or shows an odd screen) is left, and the next
 # one is tried, at most this many cards per visit of the map.
@@ -325,10 +332,10 @@ class RallyMixin(Game):
         """
         settings = self.settings.rally
         self._leave_rally_screens()
+        self._clear_popups()
         if self.find_any_template([RALLY_MAP_CLOSE]) is not None:
             logging.info("The hunt map is open, closing it.")
-            self.tap(RALLY_MAP_CLOSE_POINT, log=False)
-            sleep(_SETTLE_SECONDS)
+            self._close_rally_map()
         self._open_pinball_screen()
 
         gate = RejoinGate(settings.rejoin_cooldown_seconds)
@@ -343,15 +350,7 @@ class RallyMixin(Game):
             if self._leave_rally_screens(screenshot):
                 idle_since = monotonic()
                 continue
-            confirm = self.find_any_template(
-                [RALLY_CONFIRM_BUTTON],
-                threshold=RALLY_CONFIRM_THRESHOLD,
-                screenshot=screenshot,
-            )
-            if confirm is not None or confirm_button_shown(screenshot):
-                logging.info("A rally ended, pressing Xác Nhận.")
-                self.tap(RALLY_CONFIRM_POINT if confirm is None else confirm, log=False)
-                sleep(_SETTLE_SECONDS)
+            if self._press_confirm(screenshot) or self._tap_reveal_button(screenshot):
                 idle_since = monotonic()
                 continue
             if (
@@ -388,6 +387,68 @@ class RallyMixin(Game):
                 continue
             sleep(settings.poll_seconds)
         logging.warning("No known screen seen for a long time, stopping.")
+
+    def _clear_popups(self) -> None:
+        """Press the end popup and the reward screens it leads to.
+
+        The popup comes first: its bottom bar shows the same X as the hunt map. It
+        leads to the reward screens ("Mở Tất Cả", "Mở Thêm Nhóm", "OK").
+        """
+        misses = 0
+        for _ in range(_MAX_STARTUP_CLEARS):
+            screenshot = self.get_screenshot()
+            if (
+                self._press_confirm(screenshot)
+                or self._tap_reveal_button(screenshot)
+                or self._tap_common_button()
+            ):
+                misses = 0
+                sleep(_SETTLE_SECONDS)
+                continue
+            # A screen changes with an animation: look again before giving up.
+            misses += 1
+            if misses >= _STARTUP_MISSES:
+                break
+            sleep(_SETTLE_SECONDS)
+
+    def _press_confirm(self, screenshot: np.ndarray) -> bool:
+        """Press "Xác Nhận" of the "Tổng Tấn Công đã hoàn tất!" popup.
+
+        Args:
+            screenshot: Screenshot to look at.
+
+        Returns:
+            True when the popup was seen and the button pressed.
+        """
+        confirm = self.find_any_template(
+            [RALLY_CONFIRM_BUTTON],
+            threshold=RALLY_CONFIRM_THRESHOLD,
+            screenshot=screenshot,
+        )
+        if confirm is None and not confirm_button_shown(screenshot):
+            return False
+        logging.info("A rally ended, pressing Xác Nhận.")
+        self.tap(RALLY_CONFIRM_POINT if confirm is None else confirm, log=False)
+        sleep(_SETTLE_SECONDS)
+        return True
+
+    def _tap_reveal_button(self, screenshot: np.ndarray) -> bool:
+        """Press the lime "Mở Thêm Nhóm" of the reward screen after the popup.
+
+        Its text pulses, so it is found by colour like in the Võ Đường.
+
+        Args:
+            screenshot: Screenshot to look at.
+
+        Returns:
+            True when the button was seen and pressed.
+        """
+        if not more_group_reveal_shown(screenshot):
+            return False
+        logging.info("Mở Thêm Nhóm shown, pressing it.")
+        self.tap(REVEAL_BUTTON_POINT, log=False)
+        sleep(_SETTLE_SECONDS)
+        return True
 
     def _leave_rally_screens(self, screenshot: np.ndarray | None = None) -> bool:
         """Press the arrow when the join screen is open.

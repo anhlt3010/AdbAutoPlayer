@@ -80,6 +80,20 @@ def _seen(*names: str):
     return find
 
 
+def _once(*names: str):
+    """A `find_any_template` that sees each of these templates once, then none."""
+    left = list(names)
+
+    def find(templates, **_kwargs):
+        for name in templates:
+            if name in left:
+                left.remove(name)
+                return _match(name)
+        return None
+
+    return find
+
+
 def _settings(**fields: int) -> SimpleNamespace:
     return SimpleNamespace(
         rally=RallySettings(
@@ -310,7 +324,7 @@ def test_auto_rally_closes_a_map_left_open_before_the_pinball_check(
     bot: MagicMock,
 ) -> None:
     order: list[str] = []
-    bot.find_any_template.side_effect = [None, _match(RALLY_MAP_CLOSE)] + [None] * 1000
+    bot.find_any_template.side_effect = _once(RALLY_MAP_CLOSE)
     bot.tap.side_effect = lambda *_a, **_k: order.append("tap")
     bot._open_pinball_screen.side_effect = lambda: order.append("pinball")
     bot._auto_rally()
@@ -341,7 +355,7 @@ def test_auto_rally_waits_on_the_home_screen_without_visiting(
     # The pinball screen without a megaphone is a known screen: no visit, no stop.
     bot.find_any_template.side_effect = _seen(*rally.HOME_SCREENS)
     bot._rally_visit = MagicMock()
-    bot.get_screenshot.side_effect = [np.zeros((1920, 1080, 3), np.uint8)] * 50 + [
+    bot.get_screenshot.side_effect = [np.zeros((1920, 1080, 3), np.uint8)] * 60 + [
         _StopLoopError()
     ]
     with pytest.raises(_StopLoopError):
@@ -418,10 +432,7 @@ def test_cooldown_counts_from_the_end_of_the_visit(
 
 def test_auto_rally_leaves_a_join_screen_left_open(bot: MagicMock) -> None:
     # Stopped on "Chờ chấp thuận": back to the map, then its X, then the pinball.
-    bot.find_any_template.side_effect = [
-        _match(RALLY_PENDING_BUTTON),
-        _match(RALLY_MAP_CLOSE),
-    ] + [None] * 1000
+    bot.find_any_template.side_effect = _once(RALLY_PENDING_BUTTON, RALLY_MAP_CLOSE)
     bot._auto_rally()
     assert _taps(bot)[:2] == [_xy(RALLY_BACK_POINT), _xy(RALLY_MAP_CLOSE_POINT)]
     bot._open_pinball_screen.assert_called()
@@ -558,3 +569,39 @@ def test_auto_rally_looks_for_xac_nhan_with_a_low_threshold(
     ]
     assert calls
     assert all(c.kwargs["threshold"] == RALLY_CONFIRM_THRESHOLD for c in calls)
+
+
+def test_auto_rally_presses_xac_nhan_before_looking_for_the_hunt_map(
+    bot: MagicMock, clock: _Clock
+) -> None:
+    # The popup's bottom bar shows the map's X: that template must not be tapped.
+    state = {"confirm": True}
+
+    def find(templates, **_kwargs):
+        if templates == [RALLY_CONFIRM_BUTTON] and state["confirm"]:
+            state["confirm"] = False
+            return _match(RALLY_CONFIRM_BUTTON, 540, 1600)
+        if templates == [RALLY_MAP_CLOSE] and state["confirm"] is False:
+            return None
+        if templates == [RALLY_MAP_CLOSE]:
+            return _match(RALLY_MAP_CLOSE)
+        return None
+
+    bot.find_any_template.side_effect = find
+    bot._auto_rally()
+    taps = _taps(bot)
+    assert taps[0] == (540, 1600)
+    assert (RALLY_MAP_CLOSE_POINT.x, RALLY_MAP_CLOSE_POINT.y) not in taps
+
+
+def test_auto_rally_presses_mo_them_nhom_after_the_popup(
+    bot: MagicMock, clock: _Clock
+) -> None:
+    # rally-11: the reward screen after "Xác Nhận"; its text template does not match.
+    reveal = cv2.imread(str(Path(__file__).parent / "data" / "rally-11.png"))
+    screens = iter([reveal])
+    bot.get_screenshot.side_effect = lambda: next(
+        screens, np.zeros((1920, 1080, 3), np.uint8)
+    )
+    bot._auto_rally()
+    assert (540, 1710) in _taps(bot)
