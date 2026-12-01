@@ -36,6 +36,9 @@ RALLY_PENDING_BUTTON = "rally_pending_button.png"  # grey "Chờ chấp thuận"
 RALLY_LIST_TITLE = "rally_list_title.png"
 RALLY_LIST_JOIN_BUTTON = "rally_list_join_button.png"
 RALLY_CONFIRM_BUTTON = "rally_confirm_button.png"
+# Confetti falls over the popup and hides letters of "Xác Nhận" (a live screen scored
+# 0.69 against the template), so the template needs a lower threshold than the default.
+RALLY_CONFIRM_THRESHOLD = 0.6
 
 # The cyan "Tổng Tấn Công!" title of a card. Cards draw it at different sizes, so a
 # template does not fit them all: it is found by colour (OpenCV hue 85-100, bright).
@@ -64,6 +67,15 @@ HOME_SCREENS = ["pinball_tab.png", "camp_tab.png"]
 HUNT_TAB_POINT = Point(540, 1820)
 RALLY_MAP_CLOSE_POINT = Point(540, 1845)  # X of the hunt map
 RALLY_BACK_POINT = Point(85, 1800)  # arrow of the join screen
+RALLY_CONFIRM_POINT = Point(540, 1600)  # "Xác Nhận" of the "đã hoàn tất" popup
+
+# The lime "Xác Nhận" button, found by colour when the confetti hides its text.
+# Measured on 1080x1920 captures: 0.60-0.75 of the box is lime on the popup, at most
+# 0.16 on the hunt map, the join screens and the pinball screen.
+_CONFIRM_BOX = (slice(1545, 1655), slice(340, 740))  # rows, cols
+_CONFIRM_HUE = (35, 60)
+_CONFIRM_MIN_SATURATION, _CONFIRM_MIN_VALUE = 140, 150
+_CONFIRM_MIN_FRACTION = 0.4
 
 # Swiping the map: one step moves the view about two thirds of a screen sideways or
 # a bit less than the map's height up/down, so the views overlap. The swipe stays in
@@ -155,6 +167,27 @@ def find_card_titles(screenshot: np.ndarray) -> list[tuple[int, int, int, int]]:
         and _TITLE_WIDTH[0] <= w <= _TITLE_WIDTH[1]
         and _TITLE_HEIGHT[0] <= h <= _TITLE_HEIGHT[1]
     ]
+
+
+def confirm_button_shown(screenshot: np.ndarray) -> bool:
+    """Tell whether the lime "Xác Nhận" button of the "đã hoàn tất" popup shows.
+
+    Args:
+        screenshot: BGR screenshot at 1080x1920.
+
+    Returns:
+        True when the button's box is mostly lime. Unlike the template it is not
+        thrown off by the confetti over the text.
+    """
+    box = cv2.cvtColor(screenshot[_CONFIRM_BOX], cv2.COLOR_BGR2HSV)
+    hue, saturation, value = box[..., 0], box[..., 1], box[..., 2]
+    lime = (
+        (hue >= _CONFIRM_HUE[0])
+        & (hue <= _CONFIRM_HUE[1])
+        & (saturation >= _CONFIRM_MIN_SATURATION)
+        & (value >= _CONFIRM_MIN_VALUE)
+    )
+    return float(lime.mean()) >= _CONFIRM_MIN_FRACTION
 
 
 def tap_is_safe(x: int, y: int) -> bool:
@@ -311,11 +344,13 @@ class RallyMixin(Game):
                 idle_since = monotonic()
                 continue
             confirm = self.find_any_template(
-                [RALLY_CONFIRM_BUTTON], screenshot=screenshot
+                [RALLY_CONFIRM_BUTTON],
+                threshold=RALLY_CONFIRM_THRESHOLD,
+                screenshot=screenshot,
             )
-            if confirm is not None:
+            if confirm is not None or confirm_button_shown(screenshot):
                 logging.info("A rally ended, pressing Xác Nhận.")
-                self.tap(confirm, log=False)
+                self.tap(RALLY_CONFIRM_POINT if confirm is None else confirm, log=False)
                 sleep(_SETTLE_SECONDS)
                 idle_since = monotonic()
                 continue

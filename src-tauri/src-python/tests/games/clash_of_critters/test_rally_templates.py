@@ -11,6 +11,7 @@ import numpy as np
 import pytest
 from adb_auto_player.games.clash_of_critters.rally import (
     RALLY_CONFIRM_BUTTON,
+    RALLY_CONFIRM_THRESHOLD,
     RALLY_JOIN_BUTTON,
     RALLY_LIST_JOIN_BUTTON,
     RALLY_LIST_TITLE,
@@ -20,6 +21,7 @@ from adb_auto_player.games.clash_of_critters.rally import (
     RALLY_STATUS_FULL,
     RALLY_STATUS_JOINED,
     RALLY_STATUS_WAITING,
+    confirm_button_shown,
     find_card_titles,
 )
 
@@ -109,3 +111,19 @@ def test_list_join_button_matches_both_rows_of_rally_7() -> None:
     result = cv2.matchTemplate(_screen(7), image, cv2.TM_CCOEFF_NORMED)
     ys = sorted({int(y) // 100 for y in np.where(result >= THRESHOLD)[0]})
     assert ys == [6, 10]
+
+
+def test_confirm_template_matches_the_popup_with_confetti_over_the_text() -> None:
+    # rally-10: pink confetti hides a letter, the score stays under the default.
+    score = _score(RALLY_CONFIRM_BUTTON, 10)
+    assert RALLY_CONFIRM_THRESHOLD <= score < THRESHOLD
+
+
+@pytest.mark.parametrize("screen", [9, 10])
+def test_confirm_button_shown_on_the_popup(screen: int) -> None:
+    assert confirm_button_shown(_screen(screen))
+
+
+@pytest.mark.parametrize("screen", [1, 2, 3, 4, 5, 6, 7, 8])
+def test_confirm_button_not_shown_on_other_screens(screen: int) -> None:
+    assert not confirm_button_shown(_screen(screen))

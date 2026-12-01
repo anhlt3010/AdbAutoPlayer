@@ -13,6 +13,7 @@ from adb_auto_player.games.clash_of_critters.rally import (
     HUNT_TAB_POINT,
     RALLY_BACK_POINT,
     RALLY_CONFIRM_BUTTON,
+    RALLY_CONFIRM_THRESHOLD,
     RALLY_JOIN_BUTTON,
     RALLY_LIST_JOIN_BUTTON,
     RALLY_LIST_TITLE,
@@ -531,3 +532,29 @@ def test_auto_rally_presses_xac_nhan(bot: MagicMock, clock: _Clock) -> None:
     bot.find_any_template.side_effect = find
     bot._auto_rally()
     assert (540, 1600) in _taps(bot)
+
+
+def test_auto_rally_presses_xac_nhan_hidden_by_confetti(
+    bot: MagicMock, clock: _Clock
+) -> None:
+    # rally-10: confetti covers the text, the template misses, the lime button shows.
+    popup = cv2.imread(str(Path(__file__).parent / "data" / "rally-10.png"))
+    screens = iter([popup])
+    bot.get_screenshot.side_effect = lambda: next(
+        screens, np.zeros((1920, 1080, 3), np.uint8)
+    )
+    bot._auto_rally()
+    assert (540, 1600) in _taps(bot)
+
+
+def test_auto_rally_looks_for_xac_nhan_with_a_low_threshold(
+    bot: MagicMock, clock: _Clock
+) -> None:
+    bot._auto_rally()
+    calls = [
+        c
+        for c in bot.find_any_template.call_args_list
+        if c.args and c.args[0] == [RALLY_CONFIRM_BUTTON]
+    ]
+    assert calls
+    assert all(c.kwargs["threshold"] == RALLY_CONFIRM_THRESHOLD for c in calls)
