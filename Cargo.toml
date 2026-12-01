@@ -1,5 +1,6 @@
 [workspace]
 members = ["src-tauri"]
+exclude = ["tatabot"]
 resolver = "2"
 
 [workspace.package]
