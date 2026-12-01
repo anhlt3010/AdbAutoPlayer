@@ -1,0 +1,127 @@
+# Which templates and sample screens belong to which Tatabot mode.
+# Names are files: templates live in
+# src-tauri/src-python/adb_auto_player/games/clash_of_critters/templates/,
+# screens in src-tauri/src-python/tests/games/clash_of_critters/data/.
+
+[modes.auto_battle]
+templates = [
+  "hub_battle_button.png",
+  "stage_map_marker.png",
+  "quick_deploy_button.png",
+  "fight_button.png",
+  "auto_fight_button.png",
+  "prep_report_icon.png",
+  "defeat_title.png",
+  "retry_button.png",
+  "victory_title.png",
+  "continue_button.png",
+]
+screens = [
+  "camp_screen.png",
+  "stage_map_screen.png",
+  "map_after_victory.png",
+  "prep_screen_cleared.png",
+  "prep_screen_report.png",
+  "prep_screen_auto_fight.png",
+  "battle_screen.png",
+  "defeat_screen.png",
+  "victory_screen.png",
+]
+
+[modes.deploy]
+templates = [
+  "quick_deploy_button.png",
+  "fight_button.png",
+  "auto_fight_button.png",
+  "prep_report_icon.png",
+  "retry_button.png",
+]
+screens = [
+  "prep_screen_cleared.png",
+  "prep_screen_deployed.png",
+  "prep_screen_scrolled.png",
+  "prep_screen_report.png",
+  "prep_screen_auto_fight.png",
+]
+
+[modes.rally]
+templates = [
+  "rally_megaphone.png",
+  "rally_map_close.png",
+  "rally_status_full.png",
+  "rally_status_joined.png",
+  "rally_status_waiting.png",
+  "rally_join_button.png",
+  "rally_pending_button.png",
+  "rally_list_title.png",
+  "rally_list_join_button.png",
+  "rally_confirm_button.png",
+]
+screens = [
+  "rally-1.png",
+  "rally-2.png",
+  "rally-3.png",
+  "rally-4.png",
+  "rally-5.png",
+  "rally-6.png",
+  "rally-7.png",
+  "rally-8.png",
+  "rally-9.png",
+  "rally-10.png",
+  "rally-11.png",
+]
+
+# Templates the bot searches with a threshold other than the 90 % default are named
+# in record_templates.py (taken from the bot's own constants).
+
+[ocr]
+# Screens whose stage label ("15-50") is read in the preparation screen box.
+stage_label_screens = [
+  "prep_screen_cleared.png",
+  "prep_screen_deployed.png",
+  "prep_screen_scrolled.png",
+  "prep_screen_report.png",
+  "prep_screen_auto_fight.png",
+]
+# Screens the formation viewer reads the top-centre stage label from.
+view_stage_screens = [
+  "prep_screen_cleared.png",
+  "prep_screen_deployed.png",
+  "prep_screen_report.png",
+  "prep_screen_auto_fight.png",
+  "battle_screen.png",
+  "camp_screen.png",
+  "victory_screen.png",
+  "defeat_screen.png",
+  "stage_map_screen.png",
+]
+# Screens with the "Đã triển khai n/15" counter.
+counter_screens = [
+  "prep_screen_cleared.png",
+  "prep_screen_deployed.png",
+  "prep_screen_scrolled.png",
+  "prep_screen_report.png",
+  "prep_screen_auto_fight.png",
+]
+
+[logic]
+rally_screens = [
+  "rally-1.png",
+  "rally-2.png",
+  "rally-3.png",
+  "rally-4.png",
+  "rally-5.png",
+  "rally-6.png",
+  "rally-7.png",
+  "rally-8.png",
+  "rally-9.png",
+  "rally-10.png",
+  "rally-11.png",
+]
+prep_screens = [
+  "prep_screen_cleared.png",
+  "prep_screen_deployed.png",
+  "prep_screen_scrolled.png",
+  "prep_screen_report.png",
+  "prep_screen_auto_fight.png",
+]

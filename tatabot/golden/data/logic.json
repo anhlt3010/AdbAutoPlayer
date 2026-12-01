@@ -1,0 +1,5540 @@
+{
+  "battle_layout": [
+    {
+      "id": "battle_layout/constants",
+      "output": {
+        "ALL_FILTER_POINT": [
+          90,
+          1665
+        ],
+        "BATTLE_LAYOUT": {
+          "card_band_rows": [
+            1200,
+            1370
+          ],
+          "card_size": [
+            160,
+            190
+          ],
+          "card_width_range": [
+            154,
+            166
+          ],
+          "clear_field_point": [
+            1000,
+            880
+          ],
+          "counter_box": [
+            300,
+            1110,
+            500,
+            1170
+          ],
+          "field_columns_x": [
+            300,
+            420,
+            540,
+            660,
+            780
+          ],
+          "field_rows_y": [
+            490,
+            610,
+            730,
+            850,
+            970
+          ],
+          "has_element_filter": true,
+          "max_deployed": 15,
+          "scroll_from_x": 900,
+          "scroll_to_x": 400,
+          "scroll_y": 1383,
+          "stage_label_box": [
+            380,
+            25,
+            550,
+            95
+          ],
+          "tray_box": [
+            20,
+            1180,
+            1040,
+            1590
+          ],
+          "tray_columns_x": [
+            110,
+            288,
+            466,
+            644,
+            822,
+            1000
+          ],
+          "tray_rows_y": [
+            1285,
+            1480
+          ]
+        },
+        "CARD_ART_BOX": [
+          50,
+          52,
+          158,
+          162
+        ],
+        "CARD_SIZE": [
+          160,
+          190
+        ],
+        "CLEAR_FIELD_POINT": [
+          1000,
+          880
+        ],
+        "COUNTER_BOX": [
+          300,
+          1110,
+          500,
+          1170
+        ],
+        "DOJO_LAYOUT": {
+          "card_band_rows": [
+            1255,
+            1420
+          ],
+          "card_size": [
+            194,
+            232
+          ],
+          "card_width_range": [
+            178,
+            198
+          ],
+          "clear_field_point": [
+            1000,
+            1040
+          ],
+          "counter_box": [
+            100,
+            1130,
+            630,
+            1210
+          ],
+          "field_columns_x": [
+            429,
+            541,
+            654
+          ],
+          "field_rows_y": [
+            634,
+            747,
+            860,
+            974
+          ],
+          "has_element_filter": false,
+          "max_deployed": 5,
+          "scroll_from_x": 900,
+          "scroll_to_x": 400,
+          "scroll_y": 1468,
+          "stage_label_box": [
+            500,
+            45,
+            640,
+            110
+          ],
+          "tray_box": [
+            20,
+            1230,
+            1050,
+            1725
+          ],
+          "tray_columns_x": [
+            132,
+            337,
+            554,
+            771,
+            989
+          ],
+          "tray_rows_y": [
+            1354,
+            1598
+          ]
+        },
+        "DRAG_MAX_RATIO": 0.5,
+        "ELEMENT_FILTER_POINTS": {
+          "fire": [
+            360,
+            1665
+          ],
+          "grass": [
+            480,
+            1665
+          ],
+          "lightning": [
+            720,
+            1665
+          ],
+          "rock": [
+            600,
+            1665
+          ],
+          "water": [
+            240,
+            1665
+          ]
+        },
+        "ELEMENT_ICON_BOX": [
+          2,
+          2,
+          58,
+          50
+        ],
+        "MAX_DEPLOYED": 15,
+        "STAGE_LABEL_BOX": [
+          380,
+          25,
+          550,
+          95
+        ],
+        "TRAY_BOX": [
+          20,
+          1180,
+          1040,
+          1590
+        ],
+        "VIEW_STAGE_BOX": [
+          380,
+          25,
+          600,
+          95
+        ]
+      }
+    },
+    {
+      "id": "cell_center/battle",
+      "layout": "battle",
+      "output": [
+        [
+          [
+            300,
+            490
+          ],
+          [
+            420,
+            490
+          ],
+          [
+            540,
+            490
+          ],
+          [
+            660,
+            490
+          ],
+          [
+            780,
+            490
+          ]
+        ],
+        [
+          [
+            300,
+            610
+          ],
+          [
+            420,
+            610
+          ],
+          [
+            540,
+            610
+          ],
+          [
+            660,
+            610
+          ],
+          [
+            780,
+            610
+          ]
+        ],
+        [
+          [
+            300,
+            730
+          ],
+          [
+            420,
+            730
+          ],
+          [
+            540,
+            730
+          ],
+          [
+            660,
+            730
+          ],
+          [
+            780,
+            730
+          ]
+        ],
+        [
+          [
+            300,
+            850
+          ],
+          [
+            420,
+            850
+          ],
+          [
+            540,
+            850
+          ],
+          [
+            660,
+            850
+          ],
+          [
+            780,
+            850
+          ]
+        ],
+        [
+          [
+            300,
+            970
+          ],
+          [
+            420,
+            970
+          ],
+          [
+            540,
+            970
+          ],
+          [
+            660,
+            970
+          ],
+          [
+            780,
+            970
+          ]
+        ]
+      ]
+    },
+    {
+      "boxes": [
+        [
+          30,
+          1190,
+          190,
+          1380
+        ],
+        [
+          208,
+          1190,
+          368,
+          1380
+        ],
+        [
+          386,
+          1190,
+          546,
+          1380
+        ],
+        [
+          564,
+          1190,
+          724,
+          1380
+        ],
+        [
+          742,
+          1190,
+          902,
+          1380
+        ],
+        [
+          920,
+          1190,
+          1080,
+          1380
+        ],
+        [
+          30,
+          1385,
+          190,
+          1575
+        ],
+        [
+          208,
+          1385,
+          368,
+          1575
+        ],
+        [
+          386,
+          1385,
+          546,
+          1575
+        ],
+        [
+          564,
+          1385,
+          724,
+          1575
+        ],
+        [
+          742,
+          1385,
+          902,
+          1575
+        ],
+        [
+          920,
+          1385,
+          1080,
+          1575
+        ]
+      ],
+      "id": "tray_slots/battle",
+      "layout": "battle",
+      "output": [
+        [
+          110,
+          1285
+        ],
+        [
+          288,
+          1285
+        ],
+        [
+          466,
+          1285
+        ],
+        [
+          644,
+          1285
+        ],
+        [
+          822,
+          1285
+        ],
+        [
+          1000,
+          1285
+        ],
+        [
+          110,
+          1480
+        ],
+        [
+          288,
+          1480
+        ],
+        [
+          466,
+          1480
+        ],
+        [
+          644,
+          1480
+        ],
+        [
+          822,
+          1480
+        ],
+        [
+          1000,
+          1480
+        ]
+      ]
+    },
+    {
+      "id": "cell_center/dojo",
+      "layout": "dojo",
+      "output": [
+        [
+          [
+            429,
+            634
+          ],
+          [
+            541,
+            634
+          ],
+          [
+            654,
+            634
+          ]
+        ],
+        [
+          [
+            429,
+            747
+          ],
+          [
+            541,
+            747
+          ],
+          [
+            654,
+            747
+          ]
+        ],
+        [
+          [
+            429,
+            860
+          ],
+          [
+            541,
+            860
+          ],
+          [
+            654,
+            860
+          ]
+        ],
+        [
+          [
+            429,
+            974
+          ],
+          [
+            541,
+            974
+          ],
+          [
+            654,
+            974
+          ]
+        ]
+      ]
+    },
+    {
+      "boxes": [
+        [
+          35,
+          1238,
+          229,
+          1470
+        ],
+        [
+          240,
+          1238,
+          434,
+          1470
+        ],
+        [
+          457,
+          1238,
+          651,
+          1470
+        ],
+        [
+          674,
+          1238,
+          868,
+          1470
+        ],
+        [
+          892,
+          1238,
+          1086,
+          1470
+        ],
+        [
+          35,
+          1482,
+          229,
+          1714
+        ],
+        [
+          240,
+          1482,
+          434,
+          1714
+        ],
+        [
+          457,
+          1482,
+          651,
+          1714
+        ],
+        [
+          674,
+          1482,
+          868,
+          1714
+        ],
+        [
+          892,
+          1482,
+          1086,
+          1714
+        ]
+      ],
+      "id": "tray_slots/dojo",
+      "layout": "dojo",
+      "output": [
+        [
+          132,
+          1354
+        ],
+        [
+          337,
+          1354
+        ],
+        [
+          554,
+          1354
+        ],
+        [
+          771,
+          1354
+        ],
+        [
+          989,
+          1354
+        ],
+        [
+          132,
+          1598
+        ],
+        [
+          337,
+          1598
+        ],
+        [
+          554,
+          1598
+        ],
+        [
+          771,
+          1598
+        ],
+        [
+          989,
+          1598
+        ]
+      ]
+    },
+    {
+      "card": [
+        110,
+        1285
+      ],
+      "col": 5,
+      "id": "plan_drag/sideways",
+      "occupied": [],
+      "output": [
+        [
+          110,
+          1285
+        ],
+        [
+          420,
+          610
+        ],
+        [
+          780,
+          970
+        ]
+      ],
+      "row": 5
+    },
+    {
+      "card": [
+        110,
+        1285
+      ],
+      "col": 5,
+      "id": "plan_drag/sideways_all_taken",
+      "occupied": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          5,
+          4
+        ]
+      ],
+      "output": [
+        [
+          110,
+          1285
+        ],
+        [
+          780,
+          970
+        ]
+      ],
+      "row": 5
+    },
+    {
+      "card": [
+        110,
+        1285
+      ],
+      "col": 5,
+      "id": "plan_drag/sideways_occupied",
+      "occupied": [
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          3,
+          5
+        ]
+      ],
+      "output": [
+        [
+          110,
+          1285
+        ],
+        [
+          420,
+          610
+        ],
+        [
+          780,
+          970
+        ]
+      ],
+      "row": 5
+    },
+    {
+      "card": [
+        1000,
+        1285
+      ],
+      "col": 5,
+      "id": "plan_drag/steep",
+      "occupied": [],
+      "output": [
+        [
+          1000,
+          1285
+        ],
+        [
+          780,
+          490
+        ]
+      ],
+      "row": 1
+    },
+    {
+      "id": "find_card_lefts/prep_screen_auto_fight.png",
+      "layout": "battle",
+      "output": [
+        29,
+        207,
+        385,
+        563,
+        741
+      ],
+      "screenshot": "prep_screen_auto_fight.png"
+    },
+    {
+      "id": "find_card_lefts/prep_screen_cleared.png",
+      "layout": "battle",
+      "output": [
+        29,
+        207,
+        385,
+        563,
+        741
+      ],
+      "screenshot": "prep_screen_cleared.png"
+    },
+    {
+      "id": "find_card_lefts/prep_screen_deployed.png",
+      "layout": "battle",
+      "output": [
+        29,
+        207,
+        385,
+        563,
+        741
+      ],
+      "screenshot": "prep_screen_deployed.png"
+    },
+    {
+      "id": "find_card_lefts/prep_screen_report.png",
+      "layout": "battle",
+      "output": [
+        29,
+        207,
+        385,
+        563,
+        741
+      ],
+      "screenshot": "prep_screen_report.png"
+    },
+    {
+      "id": "find_card_lefts/prep_screen_scrolled.png",
+      "layout": "battle",
+      "output": [
+        170,
+        347,
+        525,
+        703
+      ],
+      "screenshot": "prep_screen_scrolled.png"
+    }
+  ],
+  "load_formations": [
+    {
+      "files": {
+        "15-49": {
+          "formations": [
+            {
+              "level": 40,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": 40,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-50": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": null,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-51": {
+          "formations": [],
+          "shared_with": "15-49"
+        },
+        "15-52": {
+          "formations": [],
+          "shared_with": "15-57 – 15-59"
+        },
+        "15-53": {
+          "formations": [],
+          "shared_with": "15-52"
+        },
+        "15-54": {
+          "formations": [],
+          "shared_with": "15-54"
+        },
+        "15-55": {
+          "formations": []
+        },
+        "15-56": {
+          "formations": [
+            {
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 9,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                }
+              ]
+            },
+            {
+              "units": []
+            },
+            {
+              "units": [
+                {
+                  "row": 1
+                }
+              ]
+            },
+            {
+              "level": "x",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-57": {
+          "formations": [],
+          "shared_with": "15-58"
+        },
+        "15-58": {
+          "formations": [],
+          "shared_with": "15-59"
+        },
+        "15-59": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "id": "load_formations/15-49",
+      "output": [
+        {
+          "index": 0,
+          "level": 40,
+          "stage": {
+            "chapter": 15,
+            "number": 49
+          },
+          "units": [
+            {
+              "col": 1,
+              "evolution_id": "water-3-2",
+              "glitter": false,
+              "name": "unit-11",
+              "row": 1,
+              "tatari_id": "water-3",
+              "tier": 2
+            },
+            {
+              "col": 2,
+              "evolution_id": "fire-1-1g",
+              "glitter": true,
+              "name": "unit-22",
+              "row": 2,
+              "tatari_id": "fire-1",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "level": 40,
+          "stage": {
+            "chapter": 15,
+            "number": 49
+          },
+          "units": [
+            {
+              "col": 3,
+              "evolution_id": "grass-7-3",
+              "glitter": false,
+              "name": "unit-33",
+              "row": 3,
+              "tatari_id": "grass-7",
+              "tier": 3
+            }
+          ]
+        }
+      ],
+      "stage": "15-49"
+    },
+    {
+      "files": {
+        "15-49": {
+          "formations": [
+            {
+              "level": 40,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": 40,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-50": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": null,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-51": {
+          "formations": [],
+          "shared_with": "15-49"
+        },
+        "15-52": {
+          "formations": [],
+          "shared_with": "15-57 – 15-59"
+        },
+        "15-53": {
+          "formations": [],
+          "shared_with": "15-52"
+        },
+        "15-54": {
+          "formations": [],
+          "shared_with": "15-54"
+        },
+        "15-55": {
+          "formations": []
+        },
+        "15-56": {
+          "formations": [
+            {
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 9,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                }
+              ]
+            },
+            {
+              "units": []
+            },
+            {
+              "units": [
+                {
+                  "row": 1
+                }
+              ]
+            },
+            {
+              "level": "x",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-57": {
+          "formations": [],
+          "shared_with": "15-58"
+        },
+        "15-58": {
+          "formations": [],
+          "shared_with": "15-59"
+        },
+        "15-59": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "id": "load_formations/15-50",
+      "output": [
+        {
+          "index": 0,
+          "level": null,
+          "stage": {
+            "chapter": 15,
+            "number": 50
+          },
+          "units": [
+            {
+              "col": 1,
+              "evolution_id": "water-3-2",
+              "glitter": false,
+              "name": "unit-11",
+              "row": 1,
+              "tatari_id": "water-3",
+              "tier": 2
+            },
+            {
+              "col": 2,
+              "evolution_id": "fire-1-1g",
+              "glitter": true,
+              "name": "unit-22",
+              "row": 2,
+              "tatari_id": "fire-1",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "level": null,
+          "stage": {
+            "chapter": 15,
+            "number": 50
+          },
+          "units": [
+            {
+              "col": 3,
+              "evolution_id": "grass-7-3",
+              "glitter": false,
+              "name": "unit-33",
+              "row": 3,
+              "tatari_id": "grass-7",
+              "tier": 3
+            }
+          ]
+        }
+      ],
+      "stage": "15-50"
+    },
+    {
+      "files": {
+        "15-49": {
+          "formations": [
+            {
+              "level": 40,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": 40,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-50": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": null,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-51": {
+          "formations": [],
+          "shared_with": "15-49"
+        },
+        "15-52": {
+          "formations": [],
+          "shared_with": "15-57 – 15-59"
+        },
+        "15-53": {
+          "formations": [],
+          "shared_with": "15-52"
+        },
+        "15-54": {
+          "formations": [],
+          "shared_with": "15-54"
+        },
+        "15-55": {
+          "formations": []
+        },
+        "15-56": {
+          "formations": [
+            {
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 9,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                }
+              ]
+            },
+            {
+              "units": []
+            },
+            {
+              "units": [
+                {
+                  "row": 1
+                }
+              ]
+            },
+            {
+              "level": "x",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-57": {
+          "formations": [],
+          "shared_with": "15-58"
+        },
+        "15-58": {
+          "formations": [],
+          "shared_with": "15-59"
+        },
+        "15-59": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "id": "load_formations/15-51",
+      "output": [
+        {
+          "index": 0,
+          "level": 40,
+          "stage": {
+            "chapter": 15,
+            "number": 51
+          },
+          "units": [
+            {
+              "col": 1,
+              "evolution_id": "water-3-2",
+              "glitter": false,
+              "name": "unit-11",
+              "row": 1,
+              "tatari_id": "water-3",
+              "tier": 2
+            },
+            {
+              "col": 2,
+              "evolution_id": "fire-1-1g",
+              "glitter": true,
+              "name": "unit-22",
+              "row": 2,
+              "tatari_id": "fire-1",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "level": 40,
+          "stage": {
+            "chapter": 15,
+            "number": 51
+          },
+          "units": [
+            {
+              "col": 3,
+              "evolution_id": "grass-7-3",
+              "glitter": false,
+              "name": "unit-33",
+              "row": 3,
+              "tatari_id": "grass-7",
+              "tier": 3
+            }
+          ]
+        }
+      ],
+      "stage": "15-51"
+    },
+    {
+      "files": {
+        "15-49": {
+          "formations": [
+            {
+              "level": 40,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": 40,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-50": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": null,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-51": {
+          "formations": [],
+          "shared_with": "15-49"
+        },
+        "15-52": {
+          "formations": [],
+          "shared_with": "15-57 – 15-59"
+        },
+        "15-53": {
+          "formations": [],
+          "shared_with": "15-52"
+        },
+        "15-54": {
+          "formations": [],
+          "shared_with": "15-54"
+        },
+        "15-55": {
+          "formations": []
+        },
+        "15-56": {
+          "formations": [
+            {
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 9,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                }
+              ]
+            },
+            {
+              "units": []
+            },
+            {
+              "units": [
+                {
+                  "row": 1
+                }
+              ]
+            },
+            {
+              "level": "x",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-57": {
+          "formations": [],
+          "shared_with": "15-58"
+        },
+        "15-58": {
+          "formations": [],
+          "shared_with": "15-59"
+        },
+        "15-59": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "id": "load_formations/15-52",
+      "output": [
+        {
+          "index": 0,
+          "level": null,
+          "stage": {
+            "chapter": 15,
+            "number": 52
+          },
+          "units": [
+            {
+              "col": 3,
+              "evolution_id": "grass-7-3",
+              "glitter": false,
+              "name": "unit-33",
+              "row": 3,
+              "tatari_id": "grass-7",
+              "tier": 3
+            }
+          ]
+        }
+      ],
+      "stage": "15-52"
+    },
+    {
+      "files": {
+        "15-49": {
+          "formations": [
+            {
+              "level": 40,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": 40,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-50": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": null,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-51": {
+          "formations": [],
+          "shared_with": "15-49"
+        },
+        "15-52": {
+          "formations": [],
+          "shared_with": "15-57 – 15-59"
+        },
+        "15-53": {
+          "formations": [],
+          "shared_with": "15-52"
+        },
+        "15-54": {
+          "formations": [],
+          "shared_with": "15-54"
+        },
+        "15-55": {
+          "formations": []
+        },
+        "15-56": {
+          "formations": [
+            {
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 9,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                }
+              ]
+            },
+            {
+              "units": []
+            },
+            {
+              "units": [
+                {
+                  "row": 1
+                }
+              ]
+            },
+            {
+              "level": "x",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-57": {
+          "formations": [],
+          "shared_with": "15-58"
+        },
+        "15-58": {
+          "formations": [],
+          "shared_with": "15-59"
+        },
+        "15-59": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "id": "load_formations/15-53",
+      "output": [
+        {
+          "index": 0,
+          "level": null,
+          "stage": {
+            "chapter": 15,
+            "number": 53
+          },
+          "units": [
+            {
+              "col": 3,
+              "evolution_id": "grass-7-3",
+              "glitter": false,
+              "name": "unit-33",
+              "row": 3,
+              "tatari_id": "grass-7",
+              "tier": 3
+            }
+          ]
+        }
+      ],
+      "stage": "15-53"
+    },
+    {
+      "files": {
+        "15-49": {
+          "formations": [
+            {
+              "level": 40,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": 40,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-50": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": null,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-51": {
+          "formations": [],
+          "shared_with": "15-49"
+        },
+        "15-52": {
+          "formations": [],
+          "shared_with": "15-57 – 15-59"
+        },
+        "15-53": {
+          "formations": [],
+          "shared_with": "15-52"
+        },
+        "15-54": {
+          "formations": [],
+          "shared_with": "15-54"
+        },
+        "15-55": {
+          "formations": []
+        },
+        "15-56": {
+          "formations": [
+            {
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 9,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                }
+              ]
+            },
+            {
+              "units": []
+            },
+            {
+              "units": [
+                {
+                  "row": 1
+                }
+              ]
+            },
+            {
+              "level": "x",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-57": {
+          "formations": [],
+          "shared_with": "15-58"
+        },
+        "15-58": {
+          "formations": [],
+          "shared_with": "15-59"
+        },
+        "15-59": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "id": "load_formations/15-54",
+      "output": [],
+      "stage": "15-54"
+    },
+    {
+      "files": {
+        "15-49": {
+          "formations": [
+            {
+              "level": 40,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": 40,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-50": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": null,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-51": {
+          "formations": [],
+          "shared_with": "15-49"
+        },
+        "15-52": {
+          "formations": [],
+          "shared_with": "15-57 – 15-59"
+        },
+        "15-53": {
+          "formations": [],
+          "shared_with": "15-52"
+        },
+        "15-54": {
+          "formations": [],
+          "shared_with": "15-54"
+        },
+        "15-55": {
+          "formations": []
+        },
+        "15-56": {
+          "formations": [
+            {
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 9,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                }
+              ]
+            },
+            {
+              "units": []
+            },
+            {
+              "units": [
+                {
+                  "row": 1
+                }
+              ]
+            },
+            {
+              "level": "x",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-57": {
+          "formations": [],
+          "shared_with": "15-58"
+        },
+        "15-58": {
+          "formations": [],
+          "shared_with": "15-59"
+        },
+        "15-59": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "id": "load_formations/15-55",
+      "output": [],
+      "stage": "15-55"
+    },
+    {
+      "files": {
+        "15-49": {
+          "formations": [
+            {
+              "level": 40,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": 40,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-50": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": null,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-51": {
+          "formations": [],
+          "shared_with": "15-49"
+        },
+        "15-52": {
+          "formations": [],
+          "shared_with": "15-57 – 15-59"
+        },
+        "15-53": {
+          "formations": [],
+          "shared_with": "15-52"
+        },
+        "15-54": {
+          "formations": [],
+          "shared_with": "15-54"
+        },
+        "15-55": {
+          "formations": []
+        },
+        "15-56": {
+          "formations": [
+            {
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 9,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                }
+              ]
+            },
+            {
+              "units": []
+            },
+            {
+              "units": [
+                {
+                  "row": 1
+                }
+              ]
+            },
+            {
+              "level": "x",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-57": {
+          "formations": [],
+          "shared_with": "15-58"
+        },
+        "15-58": {
+          "formations": [],
+          "shared_with": "15-59"
+        },
+        "15-59": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "id": "load_formations/15-56",
+      "output": [
+        {
+          "index": 0,
+          "level": null,
+          "stage": {
+            "chapter": 15,
+            "number": 56
+          },
+          "units": [
+            {
+              "col": 3,
+              "evolution_id": "grass-7-3",
+              "glitter": false,
+              "name": "unit-33",
+              "row": 3,
+              "tatari_id": "grass-7",
+              "tier": 3
+            }
+          ]
+        }
+      ],
+      "stage": "15-56"
+    },
+    {
+      "files": {
+        "15-49": {
+          "formations": [
+            {
+              "level": 40,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": 40,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-50": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": null,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-51": {
+          "formations": [],
+          "shared_with": "15-49"
+        },
+        "15-52": {
+          "formations": [],
+          "shared_with": "15-57 – 15-59"
+        },
+        "15-53": {
+          "formations": [],
+          "shared_with": "15-52"
+        },
+        "15-54": {
+          "formations": [],
+          "shared_with": "15-54"
+        },
+        "15-55": {
+          "formations": []
+        },
+        "15-56": {
+          "formations": [
+            {
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 9,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                }
+              ]
+            },
+            {
+              "units": []
+            },
+            {
+              "units": [
+                {
+                  "row": 1
+                }
+              ]
+            },
+            {
+              "level": "x",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-57": {
+          "formations": [],
+          "shared_with": "15-58"
+        },
+        "15-58": {
+          "formations": [],
+          "shared_with": "15-59"
+        },
+        "15-59": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "id": "load_formations/15-57",
+      "output": [
+        {
+          "index": 0,
+          "level": null,
+          "stage": {
+            "chapter": 15,
+            "number": 57
+          },
+          "units": [
+            {
+              "col": 3,
+              "evolution_id": "grass-7-3",
+              "glitter": false,
+              "name": "unit-33",
+              "row": 3,
+              "tatari_id": "grass-7",
+              "tier": 3
+            }
+          ]
+        }
+      ],
+      "stage": "15-57"
+    },
+    {
+      "files": {
+        "15-49": {
+          "formations": [
+            {
+              "level": 40,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": 40,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-50": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": null,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-51": {
+          "formations": [],
+          "shared_with": "15-49"
+        },
+        "15-52": {
+          "formations": [],
+          "shared_with": "15-57 – 15-59"
+        },
+        "15-53": {
+          "formations": [],
+          "shared_with": "15-52"
+        },
+        "15-54": {
+          "formations": [],
+          "shared_with": "15-54"
+        },
+        "15-55": {
+          "formations": []
+        },
+        "15-56": {
+          "formations": [
+            {
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 9,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                }
+              ]
+            },
+            {
+              "units": []
+            },
+            {
+              "units": [
+                {
+                  "row": 1
+                }
+              ]
+            },
+            {
+              "level": "x",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-57": {
+          "formations": [],
+          "shared_with": "15-58"
+        },
+        "15-58": {
+          "formations": [],
+          "shared_with": "15-59"
+        },
+        "15-59": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "id": "load_formations/15-58",
+      "output": [
+        {
+          "index": 0,
+          "level": null,
+          "stage": {
+            "chapter": 15,
+            "number": 58
+          },
+          "units": [
+            {
+              "col": 3,
+              "evolution_id": "grass-7-3",
+              "glitter": false,
+              "name": "unit-33",
+              "row": 3,
+              "tatari_id": "grass-7",
+              "tier": 3
+            }
+          ]
+        }
+      ],
+      "stage": "15-58"
+    },
+    {
+      "files": {
+        "15-49": {
+          "formations": [
+            {
+              "level": 40,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": 40,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-50": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": null,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-51": {
+          "formations": [],
+          "shared_with": "15-49"
+        },
+        "15-52": {
+          "formations": [],
+          "shared_with": "15-57 – 15-59"
+        },
+        "15-53": {
+          "formations": [],
+          "shared_with": "15-52"
+        },
+        "15-54": {
+          "formations": [],
+          "shared_with": "15-54"
+        },
+        "15-55": {
+          "formations": []
+        },
+        "15-56": {
+          "formations": [
+            {
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 9,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                }
+              ]
+            },
+            {
+              "units": []
+            },
+            {
+              "units": [
+                {
+                  "row": 1
+                }
+              ]
+            },
+            {
+              "level": "x",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-57": {
+          "formations": [],
+          "shared_with": "15-58"
+        },
+        "15-58": {
+          "formations": [],
+          "shared_with": "15-59"
+        },
+        "15-59": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "id": "load_formations/15-59",
+      "output": [
+        {
+          "index": 0,
+          "level": null,
+          "stage": {
+            "chapter": 15,
+            "number": 59
+          },
+          "units": [
+            {
+              "col": 3,
+              "evolution_id": "grass-7-3",
+              "glitter": false,
+              "name": "unit-33",
+              "row": 3,
+              "tatari_id": "grass-7",
+              "tier": 3
+            }
+          ]
+        }
+      ],
+      "stage": "15-59"
+    },
+    {
+      "files": {
+        "15-49": {
+          "formations": [
+            {
+              "level": 40,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": 40,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-50": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": null,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-51": {
+          "formations": [],
+          "shared_with": "15-49"
+        },
+        "15-52": {
+          "formations": [],
+          "shared_with": "15-57 – 15-59"
+        },
+        "15-53": {
+          "formations": [],
+          "shared_with": "15-52"
+        },
+        "15-54": {
+          "formations": [],
+          "shared_with": "15-54"
+        },
+        "15-55": {
+          "formations": []
+        },
+        "15-56": {
+          "formations": [
+            {
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 9,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                }
+              ]
+            },
+            {
+              "units": []
+            },
+            {
+              "units": [
+                {
+                  "row": 1
+                }
+              ]
+            },
+            {
+              "level": "x",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-57": {
+          "formations": [],
+          "shared_with": "15-58"
+        },
+        "15-58": {
+          "formations": [],
+          "shared_with": "15-59"
+        },
+        "15-59": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "id": "load_formations/15-99",
+      "output": [],
+      "stage": "15-99"
+    },
+    {
+      "element": "grass",
+      "files": {
+        "grass/4-1": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            }
+          ]
+        },
+        "grass/4-2": {
+          "formations": [],
+          "shared_with": "4-1"
+        }
+      },
+      "id": "load_dojo_formations/grass/4-1",
+      "output": [
+        {
+          "index": 0,
+          "level": null,
+          "stage": {
+            "chapter": 4,
+            "number": 1
+          },
+          "units": [
+            {
+              "col": 1,
+              "evolution_id": "water-3-2",
+              "glitter": false,
+              "name": "unit-11",
+              "row": 1,
+              "tatari_id": "water-3",
+              "tier": 2
+            },
+            {
+              "col": 2,
+              "evolution_id": "fire-1-1g",
+              "glitter": true,
+              "name": "unit-22",
+              "row": 2,
+              "tatari_id": "fire-1",
+              "tier": 1
+            }
+          ]
+        }
+      ],
+      "stage": "4-1"
+    },
+    {
+      "element": "grass",
+      "files": {
+        "grass/4-1": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            }
+          ]
+        },
+        "grass/4-2": {
+          "formations": [],
+          "shared_with": "4-1"
+        }
+      },
+      "id": "load_dojo_formations/grass/4-2",
+      "output": [
+        {
+          "index": 0,
+          "level": null,
+          "stage": {
+            "chapter": 4,
+            "number": 2
+          },
+          "units": [
+            {
+              "col": 1,
+              "evolution_id": "water-3-2",
+              "glitter": false,
+              "name": "unit-11",
+              "row": 1,
+              "tatari_id": "water-3",
+              "tier": 2
+            },
+            {
+              "col": 2,
+              "evolution_id": "fire-1-1g",
+              "glitter": true,
+              "name": "unit-22",
+              "row": 2,
+              "tatari_id": "fire-1",
+              "tier": 1
+            }
+          ]
+        }
+      ],
+      "stage": "4-2"
+    }
+  ],
+  "parse_stage": [
+    {
+      "id": "parse_stage/'15-50'",
+      "input": "15-50",
+      "is_boss": true,
+      "output": {
+        "chapter": 15,
+        "number": 50
+      }
+    },
+    {
+      "id": "parse_stage/'15 - 50'",
+      "input": "15 - 50",
+      "is_boss": true,
+      "output": {
+        "chapter": 15,
+        "number": 50
+      }
+    },
+    {
+      "id": "parse_stage/'1-1'",
+      "input": "1-1",
+      "is_boss": false,
+      "output": {
+        "chapter": 1,
+        "number": 1
+      }
+    },
+    {
+      "id": "parse_stage/'99-999'",
+      "input": "99-999",
+      "is_boss": false,
+      "output": {
+        "chapter": 99,
+        "number": 999
+      }
+    },
+    {
+      "id": "parse_stage/' 15-50 '",
+      "input": " 15-50 ",
+      "is_boss": true,
+      "output": {
+        "chapter": 15,
+        "number": 50
+      }
+    },
+    {
+      "id": "parse_stage/'Stage 15-50!'",
+      "input": "Stage 15-50!",
+      "is_boss": true,
+      "output": {
+        "chapter": 15,
+        "number": 50
+      }
+    },
+    {
+      "id": "parse_stage/'15–50'",
+      "input": "15–50",
+      "is_boss": null,
+      "output": null
+    },
+    {
+      "id": "parse_stage/'15−50'",
+      "input": "15−50",
+      "is_boss": null,
+      "output": null
+    },
+    {
+      "id": "parse_stage/'1550'",
+      "input": "1550",
+      "is_boss": null,
+      "output": null
+    },
+    {
+      "id": "parse_stage/'115-50'",
+      "input": "115-50",
+      "is_boss": null,
+      "output": null
+    },
+    {
+      "id": "parse_stage/'15-5O'",
+      "input": "15-5O",
+      "is_boss": null,
+      "output": null
+    },
+    {
+      "id": "parse_stage/'15-5000'",
+      "input": "15-5000",
+      "is_boss": null,
+      "output": null
+    },
+    {
+      "id": "parse_stage/'15-50x'",
+      "input": "15-50x",
+      "is_boss": null,
+      "output": null
+    },
+    {
+      "id": "parse_stage/'a15-50'",
+      "input": "a15-50",
+      "is_boss": true,
+      "output": {
+        "chapter": 15,
+        "number": 50
+      }
+    },
+    {
+      "id": "parse_stage/'ch 4-2 and 5-6'",
+      "input": "ch 4-2 and 5-6",
+      "is_boss": false,
+      "output": {
+        "chapter": 4,
+        "number": 2
+      }
+    },
+    {
+      "id": "parse_stage/''",
+      "input": "",
+      "is_boss": null,
+      "output": null
+    },
+    {
+      "id": "parse_stage/'abc'",
+      "input": "abc",
+      "is_boss": null,
+      "output": null
+    },
+    {
+      "id": "parse_stage/'-50'",
+      "input": "-50",
+      "is_boss": null,
+      "output": null
+    },
+    {
+      "id": "parse_stage/'15-'",
+      "input": "15-",
+      "is_boss": null,
+      "output": null
+    }
+  ],
+  "plan_deployment": [
+    {
+      "id": "plan_deployment/cut_to_max_units",
+      "max_units": 2,
+      "output": [
+        {
+          "col": 1,
+          "evolution_id": "water-3-2",
+          "row": 1
+        },
+        {
+          "col": 2,
+          "evolution_id": null,
+          "row": 1
+        }
+      ],
+      "owned": [
+        "water-3-2"
+      ],
+      "units": [
+        {
+          "col": 1,
+          "evolution_id": "water-3-2",
+          "glitter": false,
+          "name": "unit-11",
+          "row": 1,
+          "tatari_id": "water-3",
+          "tier": 2
+        },
+        {
+          "col": 2,
+          "evolution_id": "water-3-2",
+          "glitter": false,
+          "name": "unit-12",
+          "row": 1,
+          "tatari_id": "water-3",
+          "tier": 2
+        },
+        {
+          "col": 3,
+          "evolution_id": "water-3-2",
+          "glitter": false,
+          "name": "unit-13",
+          "row": 1,
+          "tatari_id": "water-3",
+          "tier": 2
+        },
+        {
+          "col": 4,
+          "evolution_id": "water-3-2",
+          "glitter": false,
+          "name": "unit-14",
+          "row": 1,
+          "tatari_id": "water-3",
+          "tier": 2
+        }
+      ]
+    },
+    {
+      "id": "plan_deployment/exact",
+      "max_units": 15,
+      "output": [
+        {
+          "col": 1,
+          "evolution_id": "water-3-2",
+          "row": 1
+        },
+        {
+          "col": 2,
+          "evolution_id": "fire-1-1",
+          "row": 1
+        }
+      ],
+      "owned": [
+        "water-3-2",
+        "fire-1-1"
+      ],
+      "units": [
+        {
+          "col": 1,
+          "evolution_id": "water-3-2",
+          "glitter": false,
+          "name": "unit-11",
+          "row": 1,
+          "tatari_id": "water-3",
+          "tier": 2
+        },
+        {
+          "col": 2,
+          "evolution_id": "fire-1-1",
+          "glitter": false,
+          "name": "unit-12",
+          "row": 1,
+          "tatari_id": "fire-1",
+          "tier": 1
+        }
+      ]
+    },
+    {
+      "id": "plan_deployment/glitter_flag_swap",
+      "max_units": 15,
+      "output": [
+        {
+          "col": 1,
+          "evolution_id": "water-3-2",
+          "row": 1
+        },
+        {
+          "col": 2,
+          "evolution_id": "fire-1-1g",
+          "row": 1
+        }
+      ],
+      "owned": [
+        "water-3-2",
+        "fire-1-1g"
+      ],
+      "units": [
+        {
+          "col": 1,
+          "evolution_id": "water-3-2",
+          "glitter": true,
+          "name": "unit-11",
+          "row": 1,
+          "tatari_id": "water-3",
+          "tier": 2
+        },
+        {
+          "col": 2,
+          "evolution_id": "fire-1-1",
+          "glitter": false,
+          "name": "unit-12",
+          "row": 1,
+          "tatari_id": "fire-1",
+          "tier": 1
+        }
+      ]
+    },
+    {
+      "id": "plan_deployment/nearest_tier",
+      "max_units": 15,
+      "output": [
+        {
+          "col": 1,
+          "evolution_id": "water-3-1",
+          "row": 1
+        }
+      ],
+      "owned": [
+        "water-3-1",
+        "water-3-4"
+      ],
+      "units": [
+        {
+          "col": 1,
+          "evolution_id": "water-3-2",
+          "glitter": false,
+          "name": "unit-11",
+          "row": 1,
+          "tatari_id": "water-3",
+          "tier": 2
+        }
+      ]
+    },
+    {
+      "id": "plan_deployment/not_owned",
+      "max_units": 15,
+      "output": [
+        {
+          "col": 1,
+          "evolution_id": "water-3-2",
+          "row": 1
+        },
+        {
+          "col": 2,
+          "evolution_id": null,
+          "row": 1
+        }
+      ],
+      "owned": [
+        "water-3-2"
+      ],
+      "units": [
+        {
+          "col": 1,
+          "evolution_id": "water-3-2",
+          "glitter": false,
+          "name": "unit-11",
+          "row": 1,
+          "tatari_id": "water-3",
+          "tier": 2
+        },
+        {
+          "col": 2,
+          "evolution_id": "fire-1-1",
+          "glitter": false,
+          "name": "unit-12",
+          "row": 1,
+          "tatari_id": "fire-1",
+          "tier": 1
+        }
+      ]
+    },
+    {
+      "id": "plan_deployment/nothing_owned",
+      "max_units": 15,
+      "output": [
+        {
+          "col": 1,
+          "evolution_id": null,
+          "row": 1
+        }
+      ],
+      "owned": [],
+      "units": [
+        {
+          "col": 1,
+          "evolution_id": "water-3-2",
+          "glitter": false,
+          "name": "unit-11",
+          "row": 1,
+          "tatari_id": "water-3",
+          "tier": 2
+        }
+      ]
+    },
+    {
+      "id": "plan_deployment/second_unit_takes_next_tier",
+      "max_units": 15,
+      "output": [
+        {
+          "col": 1,
+          "evolution_id": "water-3-2",
+          "row": 1
+        },
+        {
+          "col": 2,
+          "evolution_id": "water-3-3",
+          "row": 1
+        }
+      ],
+      "owned": [
+        "water-3-2",
+        "water-3-3"
+      ],
+      "units": [
+        {
+          "col": 1,
+          "evolution_id": "water-3-2",
+          "glitter": false,
+          "name": "unit-11",
+          "row": 1,
+          "tatari_id": "water-3",
+          "tier": 2
+        },
+        {
+          "col": 2,
+          "evolution_id": "water-3-2",
+          "glitter": false,
+          "name": "unit-12",
+          "row": 1,
+          "tatari_id": "water-3",
+          "tier": 2
+        }
+      ]
+    },
+    {
+      "id": "plan_deployment/tie_normal_before_glitter",
+      "max_units": 15,
+      "output": [
+        {
+          "col": 1,
+          "evolution_id": "water-3-4",
+          "row": 1
+        }
+      ],
+      "owned": [
+        "water-3-4g",
+        "water-3-4"
+      ],
+      "units": [
+        {
+          "col": 1,
+          "evolution_id": "water-3-3",
+          "glitter": false,
+          "name": "unit-11",
+          "row": 1,
+          "tatari_id": "water-3",
+          "tier": 3
+        }
+      ]
+    },
+    {
+      "id": "plan_deployment/tie_prefers_higher_tier",
+      "max_units": 15,
+      "output": [
+        {
+          "col": 1,
+          "evolution_id": "water-3-4",
+          "row": 1
+        }
+      ],
+      "owned": [
+        "water-3-2",
+        "water-3-4"
+      ],
+      "units": [
+        {
+          "col": 1,
+          "evolution_id": "water-3-3",
+          "glitter": false,
+          "name": "unit-11",
+          "row": 1,
+          "tatari_id": "water-3",
+          "tier": 3
+        }
+      ]
+    },
+    {
+      "id": "plan_deployment/used_once",
+      "max_units": 15,
+      "output": [
+        {
+          "col": 1,
+          "evolution_id": "water-3-2",
+          "row": 1
+        },
+        {
+          "col": 2,
+          "evolution_id": null,
+          "row": 1
+        }
+      ],
+      "owned": [
+        "water-3-2"
+      ],
+      "units": [
+        {
+          "col": 1,
+          "evolution_id": "water-3-2",
+          "glitter": false,
+          "name": "unit-11",
+          "row": 1,
+          "tatari_id": "water-3",
+          "tier": 2
+        },
+        {
+          "col": 2,
+          "evolution_id": "water-3-2",
+          "glitter": false,
+          "name": "unit-12",
+          "row": 1,
+          "tatari_id": "water-3",
+          "tier": 2
+        }
+      ]
+    },
+    {
+      "id": "split_evolution_id/water-3-2",
+      "input": "water-3-2",
+      "output": {
+        "glitter": false,
+        "tatari_id": "water-3",
+        "tier": 2
+      }
+    },
+    {
+      "id": "split_evolution_id/water-3-2g",
+      "input": "water-3-2g",
+      "output": {
+        "glitter": true,
+        "tatari_id": "water-3",
+        "tier": 2
+      }
+    },
+    {
+      "id": "split_evolution_id/fire-12-10",
+      "input": "fire-12-10",
+      "output": {
+        "glitter": false,
+        "tatari_id": "fire-12",
+        "tier": 10
+      }
+    }
+  ],
+  "plan_for": [
+    {
+      "fights": 0,
+      "files": {
+        "15-49": {
+          "formations": [
+            {
+              "level": 40,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": 40,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-50": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": null,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-51": {
+          "formations": [],
+          "shared_with": "15-49"
+        },
+        "15-52": {
+          "formations": [],
+          "shared_with": "15-57 – 15-59"
+        },
+        "15-53": {
+          "formations": [],
+          "shared_with": "15-52"
+        },
+        "15-54": {
+          "formations": [],
+          "shared_with": "15-54"
+        },
+        "15-55": {
+          "formations": []
+        },
+        "15-56": {
+          "formations": [
+            {
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 9,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                }
+              ]
+            },
+            {
+              "units": []
+            },
+            {
+              "units": [
+                {
+                  "row": 1
+                }
+              ]
+            },
+            {
+              "level": "x",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-57": {
+          "formations": [],
+          "shared_with": "15-58"
+        },
+        "15-58": {
+          "formations": [],
+          "shared_with": "15-59"
+        },
+        "15-59": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "id": "plan_for/15-49",
+      "is_boss": false,
+      "pos": 0,
+      "stage": "15-49",
+      "steps": [
+        null,
+        {
+          "index": 0,
+          "units": 2
+        },
+        {
+          "index": 1,
+          "units": 1
+        }
+      ]
+    },
+    {
+      "fights": 0,
+      "files": {
+        "15-49": {
+          "formations": [
+            {
+              "level": 40,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": 40,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-50": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": null,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-51": {
+          "formations": [],
+          "shared_with": "15-49"
+        },
+        "15-52": {
+          "formations": [],
+          "shared_with": "15-57 – 15-59"
+        },
+        "15-53": {
+          "formations": [],
+          "shared_with": "15-52"
+        },
+        "15-54": {
+          "formations": [],
+          "shared_with": "15-54"
+        },
+        "15-55": {
+          "formations": []
+        },
+        "15-56": {
+          "formations": [
+            {
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 9,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                }
+              ]
+            },
+            {
+              "units": []
+            },
+            {
+              "units": [
+                {
+                  "row": 1
+                }
+              ]
+            },
+            {
+              "level": "x",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-57": {
+          "formations": [],
+          "shared_with": "15-58"
+        },
+        "15-58": {
+          "formations": [],
+          "shared_with": "15-59"
+        },
+        "15-59": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "id": "plan_for/15-50",
+      "is_boss": true,
+      "pos": 0,
+      "stage": "15-50",
+      "steps": [
+        {
+          "index": 0,
+          "units": 2
+        },
+        {
+          "index": 1,
+          "units": 1
+        }
+      ]
+    },
+    {
+      "fights": 0,
+      "files": {
+        "15-49": {
+          "formations": [
+            {
+              "level": 40,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": 40,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-50": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": null,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-51": {
+          "formations": [],
+          "shared_with": "15-49"
+        },
+        "15-52": {
+          "formations": [],
+          "shared_with": "15-57 – 15-59"
+        },
+        "15-53": {
+          "formations": [],
+          "shared_with": "15-52"
+        },
+        "15-54": {
+          "formations": [],
+          "shared_with": "15-54"
+        },
+        "15-55": {
+          "formations": []
+        },
+        "15-56": {
+          "formations": [
+            {
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 9,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                }
+              ]
+            },
+            {
+              "units": []
+            },
+            {
+              "units": [
+                {
+                  "row": 1
+                }
+              ]
+            },
+            {
+              "level": "x",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-57": {
+          "formations": [],
+          "shared_with": "15-58"
+        },
+        "15-58": {
+          "formations": [],
+          "shared_with": "15-59"
+        },
+        "15-59": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "id": "plan_for/15-51",
+      "is_boss": false,
+      "pos": 0,
+      "stage": "15-51",
+      "steps": [
+        null,
+        {
+          "index": 0,
+          "units": 2
+        },
+        {
+          "index": 1,
+          "units": 1
+        }
+      ]
+    },
+    {
+      "fights": 0,
+      "files": {
+        "15-49": {
+          "formations": [
+            {
+              "level": 40,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": 40,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-50": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": null,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-51": {
+          "formations": [],
+          "shared_with": "15-49"
+        },
+        "15-52": {
+          "formations": [],
+          "shared_with": "15-57 – 15-59"
+        },
+        "15-53": {
+          "formations": [],
+          "shared_with": "15-52"
+        },
+        "15-54": {
+          "formations": [],
+          "shared_with": "15-54"
+        },
+        "15-55": {
+          "formations": []
+        },
+        "15-56": {
+          "formations": [
+            {
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 9,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                }
+              ]
+            },
+            {
+              "units": []
+            },
+            {
+              "units": [
+                {
+                  "row": 1
+                }
+              ]
+            },
+            {
+              "level": "x",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-57": {
+          "formations": [],
+          "shared_with": "15-58"
+        },
+        "15-58": {
+          "formations": [],
+          "shared_with": "15-59"
+        },
+        "15-59": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "id": "plan_for/15-55",
+      "is_boss": false,
+      "pos": 0,
+      "stage": "15-55",
+      "steps": [
+        null
+      ]
+    },
+    {
+      "fights": 0,
+      "files": {
+        "15-49": {
+          "formations": [
+            {
+              "level": 40,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": 40,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-50": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": null,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-51": {
+          "formations": [],
+          "shared_with": "15-49"
+        },
+        "15-52": {
+          "formations": [],
+          "shared_with": "15-57 – 15-59"
+        },
+        "15-53": {
+          "formations": [],
+          "shared_with": "15-52"
+        },
+        "15-54": {
+          "formations": [],
+          "shared_with": "15-54"
+        },
+        "15-55": {
+          "formations": []
+        },
+        "15-56": {
+          "formations": [
+            {
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 9,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                }
+              ]
+            },
+            {
+              "units": []
+            },
+            {
+              "units": [
+                {
+                  "row": 1
+                }
+              ]
+            },
+            {
+              "level": "x",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-57": {
+          "formations": [],
+          "shared_with": "15-58"
+        },
+        "15-58": {
+          "formations": [],
+          "shared_with": "15-59"
+        },
+        "15-59": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "id": "plan_for/15-99",
+      "is_boss": false,
+      "pos": 0,
+      "stage": "15-99",
+      "steps": [
+        null
+      ]
+    },
+    {
+      "fights": 0,
+      "files": {
+        "15-49": {
+          "formations": [
+            {
+              "level": 40,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": 40,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-50": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 1,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                },
+                {
+                  "col": 2,
+                  "evolution_id": "fire-1-1g",
+                  "glitter": true,
+                  "name": "unit-22",
+                  "row": 2,
+                  "tatari_id": "fire-1",
+                  "tier": 1
+                }
+              ]
+            },
+            {
+              "level": null,
+              "source": "src1",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-51": {
+          "formations": [],
+          "shared_with": "15-49"
+        },
+        "15-52": {
+          "formations": [],
+          "shared_with": "15-57 – 15-59"
+        },
+        "15-53": {
+          "formations": [],
+          "shared_with": "15-52"
+        },
+        "15-54": {
+          "formations": [],
+          "shared_with": "15-54"
+        },
+        "15-55": {
+          "formations": []
+        },
+        "15-56": {
+          "formations": [
+            {
+              "units": [
+                {
+                  "col": 1,
+                  "evolution_id": "water-3-2",
+                  "glitter": false,
+                  "name": "unit-11",
+                  "row": 9,
+                  "tatari_id": "water-3",
+                  "tier": 2
+                }
+              ]
+            },
+            {
+              "units": []
+            },
+            {
+              "units": [
+                {
+                  "row": 1
+                }
+              ]
+            },
+            {
+              "level": "x",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        },
+        "15-57": {
+          "formations": [],
+          "shared_with": "15-58"
+        },
+        "15-58": {
+          "formations": [],
+          "shared_with": "15-59"
+        },
+        "15-59": {
+          "formations": [
+            {
+              "level": null,
+              "source": "src0",
+              "units": [
+                {
+                  "col": 3,
+                  "evolution_id": "grass-7-3",
+                  "glitter": false,
+                  "name": "unit-33",
+                  "row": 3,
+                  "tatari_id": "grass-7",
+                  "tier": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "id": "plan_for/15-60",
+      "is_boss": true,
+      "pos": 0,
+      "stage": "15-60",
+      "steps": [
+        null
+      ]
+    }
+  ],
+  "rally": [
+    {
+      "count": 0,
+      "id": "find_card_titles/rally-1.png",
+      "screenshot": "rally-1.png",
+      "titles": []
+    },
+    {
+      "id": "confirm_button_shown/rally-1.png",
+      "output": false,
+      "screenshot": "rally-1.png"
+    },
+    {
+      "count": 0,
+      "id": "find_card_titles/rally-10.png",
+      "screenshot": "rally-10.png",
+      "titles": []
+    },
+    {
+      "id": "confirm_button_shown/rally-10.png",
+      "output": true,
+      "screenshot": "rally-10.png"
+    },
+    {
+      "count": 0,
+      "id": "find_card_titles/rally-11.png",
+      "screenshot": "rally-11.png",
+      "titles": []
+    },
+    {
+      "id": "confirm_button_shown/rally-11.png",
+      "output": false,
+      "screenshot": "rally-11.png"
+    },
+    {
+      "count": 1,
+      "id": "find_card_titles/rally-2.png",
+      "screenshot": "rally-2.png",
+      "titles": [
+        [
+          502,
+          997,
+          144,
+          76
+        ]
+      ]
+    },
+    {
+      "id": "confirm_button_shown/rally-2.png",
+      "output": false,
+      "screenshot": "rally-2.png"
+    },
+    {
+      "count": 2,
+      "id": "find_card_titles/rally-3.png",
+      "screenshot": "rally-3.png",
+      "titles": [
+        [
+          326,
+          602,
+          156,
+          83
+        ],
+        [
+          724,
+          1048,
+          128,
+          68
+        ]
+      ]
+    },
+    {
+      "id": "confirm_button_shown/rally-3.png",
+      "output": false,
+      "screenshot": "rally-3.png"
+    },
+    {
+      "count": 2,
+      "id": "find_card_titles/rally-4.png",
+      "screenshot": "rally-4.png",
+      "titles": [
+        [
+          521,
+          337,
+          145,
+          76
+        ],
+        [
+          603,
+          1077,
+          145,
+          77
+        ]
+      ]
+    },
+    {
+      "id": "confirm_button_shown/rally-4.png",
+      "output": false,
+      "screenshot": "rally-4.png"
+    },
+    {
+      "count": 0,
+      "id": "find_card_titles/rally-5.png",
+      "screenshot": "rally-5.png",
+      "titles": []
+    },
+    {
+      "id": "confirm_button_shown/rally-5.png",
+      "output": false,
+      "screenshot": "rally-5.png"
+    },
+    {
+      "count": 0,
+      "id": "find_card_titles/rally-6.png",
+      "screenshot": "rally-6.png",
+      "titles": []
+    },
+    {
+      "id": "confirm_button_shown/rally-6.png",
+      "output": false,
+      "screenshot": "rally-6.png"
+    },
+    {
+      "count": 0,
+      "id": "find_card_titles/rally-7.png",
+      "screenshot": "rally-7.png",
+      "titles": []
+    },
+    {
+      "id": "confirm_button_shown/rally-7.png",
+      "output": false,
+      "screenshot": "rally-7.png"
+    },
+    {
+      "count": 0,
+      "id": "find_card_titles/rally-8.png",
+      "screenshot": "rally-8.png",
+      "titles": []
+    },
+    {
+      "id": "confirm_button_shown/rally-8.png",
+      "output": false,
+      "screenshot": "rally-8.png"
+    },
+    {
+      "count": 0,
+      "id": "find_card_titles/rally-9.png",
+      "screenshot": "rally-9.png",
+      "titles": []
+    },
+    {
+      "id": "confirm_button_shown/rally-9.png",
+      "output": true,
+      "screenshot": "rally-9.png"
+    },
+    {
+      "cards": [
+        {
+          "status": "full",
+          "x": 100,
+          "y": 200
+        },
+        {
+          "status": "joined",
+          "x": 300,
+          "y": 250
+        }
+      ],
+      "id": "pick_candidate/all_full",
+      "output": null,
+      "skip": []
+    },
+    {
+      "cards": [],
+      "id": "pick_candidate/empty",
+      "output": null,
+      "skip": []
+    },
+    {
+      "cards": [
+        {
+          "status": "open",
+          "x": 200,
+          "y": 300
+        },
+        {
+          "status": "open",
+          "x": 700,
+          "y": 900
+        }
+      ],
+      "id": "pick_candidate/skip_boundary",
+      "output": {
+        "status": "open",
+        "x": 700,
+        "y": 900
+      },
+      "skip": [
+        [
+          280,
+          300
+        ]
+      ]
+    },
+    {
+      "cards": [
+        {
+          "status": "open",
+          "x": 200,
+          "y": 300
+        },
+        {
+          "status": "open",
+          "x": 700,
+          "y": 900
+        }
+      ],
+      "id": "pick_candidate/skip_just_outside",
+      "output": {
+        "status": "open",
+        "x": 200,
+        "y": 300
+      },
+      "skip": [
+        [
+          281,
+          300
+        ]
+      ]
+    },
+    {
+      "cards": [
+        {
+          "status": "open",
+          "x": 200,
+          "y": 300
+        },
+        {
+          "status": "open",
+          "x": 700,
+          "y": 900
+        }
+      ],
+      "id": "pick_candidate/skip_same_card",
+      "output": {
+        "status": "open",
+        "x": 700,
+        "y": 900
+      },
+      "skip": [
+        [
+          250,
+          340
+        ]
+      ]
+    },
+    {
+      "cards": [
+        {
+          "status": "full",
+          "x": 100,
+          "y": 200
+        },
+        {
+          "status": "joined",
+          "x": 300,
+          "y": 250
+        },
+        {
+          "status": "open",
+          "x": 500,
+          "y": 800
+        }
+      ],
+      "id": "pick_candidate/skips_full_and_joined",
+      "output": {
+        "status": "open",
+        "x": 500,
+        "y": 800
+      },
+      "skip": []
+    },
+    {
+      "cards": [
+        {
+          "status": "open",
+          "x": 700,
+          "y": 300
+        },
+        {
+          "status": "waiting",
+          "x": 200,
+          "y": 300
+        }
+      ],
+      "id": "pick_candidate/tie_leftmost",
+      "output": {
+        "status": "waiting",
+        "x": 200,
+        "y": 300
+      },
+      "skip": []
+    },
+    {
+      "cards": [
+        {
+          "status": "open",
+          "x": 200,
+          "y": 900
+        },
+        {
+          "status": "open",
+          "x": 700,
+          "y": 300
+        }
+      ],
+      "id": "pick_candidate/topmost_open",
+      "output": {
+        "status": "open",
+        "x": 700,
+        "y": 300
+      },
+      "skip": []
+    },
+    {
+      "id": "tap_is_safe/540,945",
+      "output": true,
+      "x": 540,
+      "y": 945
+    },
+    {
+      "id": "tap_is_safe/20,20",
+      "output": true,
+      "x": 20,
+      "y": 20
+    },
+    {
+      "id": "tap_is_safe/540,1850",
+      "output": false,
+      "x": 540,
+      "y": 1850
+    },
+    {
+      "id": "tap_is_safe/1070,1000",
+      "output": true,
+      "x": 1070,
+      "y": 1000
+    },
+    {
+      "id": "tap_is_safe/540,120",
+      "output": true,
+      "x": 540,
+      "y": 120
+    },
+    {
+      "count": 0,
+      "id": "spiral_moves/0",
+      "output": []
+    },
+    {
+      "count": 1,
+      "id": "spiral_moves/1",
+      "output": [
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "count": 5,
+      "id": "spiral_moves/5",
+      "output": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "count": 8,
+      "id": "spiral_moves/8",
+      "output": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    }
+  ]
+}

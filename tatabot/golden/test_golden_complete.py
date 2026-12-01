@@ -1,0 +1,186 @@
+"""Checks that the golden data of the Python bot is complete and consistent."""
+
+import json
+import re
+import tomllib
+from pathlib import Path
+
+import pytest
+
+GOLDEN = Path(__file__).resolve().parent
+DATA = GOLDEN / "data"
+MODES = ("auto_battle", "deploy", "rally")
+MIN_CASES_PER_MODE = 5
+COUNTER_TEXT = re.compile(r"\d+\s*/\s*15")
+STAGE_TEXT = re.compile(r"\d{1,2}-\d{1,3}")
+TEMPLATE_KEYS = {
+    "id",
+    "mode",
+    "screenshot",
+    "template",
+    "kind",
+    "match_mode",
+    "grayscale",
+    "threshold",
+    "found",
+    "x",
+    "y",
+    "confidence",
+    "best_confidence",
+}
+OCR_KEYS = {"id", "kind", "screenshot", "box", "crop_png", "text", "parsed"}
+LOGIC_GROUPS = {
+    "parse_stage",
+    "plan_deployment",
+    "load_formations",
+    "plan_for",
+    "rally",
+    "battle_layout",
+}
+
+
+def _load(name: str):
+    return json.loads((DATA / name).read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def templates() -> list[dict]:
+    """Template cases."""
+    return _load("templates.json")
+
+
+@pytest.fixture(scope="module")
+def ocr() -> list[dict]:
+    """OCR cases."""
+    return _load("ocr.json")
+
+
+@pytest.fixture(scope="module")
+def logic() -> dict[str, list[dict]]:
+    """Logic cases."""
+    return _load("logic.json")
+
+
+def test_every_mode_has_cases(templates: list[dict], ocr: list[dict]) -> None:
+    """Every mode has cases."""
+    for mode in MODES:
+        count = sum(1 for case in templates if case["mode"] == mode)
+        assert count >= MIN_CASES_PER_MODE, f"{mode} has {count} template cases"
+    stage_crops = [
+        c for c in ocr if c["kind"] in ("stage_label", "view_stage") and c["parsed"]
+    ]
+    assert stage_crops, "no readable stage crop"
+    assert all(STAGE_TEXT.search(c["text"]) for c in stage_crops)
+    counters = [c for c in ocr if c["kind"] == "counter"]
+    assert any(COUNTER_TEXT.search(c["text"]) for c in counters), "no n/15 counter"
+
+
+def test_manifest_modes_match_the_recorded_modes(templates: list[dict]) -> None:
+    """Manifest modes match the recorded modes."""
+    manifest = tomllib.loads((GOLDEN / "manifest.toml").read_text(encoding="utf-8"))
+    assert set(manifest["modes"]) == set(MODES)
+    for mode, spec in manifest["modes"].items():
+        recorded = {c["template"] for c in templates if c["mode"] == mode}
+        assert recorded == set(spec["templates"])
+        screens = {c["screenshot"] for c in templates if c["mode"] == mode}
+        assert screens == set(spec["screens"])
+
+
+def test_template_cases_have_matches_and_misses_and_modes(
+    templates: list[dict],
+) -> None:
+    """Template cases have matches and misses and modes."""
+    assert all(TEMPLATE_KEYS <= set(case) for case in templates)
+    for mode in MODES:
+        cases = [c for c in templates if c["mode"] == mode]
+        assert any(c["found"] for c in cases), f"{mode} has no match"
+        assert any(not c["found"] for c in cases), f"{mode} has no miss"
+        assert {c["grayscale"] for c in cases} == {True, False}
+    assert {c["match_mode"] for c in templates} >= {"best", "top_left"}
+    assert any(c["kind"] == "all" for c in templates)
+
+
+def test_found_cases_carry_a_position_and_a_confident_score(
+    templates: list[dict],
+) -> None:
+    """Found cases carry a position and a confident score."""
+    for case in templates:
+        if case["found"]:
+            assert case["x"] is not None and case["y"] is not None, case["id"]
+            assert case["confidence"] >= case["threshold"], case["id"]
+        else:
+            assert case["x"] is None and case["confidence"] is None, case["id"]
+
+
+def test_the_confirm_popup_uses_its_lower_threshold(templates: list[dict]) -> None:
+    """The confirm popup uses its lower threshold."""
+    thresholds = {
+        c["threshold"] for c in templates if c["template"] == "rally_confirm_button.png"
+    }
+    assert thresholds == {0.6}
+
+
+def test_case_ids_are_unique(
+    templates: list[dict], ocr: list[dict], logic: dict[str, list[dict]]
+) -> None:
+    """Case ids are unique."""
+    for name, cases in (
+        ("templates", templates),
+        ("ocr", ocr),
+        *((f"logic/{k}", v) for k, v in logic.items()),
+    ):
+        ids = [case["id"] for case in cases]
+        assert len(ids) == len(set(ids)), f"duplicate ids in {name}"
+
+
+def test_referenced_screens_and_crops_exist(
+    templates: list[dict], ocr: list[dict], logic: dict[str, list[dict]]
+) -> None:
+    """Referenced screens and crops exist."""
+    screens = {case["screenshot"] for case in templates + ocr}
+    screens |= {
+        case["screenshot"]
+        for cases in logic.values()
+        for case in cases
+        if "screenshot" in case
+    }
+    for screen in screens:
+        assert (DATA / "screens" / screen).is_file(), screen
+    for case in ocr:
+        assert (DATA / case["crop_png"]).is_file(), case["crop_png"]
+    on_disk = {p.name for p in (DATA / "screens").glob("*.png")}
+    assert on_disk == screens, "screens folder holds files no case uses"
+
+
+def test_ocr_cases_have_the_schema(ocr: list[dict]) -> None:
+    """Ocr cases have the schema."""
+    assert all(OCR_KEYS <= set(case) for case in ocr)
+    assert {c["kind"] for c in ocr} == {"stage_label", "view_stage", "counter"}
+    for case in ocr:
+        left, top, right, bottom = case["box"]
+        assert left < right and top < bottom, case["id"]
+
+
+def test_logic_has_every_group_with_cases(logic: dict[str, list[dict]]) -> None:
+    """Logic has every group with cases."""
+    assert set(logic) == LOGIC_GROUPS
+    for name, cases in logic.items():
+        assert cases, name
+    parse_inputs = {case["input"] for case in logic["parse_stage"]}
+    assert {"15-50", "15" + chr(0x2013) + "50", "1550"} <= parse_inputs
+
+
+def test_rally_logic_covers_every_rally_screen(logic: dict[str, list[dict]]) -> None:
+    """Rally logic covers every rally screen."""
+    titles = {
+        c["screenshot"]: c["count"]
+        for c in logic["rally"]
+        if c["id"].startswith("find_card_titles/")
+    }
+    assert set(titles) == {f"rally-{n}.png" for n in range(1, 12)}
+    confirm = {
+        c["screenshot"]: c["output"]
+        for c in logic["rally"]
+        if c["id"].startswith("confirm_button_shown/")
+    }
+    assert confirm["rally-10.png"] is True

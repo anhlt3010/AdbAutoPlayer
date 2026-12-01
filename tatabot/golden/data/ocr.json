@@ -1,0 +1,308 @@
+[
+  {
+    "box": [
+      300,
+      1110,
+      500,
+      1170
+    ],
+    "crop_png": "crops/counter__prep_screen_auto_fight.png",
+    "id": "counter/prep_screen_auto_fight.png",
+    "kind": "counter",
+    "parsed": {
+      "deployed": 15
+    },
+    "screenshot": "prep_screen_auto_fight.png",
+    "text": "hai: 1 15/15"
+  },
+  {
+    "box": [
+      300,
+      1110,
+      500,
+      1170
+    ],
+    "crop_png": "crops/counter__prep_screen_cleared.png",
+    "id": "counter/prep_screen_cleared.png",
+    "kind": "counter",
+    "parsed": {
+      "deployed": 0
+    },
+    "screenshot": "prep_screen_cleared.png",
+    "text": "hai: 0/15"
+  },
+  {
+    "box": [
+      300,
+      1110,
+      500,
+      1170
+    ],
+    "crop_png": "crops/counter__prep_screen_deployed.png",
+    "id": "counter/prep_screen_deployed.png",
+    "kind": "counter",
+    "parsed": {
+      "deployed": 15
+    },
+    "screenshot": "prep_screen_deployed.png",
+    "text": "hai: 1 15/15"
+  },
+  {
+    "box": [
+      300,
+      1110,
+      500,
+      1170
+    ],
+    "crop_png": "crops/counter__prep_screen_report.png",
+    "id": "counter/prep_screen_report.png",
+    "kind": "counter",
+    "parsed": {
+      "deployed": 0
+    },
+    "screenshot": "prep_screen_report.png",
+    "text": "hai: 0/15"
+  },
+  {
+    "box": [
+      300,
+      1110,
+      500,
+      1170
+    ],
+    "crop_png": "crops/counter__prep_screen_scrolled.png",
+    "id": "counter/prep_screen_scrolled.png",
+    "kind": "counter",
+    "parsed": {
+      "deployed": 1
+    },
+    "screenshot": "prep_screen_scrolled.png",
+    "text": "hai: 1/15"
+  },
+  {
+    "box": [
+      380,
+      25,
+      550,
+      95
+    ],
+    "crop_png": "crops/stage_label__prep_screen_auto_fight.png",
+    "id": "stage_label/prep_screen_auto_fight.png",
+    "kind": "stage_label",
+    "parsed": {
+      "chapter": 15,
+      "number": 51
+    },
+    "screenshot": "prep_screen_auto_fight.png",
+    "text": "15-51"
+  },
+  {
+    "box": [
+      380,
+      25,
+      550,
+      95
+    ],
+    "crop_png": "crops/stage_label__prep_screen_cleared.png",
+    "id": "stage_label/prep_screen_cleared.png",
+    "kind": "stage_label",
+    "parsed": {
+      "chapter": 15,
+      "number": 50
+    },
+    "screenshot": "prep_screen_cleared.png",
+    "text": "15-50"
+  },
+  {
+    "box": [
+      380,
+      25,
+      550,
+      95
+    ],
+    "crop_png": "crops/stage_label__prep_screen_deployed.png",
+    "id": "stage_label/prep_screen_deployed.png",
+    "kind": "stage_label",
+    "parsed": {
+      "chapter": 15,
+      "number": 50
+    },
+    "screenshot": "prep_screen_deployed.png",
+    "text": "15-50"
+  },
+  {
+    "box": [
+      380,
+      25,
+      550,
+      95
+    ],
+    "crop_png": "crops/stage_label__prep_screen_report.png",
+    "id": "stage_label/prep_screen_report.png",
+    "kind": "stage_label",
+    "parsed": {
+      "chapter": 15,
+      "number": 50
+    },
+    "screenshot": "prep_screen_report.png",
+    "text": "15-50"
+  },
+  {
+    "box": [
+      380,
+      25,
+      550,
+      95
+    ],
+    "crop_png": "crops/stage_label__prep_screen_scrolled.png",
+    "id": "stage_label/prep_screen_scrolled.png",
+    "kind": "stage_label",
+    "parsed": {
+      "chapter": 15,
+      "number": 50
+    },
+    "screenshot": "prep_screen_scrolled.png",
+    "text": "15-50"
+  },
+  {
+    "box": [
+      380,
+      25,
+      600,
+      95
+    ],
+    "crop_png": "crops/view_stage__battle_screen.png",
+    "id": "view_stage/battle_screen.png",
+    "kind": "view_stage",
+    "parsed": {
+      "chapter": 15,
+      "number": 50
+    },
+    "screenshot": "battle_screen.png",
+    "text": "15-50"
+  },
+  {
+    "box": [
+      380,
+      25,
+      600,
+      95
+    ],
+    "crop_png": "crops/view_stage__camp_screen.png",
+    "id": "view_stage/camp_screen.png",
+    "kind": "view_stage",
+    "parsed": null,
+    "screenshot": "camp_screen.png",
+    "text": ""
+  },
+  {
+    "box": [
+      380,
+      25,
+      600,
+      95
+    ],
+    "crop_png": "crops/view_stage__defeat_screen.png",
+    "id": "view_stage/defeat_screen.png",
+    "kind": "view_stage",
+    "parsed": null,
+    "screenshot": "defeat_screen.png",
+    "text": ""
+  },
+  {
+    "box": [
+      380,
+      25,
+      600,
+      95
+    ],
+    "crop_png": "crops/view_stage__prep_screen_auto_fight.png",
+    "id": "view_stage/prep_screen_auto_fight.png",
+    "kind": "view_stage",
+    "parsed": {
+      "chapter": 15,
+      "number": 51
+    },
+    "screenshot": "prep_screen_auto_fight.png",
+    "text": "15-51"
+  },
+  {
+    "box": [
+      380,
+      25,
+      600,
+      95
+    ],
+    "crop_png": "crops/view_stage__prep_screen_cleared.png",
+    "id": "view_stage/prep_screen_cleared.png",
+    "kind": "view_stage",
+    "parsed": {
+      "chapter": 15,
+      "number": 50
+    },
+    "screenshot": "prep_screen_cleared.png",
+    "text": "15-50"
+  },
+  {
+    "box": [
+      380,
+      25,
+      600,
+      95
+    ],
+    "crop_png": "crops/view_stage__prep_screen_deployed.png",
+    "id": "view_stage/prep_screen_deployed.png",
+    "kind": "view_stage",
+    "parsed": {
+      "chapter": 15,
+      "number": 50
+    },
+    "screenshot": "prep_screen_deployed.png",
+    "text": "15-50"
+  },
+  {
+    "box": [
+      380,
+      25,
+      600,
+      95
+    ],
+    "crop_png": "crops/view_stage__prep_screen_report.png",
+    "id": "view_stage/prep_screen_report.png",
+    "kind": "view_stage",
+    "parsed": {
+      "chapter": 15,
+      "number": 50
+    },
+    "screenshot": "prep_screen_report.png",
+    "text": "15-50"
+  },
+  {
+    "box": [
+      380,
+      25,
+      600,
+      95
+    ],
+    "crop_png": "crops/view_stage__stage_map_screen.png",
+    "id": "view_stage/stage_map_screen.png",
+    "kind": "view_stage",
+    "parsed": null,
+    "screenshot": "stage_map_screen.png",
+    "text": "àn Tich T"
+  },
+  {
+    "box": [
+      380,
+      25,
+      600,
+      95
+    ],
+    "crop_png": "crops/view_stage__victory_screen.png",
+    "id": "view_stage/victory_screen.png",
+    "kind": "view_stage",
+    "parsed": null,
+    "screenshot": "victory_screen.png",
+    "text": ""
+  }
+]
