@@ -18,3 +18,11 @@ publish = false
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
+
+# Template matching on full screenshots is too slow unoptimised: build the image
+# and FFT code optimised in dev/test builds too.
+[profile.dev.package.tb-vision]
+opt-level = 3
+
+[profile.dev.package."*"]
+opt-level = 3

@@ -4,5 +4,14 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[dependencies]
+tb-core = { path = "../tb-core" }
+image = { version = "0.25", default-features = false, features = ["png"] }
+rustfft = "6"
+
+[dev-dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
 [lints]
 workspace = true
