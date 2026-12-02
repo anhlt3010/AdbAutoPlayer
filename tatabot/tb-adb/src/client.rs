@@ -110,6 +110,13 @@ impl AdbClient {
             .collect())
     }
 
+    pub fn connect_device(&self, serial: &str) -> Result<String> {
+        let mut conn = self.open()?;
+        conn.send(&format!("host:connect:{serial}"))?;
+        conn.check_okay()?;
+        conn.read_block()
+    }
+
     pub fn device(&self, serial: &str) -> Device {
         Device::new(self.clone(), serial)
     }

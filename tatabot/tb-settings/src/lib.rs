@@ -4,7 +4,7 @@ mod profile;
 
 pub use adb::{AdbSettings, AdvancedSettings, DeviceSettings, WirelessDebuggingSettings};
 pub use clash_of_critters::{ArtifactAdventure, AutoBattle, CocSettings, FishingContest, Rally};
-pub use profile::{ProfileSettings, ProfileStore};
+pub use profile::{ProfileSettings, ProfileStore, ADB_FILE, COC_FILE};
 
 use std::path::PathBuf;
 

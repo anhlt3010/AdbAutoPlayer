@@ -132,6 +132,10 @@ fn serve(mut conn: TcpStream, state: &Arc<Mutex<State>>) {
                 .collect();
             okay_block(&mut conn, &list);
         }
+        r if r.starts_with("host:connect:") => {
+            let id = &r["host:connect:".len()..];
+            okay_block(&mut conn, &format!("connected to {id}"));
+        }
         r if r.starts_with("host:transport:") => {
             let serial = &r["host:transport:".len()..];
             let found = state

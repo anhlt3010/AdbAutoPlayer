@@ -922,6 +922,19 @@ dependencies = [
 [[package]]
 name = "tb-app"
 version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tb-adb",
+ "tb-app",
+ "tb-bot",
+ "tb-core",
+ "tb-settings",
+ "tb-vision",
+ "tempfile",
+ "tracing",
+ "tracing-subscriber",
+]
 
 [[package]]
 name = "tb-bot"

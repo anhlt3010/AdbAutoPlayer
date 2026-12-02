@@ -19,6 +19,10 @@ pub trait Screen: Send {
     fn is_streaming(&self) -> bool {
         false
     }
+
+    fn retarget(&mut self, _package_prefixes: &[&str]) -> Result<()> {
+        Ok(())
+    }
 }
 
 pub trait GameApp: Send {
@@ -54,6 +58,10 @@ impl Screen for AdbScreen {
 
     fn is_streaming(&self) -> bool {
         AdbScreen::is_streaming(self)
+    }
+
+    fn retarget(&mut self, package_prefixes: &[&str]) -> Result<()> {
+        AdbScreen::retarget(self, package_prefixes).map(|_| ())
     }
 }
 

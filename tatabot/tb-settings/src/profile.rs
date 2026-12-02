@@ -2,8 +2,8 @@ use crate::{AdbSettings, CocSettings, Result, SettingsError};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-const COC_FILE: &str = "ClashOfCritters.toml";
-const ADB_FILE: &str = "ADB.toml";
+pub const COC_FILE: &str = "ClashOfCritters.toml";
+pub const ADB_FILE: &str = "ADB.toml";
 const COC_TEMPLATE: &str = include_str!("../defaults/ClashOfCritters.toml");
 const ADB_TEMPLATE: &str = include_str!("../defaults/ADB.toml");
 

@@ -363,7 +363,8 @@ impl Session {
             )));
         };
         self.app.launch(&package)?;
-        self.sleep_cancellable(LAUNCH_SETTLE)
+        self.sleep_cancellable(LAUNCH_SETTLE)?;
+        self.screen.retarget(&PACKAGE_PREFIXES)
     }
 
     pub fn ensure_game_running(&mut self) -> Result<bool> {

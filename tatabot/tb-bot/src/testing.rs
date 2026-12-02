@@ -30,6 +30,7 @@ struct ScreenState {
     stream_starts: usize,
     captures: usize,
     inputs: Vec<Input>,
+    retargets: Vec<Vec<String>>,
 }
 
 #[derive(Clone)]
@@ -78,6 +79,10 @@ impl ScriptedScreen {
 
     pub fn is_streaming(&self) -> bool {
         lock(&self.state).streaming
+    }
+
+    pub fn retargets(&self) -> Vec<Vec<String>> {
+        lock(&self.state).retargets.clone()
     }
 }
 
@@ -136,6 +141,13 @@ impl Screen for ScriptedScreen {
 
     fn is_streaming(&self) -> bool {
         lock(&self.state).streaming
+    }
+
+    fn retarget(&mut self, package_prefixes: &[&str]) -> Result<()> {
+        lock(&self.state)
+            .retargets
+            .push(package_prefixes.iter().map(|p| p.to_string()).collect());
+        Ok(())
     }
 }
 

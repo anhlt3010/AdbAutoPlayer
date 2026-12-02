@@ -407,3 +407,59 @@ fn wm_size_prefers_override() {
     adb.reply("wm size", Reply::Bytes(b"nothing\n".to_vec()));
     assert!(adb.client().device(SERIAL).display_size().is_err());
 }
+
+#[test]
+fn retarget_follows_the_game_to_its_new_display() {
+    let adb = fake();
+    adb.reply("screencap", Reply::Bytes(png_bytes(4, 3, false, pixel)));
+    let device = adb.client().device(SERIAL);
+    let mut screen = tb_adb::AdbScreen::new(device, tb_adb::AdbScreenOptions::default());
+    screen.tap(Point::new(1, 2)).unwrap();
+    adb.reply("dumpsys display", Reply::Bytes(DUMPSYS_DISPLAY.into()));
+    adb.reply(
+        "dumpsys window displays",
+        Reply::Bytes(DUMPSYS_WINDOW.into()),
+    );
+    let target = screen.retarget(&["com.farlightgames"]).unwrap();
+    assert_eq!(
+        target,
+        Some(DisplayTarget {
+            physical_id: 4619827767814508545,
+            logical_id: 2
+        })
+    );
+    assert_eq!(screen.display(), target);
+    assert_eq!(screen.device().input_display(), Some(2));
+    screen.tap(Point::new(3, 4)).unwrap();
+    let _ = screen.capture();
+    adb.reply(
+        "dumpsys display",
+        Reply::Bytes(b"displayId=0, uniqueId='local:1'".to_vec()),
+    );
+    assert_eq!(screen.retarget(&["com.farlightgames"]).unwrap(), None);
+    assert_eq!(screen.device().input_display(), None);
+    screen.tap(Point::new(5, 6)).unwrap();
+    let services = adb.services();
+    assert_eq!(
+        services,
+        vec![
+            "shell:input tap 1 2",
+            "shell:dumpsys display",
+            "shell:dumpsys window displays",
+            "shell:input -d 2 tap 3 4",
+            "shell:screencap -p -d 4619827767814508545",
+            "shell:dumpsys display",
+            "shell:input tap 5 6",
+        ]
+    );
+}
+
+#[test]
+fn connect_device_sends_host_connect() {
+    let adb = fake();
+    let reply = adb.client().connect_device("127.0.0.1:7555").unwrap();
+    assert_eq!(reply, "connected to 127.0.0.1:7555");
+    assert!(adb
+        .commands()
+        .contains(&"host:connect:127.0.0.1:7555".to_string()));
+}

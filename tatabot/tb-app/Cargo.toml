@@ -4,5 +4,27 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[[bin]]
+name = "tatabot"
+path = "src/main.rs"
+
+[features]
+selftest = []
+
+[dependencies]
+tb-core = { path = "../tb-core" }
+tb-adb = { path = "../tb-adb" }
+tb-bot = { path = "../tb-bot" }
+tb-settings = { path = "../tb-settings" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["std", "registry"] }
+
+[dev-dependencies]
+tb-app = { path = ".", features = ["selftest"] }
+tb-vision = { path = "../tb-vision" }
+tempfile = "3"
+
 [lints]
 workspace = true

@@ -84,6 +84,26 @@ impl AdbScreen {
         &self.device
     }
 
+    pub fn display(&self) -> Option<DisplayTarget> {
+        self.options.display
+    }
+
+    pub fn retarget(&mut self, package_prefixes: &[&str]) -> Result<Option<DisplayTarget>> {
+        let target = self.device.resolve_display_target(package_prefixes)?;
+        if target != self.options.display {
+            self.options.display = target;
+            self.device = self
+                .device
+                .clone()
+                .with_input_display(target.map(|d| d.logical_id));
+            if self.stream.is_some() {
+                self.stop();
+                self.start_streaming();
+            }
+        }
+        Ok(target)
+    }
+
     pub fn is_streaming(&self) -> bool {
         self.stream.is_some()
     }
