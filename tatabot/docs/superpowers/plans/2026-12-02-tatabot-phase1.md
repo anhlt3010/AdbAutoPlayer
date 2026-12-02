@@ -17,6 +17,7 @@
 - TOML keys, names, defaults and ranges identical to `games/clash_of_critters/settings.py`; settings at `{config_dir}/{profile_index}/*.toml`.
 - One OS process per running profile; 3-4 profiles at once; OCR models loaded lazily.
 - `tatabot/` is self-contained and must not join the root Cargo workspace (add `exclude = ["tatabot"]`); root CI and pre-commit keep passing. `cargo fmt` and `cargo clippy -- -D warnings` clean in `tatabot/`.
+- No comments in code, ever (owner rule, 2026-12-02): no `//`, `/* */`, `///`, `//!` in Rust and no `#` comments in Python (only a linter pragma such as `# noqa:` and a shebang); explanations go in docs or task reports. Reviewers treat any added comment as an Important finding. `tatabot/CLAUDE.md` states the same rule.
 - No system-wide installs (no cmake, LLVM or OpenCV): everything builds with `cargo` and the MSVC Build Tools already on the machine. If Task 3's 1e-4 gate cannot be met in pure Rust, stop and ask the owner before installing an OpenCV toolchain.
 - Never run commands that tap or patch the game on a device without the owner's approval; read-only checks (`adb devices`, `status`) are fine.
 - Commit only after the owner agrees (repo rule); the Commit step prepares the message and waits.
