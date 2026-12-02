@@ -1,13 +1,16 @@
 #![allow(dead_code)]
 
-use std::io::Write;
+pub mod logs;
+
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, OnceLock};
 
 use tb_bot::testing::{FakeApp, ManualClock, ScriptedScreen};
 use tb_bot::{Session, Templates, GAME_PACKAGE};
 use tb_settings::ProfileSettings;
 use tb_vision::Image;
+
+use logs::{LogBuffer, Records, TextGuard};
 
 pub fn templates_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("templates")
@@ -78,33 +81,10 @@ pub fn rig_with(frames: Vec<Image>, settings: ProfileSettings) -> Rig {
     }
 }
 
-#[derive(Clone, Default)]
-pub struct LogBuffer(Arc<Mutex<Vec<u8>>>);
-
-impl Write for LogBuffer {
-    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
-        self.0.lock().unwrap().extend_from_slice(buf);
-        Ok(buf.len())
-    }
-
-    fn flush(&mut self) -> std::io::Result<()> {
-        Ok(())
-    }
+pub fn capture_logs() -> (LogBuffer, TextGuard) {
+    logs::capture_logs()
 }
 
-impl LogBuffer {
-    pub fn text(&self) -> String {
-        String::from_utf8_lossy(&self.0.lock().unwrap()).into_owned()
-    }
-}
-
-pub fn capture_logs() -> (LogBuffer, tracing::subscriber::DefaultGuard) {
-    let buffer = LogBuffer::default();
-    let writer = buffer.clone();
-    let subscriber = tracing_subscriber::fmt()
-        .with_max_level(tracing::Level::DEBUG)
-        .with_ansi(false)
-        .with_writer(move || writer.clone())
-        .finish();
-    (buffer, tracing::subscriber::set_default(subscriber))
+pub fn capture_records<T>(f: impl FnOnce() -> T) -> (T, Records) {
+    logs::capture_records(f)
 }

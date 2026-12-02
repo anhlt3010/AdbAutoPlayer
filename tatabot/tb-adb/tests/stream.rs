@@ -1,11 +1,13 @@
 mod common;
+#[allow(dead_code)]
+#[path = "../../tb-bot/tests/support/logs.rs"]
+mod logs;
 
-use std::io::Write;
-use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
 use common::{png_bytes, psnr, FakeAdb, Reply};
+use logs::capture_logs;
 use openh264::encoder::{BitRate, Encoder, EncoderConfig, QpRange};
 use openh264::formats::{RgbSliceU8, YUVBuffer};
 use openh264::OpenH264API;
@@ -186,36 +188,6 @@ fn no_first_frame_switches_to_time_limit() {
     assert!(adb.services().contains(&format!(
         "shell:screenrecord --output-format=h264 --size {W}x{H} --bit-rate 2000000 --time-limit=1 -"
     )));
-}
-
-#[derive(Clone, Default)]
-struct LogBuffer(Arc<Mutex<Vec<u8>>>);
-
-impl Write for LogBuffer {
-    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
-        self.0.lock().unwrap().extend_from_slice(buf);
-        Ok(buf.len())
-    }
-    fn flush(&mut self) -> std::io::Result<()> {
-        Ok(())
-    }
-}
-
-impl LogBuffer {
-    fn text(&self) -> String {
-        String::from_utf8_lossy(&self.0.lock().unwrap()).into_owned()
-    }
-}
-
-fn capture_logs() -> (LogBuffer, tracing::subscriber::DefaultGuard) {
-    let buffer = LogBuffer::default();
-    let writer = buffer.clone();
-    let subscriber = tracing_subscriber::fmt()
-        .with_ansi(false)
-        .with_max_level(tracing::Level::DEBUG)
-        .with_writer(move || writer.clone())
-        .finish();
-    (buffer, tracing::subscriber::set_default(subscriber))
 }
 
 fn screen_options(stall_after: Duration) -> AdbScreenOptions {

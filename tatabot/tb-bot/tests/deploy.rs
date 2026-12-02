@@ -1,7 +1,6 @@
 mod support;
 
 use std::collections::{HashMap, HashSet};
-use std::fmt::Debug;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
@@ -22,10 +21,10 @@ use tb_bot::{
 use tb_core::{Point, Result, TbError};
 use tb_settings::ProfileSettings;
 use tb_vision::Image;
-use tracing::field::{Field, Visit};
-use tracing::{span, Event, Level, Metadata};
+use tracing::Level;
 
-use support::{golden_dir, golden_screen};
+use support::logs::Records;
+use support::{capture_records, golden_dir, golden_screen};
 
 const WIDTH: u32 = 1080;
 const HEIGHT: u32 = 1920;
@@ -432,50 +431,12 @@ fn run_for(scenario: &Value) -> Run {
 }
 
 #[derive(Clone, Default)]
-struct Collector(Arc<Mutex<Vec<(Level, String)>>>);
-
-struct MessageVisitor(String);
-
-impl Visit for MessageVisitor {
-    fn record_debug(&mut self, field: &Field, value: &dyn Debug) {
-        if field.name() == "message" {
-            self.0 = format!("{value:?}");
-        }
-    }
-}
-
-impl tracing::Subscriber for Collector {
-    fn enabled(&self, _metadata: &Metadata<'_>) -> bool {
-        true
-    }
-
-    fn new_span(&self, _span: &span::Attributes<'_>) -> span::Id {
-        span::Id::from_u64(1)
-    }
-
-    fn record(&self, _span: &span::Id, _values: &span::Record<'_>) {}
-
-    fn record_follows_from(&self, _span: &span::Id, _follows: &span::Id) {}
-
-    fn event(&self, event: &Event<'_>) {
-        let mut visitor = MessageVisitor(String::new());
-        event.record(&mut visitor);
-        self.0
-            .lock()
-            .unwrap()
-            .push((*event.metadata().level(), visitor.0));
-    }
-
-    fn enter(&self, _span: &span::Id) {}
-
-    fn exit(&self, _span: &span::Id) {}
-}
+struct Collector(Records);
 
 impl Collector {
     fn user_lines(&self) -> Vec<(String, String)> {
         self.0
-            .lock()
-            .unwrap()
+            .all()
             .iter()
             .filter(|(level, _)| *level <= Level::INFO)
             .map(|(level, message)| {
@@ -490,14 +451,13 @@ impl Collector {
     }
 
     fn all(&self) -> Vec<(Level, String)> {
-        self.0.lock().unwrap().clone()
+        self.0.all()
     }
 }
 
 fn logged<T>(f: impl FnOnce() -> T) -> (T, Collector) {
-    let collector = Collector::default();
-    let value = tracing::subscriber::with_default(collector.clone(), f);
-    (value, collector)
+    let (value, records) = capture_records(f);
+    (value, Collector(records))
 }
 
 fn golden_lines(scenario: &Value) -> Vec<(String, String)> {

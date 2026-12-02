@@ -4,7 +4,7 @@ use std::cell::RefCell;
 use std::fmt::Write as _;
 use std::path::Path;
 use std::rc::Rc;
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::OnceLock;
 use std::time::Duration;
 
 use serde_json::{json, Value};
@@ -28,11 +28,9 @@ use tb_bot::quick_formation::{
     QuickLayout, RootShell, PACKAGE,
 };
 use tb_bot::{Layout, Unit, BATTLE_LAYOUT, DOJO_LAYOUT};
-use tracing::field::{Field, Visit};
-use tracing::span::{Attributes, Id, Record};
-use tracing::{Event, Level, Metadata, Subscriber};
+use tracing::Level;
 
-use support::golden_dir;
+use support::{capture_records, golden_dir};
 
 const MAX_CODE: usize = 87;
 
@@ -309,58 +307,6 @@ impl RootShell for FakeGame {
     }
 }
 
-#[derive(Clone, Default)]
-struct Logs(Arc<Mutex<Vec<(String, String)>>>);
-
-struct MessageVisitor(String);
-
-impl Visit for MessageVisitor {
-    fn record_debug(&mut self, field: &Field, value: &dyn std::fmt::Debug) {
-        if field.name() == "message" {
-            self.0 = format!("{value:?}");
-        }
-    }
-
-    fn record_str(&mut self, field: &Field, value: &str) {
-        if field.name() == "message" {
-            self.0 = value.to_string();
-        }
-    }
-}
-
-impl Subscriber for Logs {
-    fn enabled(&self, _: &Metadata<'_>) -> bool {
-        true
-    }
-
-    fn new_span(&self, _: &Attributes<'_>) -> Id {
-        Id::from_u64(1)
-    }
-
-    fn record(&self, _: &Id, _: &Record<'_>) {}
-
-    fn record_follows_from(&self, _: &Id, _: &Id) {}
-
-    fn event(&self, event: &Event<'_>) {
-        let mut visitor = MessageVisitor(String::new());
-        event.record(&mut visitor);
-        let level = match *event.metadata().level() {
-            Level::ERROR => "ERROR",
-            Level::WARN => "WARNING",
-            Level::INFO => "INFO",
-            _ => "DEBUG",
-        };
-        self.0
-            .lock()
-            .unwrap()
-            .push((level.to_string(), normalize(&visitor.0)));
-    }
-
-    fn enter(&self, _: &Id) {}
-
-    fn exit(&self, _: &Id) {}
-}
-
 fn replace_number_run(text: &str, before: &str, after: &str, replacement: &str) -> String {
     let mut out = String::new();
     let mut rest = text;
@@ -388,9 +334,20 @@ fn normalize(message: &str) -> String {
 }
 
 fn with_logs<T>(f: impl FnOnce() -> T) -> (T, Vec<(String, String)>) {
-    let logs = Logs::default();
-    let result = tracing::subscriber::with_default(logs.clone(), f);
-    let records = logs.0.lock().unwrap().clone();
+    let (result, records) = capture_records(f);
+    let records = records
+        .all()
+        .into_iter()
+        .map(|(level, message)| {
+            let level = match level {
+                Level::ERROR => "ERROR",
+                Level::WARN => "WARNING",
+                Level::INFO => "INFO",
+                _ => "DEBUG",
+            };
+            (level.to_string(), normalize(&message))
+        })
+        .collect();
     (result, records)
 }
 
