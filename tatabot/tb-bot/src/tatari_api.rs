@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 use std::ffi::OsString;
-use std::io::Write;
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -19,6 +19,7 @@ pub const BASE_URL_ENV: &str = "COC_API_URL";
 pub const CACHE_DIR_NAME: &str = "clash_of_critters_api";
 pub const MEMO_SECONDS: u64 = 30;
 pub const TIMEOUT_SECONDS: u64 = 15;
+pub const OVERALL_CAP_SECONDS: u64 = 300;
 pub const IMAGE_WORKERS: usize = 8;
 
 const DB_FOLDER: &str = "tatari_db";
@@ -32,6 +33,7 @@ const HTTP_ERROR_FROM: u16 = 400;
 const BODY_LIMIT: u64 = 256 * 1024 * 1024;
 const RENAME_ATTEMPTS: u32 = 20;
 const RENAME_RETRY_DELAY: Duration = Duration::from_millis(15);
+const BODY_CHUNK: usize = 64 * 1024;
 const DB_PATH: &str = "api/tatari";
 
 pub fn resolve_base_url(explicit: Option<&str>, env: Option<String>) -> String {
@@ -93,8 +95,8 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-fn build_agent() -> ureq::Agent {
-    let timeout = Some(Duration::from_secs(TIMEOUT_SECONDS));
+fn build_agent(idle: Duration) -> ureq::Agent {
+    let timeout = Some(idle);
     let config = ureq::Agent::config_builder()
         .http_status_as_error(false)
         .tls_config(
@@ -106,7 +108,7 @@ fn build_agent() -> ureq::Agent {
         .timeout_connect(timeout)
         .timeout_send_request(timeout)
         .timeout_recv_response(timeout)
-        .timeout_recv_body(timeout)
+        .timeout_global(Some(Duration::from_secs(OVERALL_CAP_SECONDS)))
         .build();
     ureq::Agent::new_with_config(config)
 }
@@ -115,6 +117,7 @@ pub struct TatariApi {
     base_url: String,
     cache_dir: PathBuf,
     agent: ureq::Agent,
+    idle: Duration,
     clock: Arc<dyn Clock>,
     memo: Mutex<HashMap<String, (Instant, Option<Value>)>>,
     db: Mutex<Option<Arc<TatariDb>>>,
@@ -130,10 +133,25 @@ impl TatariApi {
         cache_dir: impl Into<PathBuf>,
         clock: Arc<dyn Clock>,
     ) -> Self {
+        Self::with_idle_timeout(
+            base_url,
+            cache_dir,
+            clock,
+            Duration::from_secs(TIMEOUT_SECONDS),
+        )
+    }
+
+    pub fn with_idle_timeout(
+        base_url: Option<&str>,
+        cache_dir: impl Into<PathBuf>,
+        clock: Arc<dyn Clock>,
+        idle: Duration,
+    ) -> Self {
         Self {
             base_url: resolve_base_url(base_url, std::env::var(BASE_URL_ENV).ok()),
             cache_dir: cache_dir.into(),
-            agent: build_agent(),
+            agent: build_agent(idle),
+            idle,
             clock,
             memo: Mutex::new(HashMap::new()),
             db: Mutex::new(None),
@@ -258,7 +276,7 @@ impl TatariApi {
         if let Some(etag) = etag.filter(|e| !e.is_empty()) {
             request = request.header("If-None-Match", etag);
         }
-        let mut response = request.call().map_err(|e| format!("{url}: {e}"))?;
+        let response = request.call().map_err(|e| format!("{url}: {e}"))?;
         let status = response.status().as_u16();
         if status == NOT_MODIFIED {
             return Ok(Reply::NotModified);
@@ -274,13 +292,49 @@ impl TatariApi {
             .get("ETag")
             .and_then(|v| v.to_str().ok())
             .map(str::to_string);
-        let bytes = response
-            .body_mut()
-            .with_config()
-            .limit(BODY_LIMIT)
-            .read_to_vec()
-            .map_err(|e| format!("{url}: {e}"))?;
+        let bytes = self.read_body(response, url)?;
         Ok(Reply::Body { bytes, etag })
+    }
+
+    fn read_body(
+        &self,
+        response: ureq::http::Response<ureq::Body>,
+        url: &str,
+    ) -> std::result::Result<Vec<u8>, String> {
+        let (sender, receiver) = std::sync::mpsc::channel::<std::result::Result<Vec<u8>, String>>();
+        std::thread::spawn(move || {
+            let mut reader = response
+                .into_body()
+                .into_with_config()
+                .limit(BODY_LIMIT)
+                .reader();
+            let mut chunk = vec![0u8; BODY_CHUNK];
+            loop {
+                let message = match reader.read(&mut chunk) {
+                    Ok(0) => Ok(Vec::new()),
+                    Ok(n) => Ok(chunk[..n].to_vec()),
+                    Err(error) => Err(error.to_string()),
+                };
+                let last = !matches!(&message, Ok(bytes) if !bytes.is_empty());
+                if sender.send(message).is_err() || last {
+                    return;
+                }
+            }
+        });
+        let mut bytes = Vec::new();
+        loop {
+            match receiver.recv_timeout(self.idle) {
+                Ok(Ok(part)) if part.is_empty() => return Ok(bytes),
+                Ok(Ok(part)) => bytes.extend_from_slice(&part),
+                Ok(Err(error)) => return Err(format!("{url}: {error}")),
+                Err(_) => {
+                    return Err(format!(
+                        "{url}: no data for {} ms while reading the body",
+                        self.idle.as_millis()
+                    ))
+                }
+            }
+        }
     }
 
     fn download_images(&self, root: &Path, data: &Value) {

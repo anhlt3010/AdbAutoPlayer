@@ -7,7 +7,7 @@ use std::time::Duration;
 use serde_json::{json, Value};
 use tb_bot::tatari_api::{resolve_base_url, write_atomic, TatariApi, DEFAULT_BASE_URL};
 use tb_bot::testing::ManualClock;
-use tb_bot::MEMO_SECONDS;
+use tb_bot::{SystemClock, MEMO_SECONDS};
 
 #[derive(Clone)]
 struct Reply {
@@ -528,4 +528,94 @@ fn db_downloads_missing_sprites_once() {
 fn db_is_an_error_when_nothing_is_available() {
     let dir = tempfile::tempdir().unwrap();
     assert!(api(&dead_base(), dir.path()).db().is_err());
+}
+
+fn drip_server(pieces: Vec<(Vec<u8>, Duration)>, declared_length: usize) -> String {
+    use std::io::{Read, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    std::thread::spawn(move || {
+        let Ok((mut stream, _)) = listener.accept() else {
+            return;
+        };
+        let mut seen = Vec::new();
+        let mut byte = [0u8; 1];
+        while !seen.ends_with(b"\r\n\r\n") {
+            if stream.read(&mut byte).unwrap_or(0) == 0 {
+                return;
+            }
+            seen.push(byte[0]);
+        }
+        let head = format!(
+            "HTTP/1.1 200 OK\r\nContent-Length: {declared_length}\r\nConnection: close\r\n\r\n"
+        );
+        let _ = stream.write_all(head.as_bytes());
+        let _ = stream.flush();
+        for (data, pause) in pieces {
+            std::thread::sleep(pause);
+            if stream.write_all(&data).is_err() || stream.flush().is_err() {
+                return;
+            }
+        }
+    });
+    format!("http://127.0.0.1:{port}")
+}
+
+fn idle_api(base: &str, cache: &Path, idle: Duration) -> TatariApi {
+    TatariApi::with_idle_timeout(Some(base), cache, Arc::new(SystemClock), idle)
+}
+
+#[test]
+fn slow_body_that_never_idles_past_the_timeout_downloads() {
+    let body = br#"{"formations":[1]}"#;
+    let pieces: Vec<(Vec<u8>, Duration)> = body
+        .chunks(2)
+        .map(|c| (c.to_vec(), Duration::from_millis(150)))
+        .collect();
+    let base = drip_server(pieces, body.len());
+    let dir = tempfile::tempdir().unwrap();
+    let started = std::time::Instant::now();
+    let got = idle_api(&base, dir.path(), Duration::from_millis(400))
+        .get_json(STAGE, false)
+        .unwrap();
+    assert!(started.elapsed() > Duration::from_millis(1200));
+    assert_eq!(got, Some(json!({"formations": [1]})));
+    assert_eq!(cache_json(dir.path()), json!({"formations": [1]}));
+}
+
+#[test]
+fn body_stalling_longer_than_the_idle_timeout_is_an_error_using_cache() {
+    let body = br#"{"formations":[2]}"#;
+    let pieces = vec![
+        (body[..6].to_vec(), Duration::from_millis(10)),
+        (body[6..].to_vec(), Duration::from_millis(1500)),
+    ];
+    let base = drip_server(pieces, body.len());
+    let dir = tempfile::tempdir().unwrap();
+    seed(dir.path(), r#"{"formations":[1]}"#, None);
+    let started = std::time::Instant::now();
+    let got = idle_api(&base, dir.path(), Duration::from_millis(400))
+        .get_json(STAGE, false)
+        .unwrap();
+    assert!(started.elapsed() < Duration::from_millis(1400));
+    assert_eq!(got, Some(json!({"formations": [1]})));
+    assert_eq!(cache_json(dir.path()), json!({"formations": [1]}));
+}
+
+#[test]
+fn cache_without_etag_file_is_fetched_in_full() {
+    let mock = Mock::start(|_| Reply::ok(&json!({"formations": [2]}), "\"v2\""));
+    let dir = tempfile::tempdir().unwrap();
+    seed(dir.path(), r#"{"formations":[1]}"#, None);
+    assert!(!etag_file(dir.path()).exists());
+    let got = api(&mock.base, dir.path()).get_json(STAGE, false).unwrap();
+    assert_eq!(got, Some(json!({"formations": [2]})));
+    let seen = mock.requests();
+    assert_eq!(seen.len(), 1);
+    assert_eq!(seen[0].if_none_match, None);
+    assert_eq!(cache_json(dir.path()), json!({"formations": [2]}));
+    assert_eq!(
+        std::fs::read_to_string(etag_file(dir.path())).unwrap(),
+        "\"v2\""
+    );
 }
