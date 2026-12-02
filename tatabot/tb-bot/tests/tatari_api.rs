@@ -5,7 +5,9 @@ use std::thread::JoinHandle;
 use std::time::Duration;
 
 use serde_json::{json, Value};
-use tb_bot::tatari_api::{resolve_base_url, write_atomic, TatariApi, DEFAULT_BASE_URL};
+use tb_bot::tatari_api::{
+    read_file_retrying, resolve_base_url, write_atomic, TatariApi, DEFAULT_BASE_URL,
+};
 use tb_bot::testing::ManualClock;
 use tb_bot::{SystemClock, MEMO_SECONDS};
 
@@ -115,10 +117,7 @@ impl Drop for Mock {
 }
 
 fn dead_base() -> String {
-    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
-    drop(listener);
-    format!("http://127.0.0.1:{port}")
+    "http://127.0.0.1:1".to_string()
 }
 
 const STAGE: &str = "api/stages/15-50";
@@ -420,7 +419,7 @@ fn concurrent_writers_never_expose_a_partial_file() {
         std::thread::spawn(move || {
             let mut reads = 0;
             while !done.load(Ordering::SeqCst) {
-                let data = std::fs::read(&target).unwrap();
+                let data = read_file_retrying(&target).unwrap();
                 assert!(
                     contents.contains(&data),
                     "partial file of {} bytes",
@@ -618,4 +617,39 @@ fn cache_without_etag_file_is_fetched_in_full() {
         std::fs::read_to_string(etag_file(dir.path())).unwrap(),
         "\"v2\""
     );
+}
+
+#[cfg(windows)]
+#[test]
+fn cache_locked_while_being_replaced_is_still_read() {
+    use std::os::windows::fs::OpenOptionsExt;
+    let dir = tempfile::tempdir().unwrap();
+    seed(dir.path(), r#"{"formations":[1]}"#, None);
+    let target = json_file(dir.path());
+    let lock = std::fs::OpenOptions::new()
+        .read(true)
+        .share_mode(0)
+        .open(&target)
+        .unwrap();
+    let release = std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(200));
+        drop(lock);
+    });
+    let got = api(&dead_base(), dir.path())
+        .get_json(STAGE, false)
+        .unwrap();
+    release.join().unwrap();
+    assert_eq!(got, Some(json!({"formations": [1]})));
+}
+
+#[test]
+fn etag_is_read_before_the_json_so_a_pair_is_never_newer_in_the_etag() {
+    let mock = Mock::start(|seen| match seen.if_none_match.as_deref() {
+        Some("\"v1\"") => Reply::status(304),
+        _ => Reply::ok(&json!({"wrong": true}), "\"v9\""),
+    });
+    let dir = tempfile::tempdir().unwrap();
+    seed(dir.path(), r#"{"formations":[1]}"#, Some("\"v1\""));
+    api(&mock.base, dir.path()).get_json(STAGE, false).unwrap();
+    assert_eq!(mock.requests()[0].if_none_match.as_deref(), Some("\"v1\""));
 }

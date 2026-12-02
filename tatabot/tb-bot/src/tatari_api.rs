@@ -33,6 +33,8 @@ const HTTP_ERROR_FROM: u16 = 400;
 const BODY_LIMIT: u64 = 256 * 1024 * 1024;
 const RENAME_ATTEMPTS: u32 = 20;
 const RENAME_RETRY_DELAY: Duration = Duration::from_millis(15);
+const READ_ATTEMPTS: u32 = 60;
+const READ_RETRY_DELAY: Duration = Duration::from_millis(15);
 const BODY_CHUNK: usize = 64 * 1024;
 const DB_PATH: &str = "api/tatari";
 
@@ -43,6 +45,23 @@ pub fn resolve_base_url(explicit: Option<&str>, env: Option<String>) -> String {
         .or_else(|| env.filter(|u| !u.is_empty()))
         .unwrap_or_else(|| DEFAULT_BASE_URL.to_string());
     url.trim_end_matches('/').to_string()
+}
+
+pub fn read_file_retrying(path: &Path) -> std::io::Result<Vec<u8>> {
+    let mut attempt = 0;
+    loop {
+        match std::fs::read(path) {
+            Ok(bytes) => return Ok(bytes),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Err(error),
+            Err(error) => {
+                attempt += 1;
+                if attempt >= READ_ATTEMPTS {
+                    return Err(error);
+                }
+                std::thread::sleep(READ_RETRY_DELAY);
+            }
+        }
+    }
 }
 
 static TEMP_COUNTER: AtomicU64 = AtomicU64::new(0);
@@ -190,12 +209,9 @@ impl TatariApi {
         let mut etag_name = file.file_name().unwrap_or_default().to_os_string();
         etag_name.push(ETAG_SUFFIX);
         let etag_file = file.with_file_name(etag_name);
+        let stored_etag = read_etag(&etag_file);
         let cached = read_cache(&file);
-        let etag = if cached.is_some() {
-            read_etag(&etag_file)
-        } else {
-            None
-        };
+        let etag = if cached.is_some() { stored_etag } else { None };
         let url = format!("{}/{}", self.base_url, path);
         let fetched = self
             .fetch(&url, etag.as_deref())
@@ -393,14 +409,14 @@ impl FormationSource for TatariApi {
 }
 
 fn read_etag(file: &Path) -> Option<String> {
-    let text = std::fs::read_to_string(file).ok()?;
+    let text = String::from_utf8(read_file_retrying(file).ok()?).ok()?;
     let text = text.trim();
     (!text.is_empty()).then(|| text.to_string())
 }
 
 fn read_cache(file: &Path) -> Option<Value> {
-    let text = std::fs::read_to_string(file).ok()?;
-    serde_json::from_str::<Value>(&text)
+    let bytes = read_file_retrying(file).ok()?;
+    serde_json::from_slice::<Value>(&bytes)
         .ok()
         .filter(Value::is_object)
 }
