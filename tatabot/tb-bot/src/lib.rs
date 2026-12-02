@@ -1,4 +1,7 @@
+mod battle_layout;
 mod cancel;
+mod card_recognition;
+mod card_teaching;
 mod deployment_plan;
 mod events;
 mod formation;
@@ -11,7 +14,22 @@ mod tatari_db;
 mod templates;
 pub mod testing;
 
+pub use battle_layout::{
+    card_box, card_image, cell_at, cell_center, find_card_lefts, plan_drag, tray_slots, Bounds,
+    Layout, ALL_FILTER_POINT, BATTLE_LAYOUT, CARD_ART_BOX, CARD_SIZE, CLEAR_FIELD_POINT,
+    COUNTER_BOX, DOJO_LAYOUT, DRAG_MAX_RATIO, ELEMENT_ICON_BOX, FIELD_COLUMNS_X, FIELD_ROWS_Y,
+    MAX_DEPLOYED, STAGE_LABEL_BOX, TRAY_BOX, TRAY_COLUMNS_X, TRAY_ROWS_Y,
+};
 pub use cancel::{CancelToken, Clock, SystemClock};
+pub use card_recognition::{
+    art_match_score, classify_element, is_deployed, read_image, Candidate, CardRecognizer,
+    CardTemplateStore, Element, Recognition, TEMPLATE_DIR_NAME, TEMPLATE_MIN_SCORE,
+    UNRECOGNIZED_DIR_NAME,
+};
+pub use card_teaching::{
+    card_choices, load_waiting_cards, teach_card, waiting_cards, CardChoice, TeachStatus,
+    WaitingCard, WaitingCards,
+};
 pub use deployment_plan::{plan_deployment, split_evolution_id, Placement};
 pub use events::{EventSink, TaskEvent};
 pub use formation::{

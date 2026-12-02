@@ -1,6 +1,7 @@
 use std::fmt;
 
-use ::image::DynamicImage;
+use ::image::codecs::png::PngEncoder;
+use ::image::{DynamicImage, ExtendedColorType, ImageEncoder};
 use tb_core::{BoxRegion, Result, TbError};
 
 #[derive(Clone, PartialEq, Eq)]
@@ -120,6 +121,21 @@ impl Image {
             }
         }
         Self::new(width, height, data)
+    }
+
+    pub fn to_png(&self) -> Result<Vec<u8>> {
+        let rgb: Vec<u8> = self
+            .data
+            .as_chunks::<3>()
+            .0
+            .iter()
+            .flat_map(|p| [p[2], p[1], p[0]])
+            .collect();
+        let mut out = Vec::new();
+        PngEncoder::new(&mut out)
+            .write_image(&rgb, self.width, self.height, ExtendedColorType::Rgb8)
+            .map_err(|e| TbError::Image(format!("cannot encode PNG: {e}")))?;
+        Ok(out)
     }
 
     pub fn crop(&self, region: BoxRegion) -> Result<Self> {

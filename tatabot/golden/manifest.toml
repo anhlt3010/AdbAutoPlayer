@@ -128,3 +128,64 @@ prep_screens = [
   "prep_screen_report.png",
   "prep_screen_auto_fight.png",
 ]
+
+[cards]
+# Card recognizer cases (record_cards.py). Files are single tray cards in the
+# sample folder; every tray slot of the screens is a card too.
+sprite_elements = ["rock", "water", "lightning"]
+files = [
+  "card_fire_tiger.png",
+  "card_grass_a.png",
+  "card_grass_b.png",
+  "card_grass_c.png",
+  "card_lightning_8_2.png",
+  "card_water_13.png",
+  "card_water_7.png",
+  "unrecognized_fire_8_a.png",
+  "unrecognized_fire_8_b.png",
+  "unrecognized_water_10_a.png",
+  "unrecognized_water_10_b.png",
+]
+screens = ["prep_screen_cleared.png", "prep_screen_deployed.png"]
+painted_card = "prep_screen_cleared.png#2"
+art_pairs = [
+  ["file/unrecognized_fire_8_a.png", "file/unrecognized_fire_8_b.png"],
+  ["file/unrecognized_water_10_a.png", "file/unrecognized_water_10_b.png"],
+  ["file/unrecognized_fire_8_a.png", "file/unrecognized_water_10_a.png"],
+  ["prep_screen_cleared.png#2", "prep_screen_cleared.png#3"],
+  ["prep_screen_cleared.png#2", "prep_screen_cleared.png#2"],
+  ["prep_screen_cleared.png#0", "prep_screen_cleared.png#1"],
+]
+unrecognized_names = [
+  "file/unrecognized_fire_8_a.png",
+  "file/unrecognized_water_10_a.png",
+  "prep_screen_cleared.png#2",
+]
+
+[cards.told_elements]
+"painted_icon" = "water"
+"file/unrecognized_water_10_a.png" = "water"
+
+[[cards.store]]
+id = "same_card"
+saved = [["water-3-3", "prep_screen_cleared.png#2"]]
+query = "prep_screen_cleared.png#2"
+element = "water"
+
+[[cards.store]]
+id = "other_card"
+saved = [["water-3-3", "prep_screen_cleared.png#2"]]
+query = "prep_screen_cleared.png#3"
+element = "water"
+
+[[cards.store]]
+id = "other_element"
+saved = [["water-3-3", "prep_screen_cleared.png#2"]]
+query = "prep_screen_cleared.png#2"
+element = "rock"
+
+[[cards.store]]
+id = "best_of_two"
+saved = [["water-3-3", "prep_screen_cleared.png#3"], ["water-5-2", "prep_screen_cleared.png#2"]]
+query = "prep_screen_cleared.png#2"
+element = "water"

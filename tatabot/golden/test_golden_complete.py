@@ -11,6 +11,7 @@ GOLDEN = Path(__file__).resolve().parent
 DATA = GOLDEN / "data"
 MODES = ("auto_battle", "deploy", "rally")
 MIN_CASES_PER_MODE = 5
+SAME_CARD_SCORE = 0.8
 COUNTER_TEXT = re.compile(r"\d+\s*/\s*15")
 STAGE_TEXT = re.compile(r"\d{1,2}-\d{1,3}")
 TEMPLATE_KEYS = {
@@ -184,3 +185,40 @@ def test_rally_logic_covers_every_rally_screen(logic: dict[str, list[dict]]) -> 
         if c["id"].startswith("confirm_button_shown/")
     }
     assert confirm["rally-10.png"] is True
+
+
+@pytest.fixture(scope="module")
+def cards() -> dict:
+    """Card recognizer cases."""
+    return _load("cards.json")
+
+
+def test_card_cases_reference_existing_inputs(cards: dict) -> None:
+    """Card cases reference existing inputs and the offline sprites."""
+    db = DATA / cards["db"]
+    sprites = json.loads((db / "tatari_db.json").read_text(encoding="utf-8"))
+    elements = {str(t["type"]).lower() for t in sprites["tataris"]}
+    assert elements == set(cards["sprite_elements"])
+    for tatari in sprites["tataris"]:
+        for evolution in tatari["evolutions"]:
+            for key in ("normal", "glitter"):
+                if evolution.get(key):
+                    assert (db / evolution[key]["image"]).is_file()
+    for source in cards["cards"].values():
+        path = source.get("file") or f"screens/{source['screenshot']}"
+        assert (DATA / path).is_file(), path
+    for group in ("recognition", "art_match", "unrecognized_names", "store"):
+        ids = [case["id"] for case in cards[group]]
+        assert ids and len(ids) == len(set(ids)), group
+
+
+def test_card_cases_cover_every_outcome(cards: dict) -> None:
+    """Recognized, unrecognized, deployed and glitter outcomes are all recorded."""
+    cases = cards["recognition"]
+    assert any(c["result"] for c in cases)
+    assert any(c["result"] is None and c["candidates"] for c in cases)
+    assert any(c["deployed"] for c in cases)
+    assert any(c["result"] and c["result"].endswith("g") for c in cases)
+    assert any(c["element_arg"] for c in cases)
+    scores = [c["score"] for c in cards["art_match"]]
+    assert min(scores) < SAME_CARD_SCORE <= max(scores)

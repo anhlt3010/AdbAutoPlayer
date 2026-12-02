@@ -13,6 +13,7 @@ tb-settings = { path = "../tb-settings" }
 tracing = "0.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sha1 = "0.10"
 ureq = { version = "3", default-features = false, features = ["native-tls"] }
 
 [dev-dependencies]
