@@ -9,6 +9,9 @@ pub enum TbError {
     /// An image could not be decoded or has an unsupported layout.
     #[error("image error: {0}")]
     Image(String),
+    /// The OCR engine could not load its models or run inference.
+    #[error("ocr error: {0}")]
+    Ocr(String),
     /// A template is larger than the image it is searched in.
     #[error(
         "template must be smaller than the base image: base {base_width}x{base_height}, \

@@ -1,2 +1,6 @@
 target/
 __pycache__/
+
+# OCR models and ONNX Runtime (copied by scripts/fetch_ocr_models.py, ~49 MB)
+tb-ocr/models/*.onnx
+tb-ocr/models/*onnxruntime*

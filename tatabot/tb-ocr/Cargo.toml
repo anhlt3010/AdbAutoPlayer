@@ -4,5 +4,17 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[dependencies]
+tb-core = { path = "../tb-core" }
+tb-vision = { path = "../tb-vision" }
+# ONNX Runtime (CPU), loaded at run time from the models folder (`load-dynamic`): the
+# prebuilt static libraries need a newer MSVC STL than the VS 2019 toolset here, and
+# loading the very DLL of the Python bot's onnxruntime keeps the inference identical.
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic", "api-28"] }
+
+[dev-dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+
 [lints]
 workspace = true
