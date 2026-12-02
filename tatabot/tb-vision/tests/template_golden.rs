@@ -1,5 +1,3 @@
-//! Parity with the Python bot's `TemplateMatcher` (golden data of Task 2).
-
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
@@ -117,7 +115,6 @@ fn golden_scores_within_1e4() {
                 continue;
             }
             for (hit, g) in hits.iter().zip(golden) {
-                // The golden x/y are the Python `MatchResult.x/y`: the box centre.
                 let centre = hit.region.center();
                 if (centre.x, centre.y) != (g.x, g.y) {
                     t.failures.push(format!(
@@ -148,7 +145,6 @@ fn golden_scores_within_1e4() {
         }
         if let (Some(hit), true) = (&hit, case.found) {
             let golden_xy = (case.x.unwrap(), case.y.unwrap());
-            // The golden x/y are the Python `MatchResult.x/y`: the box centre.
             let centre = hit.region.center();
             let ours = (centre.x, centre.y);
             if ours != golden_xy {
@@ -194,7 +190,6 @@ fn solid(width: u32, height: u32, bgr: [u8; 3]) -> Image {
     Image::new(width, height, bgr.repeat((width * height) as usize)).unwrap()
 }
 
-/// A deterministic textured image.
 fn noise(width: u32, height: u32, seed: u32) -> Image {
     let mut state = seed.wrapping_mul(2_654_435_761).wrapping_add(1);
     let mut data = Vec::with_capacity((width * height * 3) as usize);
@@ -207,7 +202,6 @@ fn noise(width: u32, height: u32, seed: u32) -> Image {
     Image::new(width, height, data).unwrap()
 }
 
-/// Copies `src` into `dst` with its top-left corner at (x, y).
 fn paste(dst: &mut Image, src: &Image, x: u32, y: u32) {
     let (dw, sw) = (dst.width as usize, src.width as usize);
     for row in 0..src.height as usize {
@@ -224,7 +218,6 @@ fn template_larger_than_base_is_err() {
     assert!(find_template(&base, &noise(41, 10, 2), best, Confidence(0.9), false).is_err());
     assert!(find_template(&base, &noise(10, 31, 2), best, Confidence(0.9), true).is_err());
     assert!(find_all(&base, &noise(41, 31, 2), Confidence(0.9), false, 10).is_err());
-    // Equal size is fine (one window).
     let same = find_template(&base, &base, best, Confidence(0.9), false)
         .unwrap()
         .unwrap();
@@ -266,7 +259,6 @@ fn encode_png(width: u32, height: u32, color: image::ExtendedColorType, data: &[
 
 #[test]
 fn bgra_and_bgr_channels_are_normalised() {
-    // Same pixels stored as RGB and as RGBA (alpha varies): both load as identical BGR8.
     let (w, h) = (24u32, 16u32);
     let src = noise(w, h, 7);
     let rgb: Vec<u8> = src
@@ -287,7 +279,6 @@ fn bgra_and_bgr_channels_are_normalised() {
     assert_eq!(from_rgb, src, "RGB png must load as BGR");
     assert_eq!(from_rgba, src, "alpha must be dropped, colour kept");
 
-    // A template cut from an RGBA png is found in a screen loaded from an RGB png.
     let tpl = from_rgba
         .crop(BoxRegion::new(Point::new(6, 4), 8, 6))
         .unwrap();
@@ -298,7 +289,6 @@ fn bgra_and_bgr_channels_are_normalised() {
         assert_eq!(hit.region.top_left, Point::new(6, 4));
     }
 
-    // Grey png expands to three equal channels (as cv2.IMREAD_COLOR does).
     let grey: Vec<u8> = (0..w * h).map(|i| (i * 5 % 256) as u8).collect();
     let from_grey =
         Image::from_png(&encode_png(w, h, image::ExtendedColorType::L8, &grey)).unwrap();
@@ -308,7 +298,6 @@ fn bgra_and_bgr_channels_are_normalised() {
         .zip(&grey)
         .all(|(p, g)| p == [*g, *g, *g]));
 
-    // 16-bit png: high byte, as libpng's strip_16 in cv2.IMREAD_COLOR.
     let rgb16: Vec<u8> = [0x12u16, 0xff, 0x80, 0x01, 0x00, 0x7f]
         .iter()
         .flat_map(|b| ((b << 8) | 0xff).to_ne_bytes())
@@ -320,12 +309,8 @@ fn bgra_and_bgr_channels_are_normalised() {
 
 #[test]
 fn grayscale_uses_opencv_bgr2gray_weights() {
-    // cv2 5.0 COLOR_BGR2GRAY on 8-bit, checked exhaustively over all 2^24 colours:
-    // (3735*B + 19235*G + 9798*R + 16384) >> 15.
     let px = Image::new(4, 1, vec![255, 0, 0, 0, 255, 0, 0, 0, 255, 10, 200, 77]).unwrap();
     assert_eq!(px.to_gray(), vec![29, 150, 76, 142]);
-    // Values where the 14-bit formula of OpenCV 4 differs from 5.0 (cv2 output).
-    // The 14-bit formula would give [158, 217, 170, 64].
     let probe = Image::new(
         4,
         1,
@@ -339,7 +324,6 @@ fn grayscale_uses_opencv_bgr2gray_weights() {
 fn find_all_suppresses_close_matches() {
     let mut base = noise(120, 80, 3);
     let pattern = noise(12, 10, 99);
-    // Two copies 6 px apart (the second overwrites part of the first) and one far away.
     for &(x, y) in &[(10, 10), (16, 10), (70, 50)] {
         paste(&mut base, &pattern, x, y);
     }
@@ -366,7 +350,6 @@ fn find_all_suppresses_close_matches() {
             );
         }
     }
-    // Without suppression the partial copy at (10, 10) is reported too.
     let raw = find_all(&base, &pattern, Confidence(0.3), false, 0).unwrap();
     let raw_points: Vec<_> = raw.iter().map(|m| m.region.top_left).collect();
     assert!(raw_points.contains(&Point::new(10, 10)), "{raw_points:?}");
@@ -374,7 +357,6 @@ fn find_all_suppresses_close_matches() {
 
 #[test]
 fn flat_template_scores_one_everywhere() {
-    // OpenCV: a template with zero variance gives a result of all ones.
     let base = noise(30, 20, 5);
     let tpl = solid(5, 4, [40, 40, 40]);
     let hit = find_template(&base, &tpl, MatchMode::Best, Confidence(0.9), false)
@@ -390,7 +372,6 @@ fn flat_template_scores_one_everywhere() {
 
 #[test]
 fn flat_region_scores_zero() {
-    // OpenCV: a window with zero variance gives 0 (not NaN) for a textured template.
     let mut base = solid(30, 20, [200, 10, 90]);
     let tpl = noise(6, 5, 11);
     let none = find_template(&base, &tpl, MatchMode::Best, Confidence(0.0), false)
@@ -430,7 +411,6 @@ fn match_modes_pick_the_right_corner() {
     assert_eq!(at(MatchMode::RightBottom), Point::new(60, 70));
 }
 
-/// Brute-force TM_CCOEFF_NORMED (colour, channels summed) of every window.
 fn brute_force(base: &Image, tpl: &Image) -> Vec<f64> {
     let (bw, tw, th) = (base.width as usize, tpl.width as usize, tpl.height as usize);
     let n = (tw * th) as f64;
@@ -474,7 +454,6 @@ fn scores_agree_with_the_direct_definition() {
         let reference = brute_force(&base, &tpl);
         let rw = (bw - tw + 1) as usize;
         let all = find_all(&base, &tpl, Confidence(0.0), false, 0).unwrap();
-        // Every window with a non-negative score is reported, each within 1e-5.
         let expected = reference.iter().filter(|s| **s >= 0.0).count();
         assert_eq!(all.len(), expected);
         for m in &all {
@@ -489,19 +468,15 @@ fn scores_agree_with_the_direct_definition() {
     }
 }
 
-/// Timing of `find_template` on a full screen; run with
-/// `cargo test --release -p tb-vision --test template_golden -- --ignored --nocapture`.
 #[test]
 #[ignore]
 fn bench_find_template_full_screen() {
     let base = noise(1080, 1920, 1);
-    // Small, the median Clash of Critters template, large, and the widest one.
     for (w, h) in [(60i32, 60i32), (315, 75), (400, 300), (990, 145)] {
         let tpl = base
             .crop(BoxRegion::new(Point::new(60, 900), w, h))
             .unwrap();
         for gray in [false, true] {
-            // Warm-up (FFT planning), then timed runs.
             find_template(&base, &tpl, MatchMode::Best, Confidence(0.9), gray).unwrap();
             let runs = 5;
             let start = std::time::Instant::now();

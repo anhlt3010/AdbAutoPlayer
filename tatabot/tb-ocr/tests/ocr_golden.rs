@@ -1,6 +1,3 @@
-//! Gate of milestone 0: the Rust OCR reads exactly what the Python bot's
-//! `RapidOCRBackend().extract_text` read on every golden crop (`golden/data/ocr.json`).
-
 use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
@@ -19,7 +16,6 @@ fn tatabot_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
-/// The model folder; panics with the fix when the models were not fetched.
 fn models_dir() -> PathBuf {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("models");
     for name in tb_ocr::MODEL_FILES {

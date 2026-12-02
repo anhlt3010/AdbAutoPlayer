@@ -1,8 +1,3 @@
-//! `tb_ocr::cv` against OpenCV 5.0 / pyclipper / shapely (fixture written by
-//! `tests/data/make_cv_fixture.py`): exact equality of contours, `minAreaRect`,
-//! `boxPoints`, rapidocr's `get_mini_boxes` before and after unclip, and
-//! `get_rotate_crop_image` (perspective warp, bicubic, replicated border).
-
 use std::path::Path;
 
 use serde::Deserialize;
@@ -65,7 +60,6 @@ fn contours_match_find_contours() {
     }
 }
 
-/// Largest difference of two point lists, relative to the coordinate size.
 fn rel_diff(a: &[FPoint], b: &[FPoint]) -> f32 {
     a.iter()
         .zip(b)
@@ -73,11 +67,6 @@ fn rel_diff(a: &[FPoint], b: &[FPoint]) -> f32 {
         .fold(0.0, f32::max)
 }
 
-/// `minAreaRect` / `boxPoints` / `get_mini_boxes` (before and after unclip) are
-/// exact on 106 of the 121 contours (all axis-aligned ones); the other 15 are
-/// rotated hulls, mostly the rounded polygons after unclip, where OpenCV 5's
-/// rotating calipers round differently in the last float bits (relative
-/// difference below 1e-6). The test pins how many and how far.
 #[test]
 fn rects_and_mini_boxes_match_opencv() {
     const ALLOWED_INEXACT: usize = 15;

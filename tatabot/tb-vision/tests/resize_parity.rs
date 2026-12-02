@@ -1,6 +1,3 @@
-//! `resize_bilinear` against `cv2.resize` (fixture written by
-//! `tests/data/make_resize_fixture.py`): exact equality on every byte.
-
 use std::path::Path;
 
 use serde::Deserialize;

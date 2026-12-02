@@ -1,10 +1,7 @@
-//! ADB settings (`ADB.toml`), ported from `models/pydantic/adb_settings.py`.
-
 use crate::{check_int, Result};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-/// Advanced settings model.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(default)]
 pub struct AdvancedSettings {
@@ -29,7 +26,6 @@ impl Default for AdvancedSettings {
     }
 }
 
-/// ADB Device settings model.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(default)]
 pub struct DeviceSettings {
@@ -57,7 +53,6 @@ impl Default for DeviceSettings {
     }
 }
 
-/// Android 11+ Wireless Debugging settings model.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(default)]
 pub struct WirelessDebuggingSettings {
@@ -78,7 +73,6 @@ pub struct WirelessDebuggingSettings {
     pub pairing_code: String,
 }
 
-/// Adb settings model.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(default)]
 pub struct AdbSettings {
@@ -91,14 +85,12 @@ pub struct AdbSettings {
 }
 
 impl AdbSettings {
-    /// Parse TOML text (missing keys default, unknown keys ignored, ranges checked).
     pub fn from_toml_str(text: &str) -> Result<Self> {
         let s: Self = crate::parse_toml(text)?;
         s.validate()?;
         Ok(s)
     }
 
-    /// Check every field against its range.
     pub fn validate(&self) -> Result<()> {
         check_int(
             "advanced.adb_port",

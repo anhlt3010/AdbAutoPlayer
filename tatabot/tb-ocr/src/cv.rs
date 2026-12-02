@@ -1,22 +1,8 @@
-//! Ports of the OpenCV, pyclipper and shapely routines that rapidocr's text detector
-//! uses, written to reproduce their arithmetic (same float widths and operation
-//! order) so the boxes come out identical.
-//!
-//! Each routine has a parity test against a fixture recorded from the Python
-//! libraries (`tests/data/make_cv_fixture.py`).
-
 use tb_vision::Image;
 
-/// A point with integer coordinates `(x, y)`.
 pub type IPoint = (i32, i32);
-/// A point with `f32` coordinates `(x, y)` (OpenCV `Point2f`).
 pub type FPoint = (f32, f32);
 
-// ---------------------------------------------------------------------------------
-// findContours (RETR_LIST, CHAIN_APPROX_SIMPLE)
-// ---------------------------------------------------------------------------------
-
-/// Direction steps of OpenCV's chain codes (0 = right, counter-clockwise, y down).
 const CODE_DELTAS: [IPoint; 8] = [
     (1, 0),
     (1, -1),
@@ -28,19 +14,9 @@ const CODE_DELTAS: [IPoint; 8] = [
     (1, 1),
 ];
 
-/// Mark of a border pixel whose right neighbour is background (`nbd | -128`).
 const RIGHT_BOUND: i8 = 2 | -128;
-/// Mark of any other border pixel.
 const VISITED: i8 = 2;
 
-/// `cv2.findContours(mask, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)` on a binary mask
-/// (`mask[y * width + x] != 0` is foreground). Outer borders and hole borders are
-/// traced with Suzuki-Abe border following as OpenCV does (8-connected foreground,
-/// image padded with one background pixel) and returned in OpenCV's order.
-///
-/// # Panics
-///
-/// When `mask.len() != width * height`.
 pub fn find_contours(mask: &[u8], width: usize, height: usize) -> Vec<Vec<IPoint>> {
     assert_eq!(mask.len(), width * height, "mask size");
     let stride = width + 2;
@@ -97,8 +73,6 @@ pub fn find_contours(mask: &[u8], width: usize, height: usize) -> Vec<Vec<IPoint
                     origin,
                     hole,
                 ));
-                // OpenCV resumes after the start pixel with `prev` re-read from the
-                // (now labelled) image.
                 prev = img[y * stride + x];
             } else {
                 prev = p;
@@ -106,12 +80,10 @@ pub fn find_contours(mask: &[u8], width: usize, height: usize) -> Vec<Vec<IPoint
             x += 1;
         }
     }
-    // RETR_LIST links every new contour in front of the previous ones.
     contours.reverse();
     contours
 }
 
-/// `icvFetchContour` with `CHAIN_APPROX_SIMPLE`: follows one border from `start`.
 fn trace_border(
     img: &mut [i8],
     deltas: &[isize; 16],
@@ -133,7 +105,6 @@ fn trace_border(
         }
     }
     if s == s_end0 {
-        // single pixel
         img[i0] = RIGHT_BOUND;
         points.push(origin);
         return points;
@@ -172,16 +143,10 @@ fn trace_border(
     points
 }
 
-// ---------------------------------------------------------------------------------
-// convexHull (Sklansky), minAreaRect (rotating calipers), boxPoints
-// ---------------------------------------------------------------------------------
-
 fn sign(v: i64) -> i32 {
     (v > 0) as i32 - (v < 0) as i32
 }
 
-/// One chain of OpenCV's Sklansky scan over the x-sorted points (`order` indexes
-/// `pts`); returns the stack (indices into `order`).
 fn sklansky(
     pts: &[IPoint],
     order: &[usize],
@@ -241,8 +206,6 @@ fn sklansky(
     stack
 }
 
-/// `cv2.convexHull(points, clockwise=clockwise)` (returned points, OpenCV's vertex
-/// order and starting point).
 pub fn convex_hull(points: &[IPoint], clockwise: bool) -> Vec<IPoint> {
     let total = points.len();
     if total == 0 {
@@ -318,8 +281,6 @@ pub fn convex_hull(points: &[IPoint], clockwise: bool) -> Vec<IPoint> {
     hull.into_iter().map(|i| points[i]).collect()
 }
 
-/// OpenCV's final step of `convexHull`: a cyclic shift that makes the original
-/// indices ascending or descending when possible.
 fn rotate_to_monotonic(hull: &mut Vec<usize>) {
     let nout = hull.len();
     if nout < 3 {
@@ -365,19 +326,13 @@ fn rotate_to_monotonic(hull: &mut Vec<usize>) {
     }
 }
 
-/// A rotated rectangle as `cv2.minAreaRect` returns it.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct RotatedRect {
-    /// Centre `(x, y)`.
     pub center: FPoint,
-    /// `(width, height)`.
     pub size: FPoint,
-    /// Angle in degrees.
     pub angle: f32,
 }
 
-/// `rotatingCalipers(..., CALIPERS_MINAREARECT)` of OpenCV; returns the corner and
-/// the two side vectors.
 fn rotating_calipers(points: &[FPoint]) -> [FPoint; 3] {
     let n = points.len();
     let mut minarea = f32::MAX;
@@ -429,7 +384,6 @@ fn rotating_calipers(points: &[FPoint]) -> [FPoint; 3] {
     let mut base_a = orientation;
     let mut base_b = 0f32;
     let mut seq = [bottom, right, top, left];
-    // buffer: leftist point, base_a, width, base_b, height, bottom point, area
     let mut best: (usize, f32, f32, f32, f32, usize) = (0, 0.0, 0.0, 0.0, 0.0, 0);
     for _ in 0..n {
         let dp = [
@@ -499,7 +453,6 @@ fn rotating_calipers(points: &[FPoint]) -> [FPoint; 3] {
     ]
 }
 
-/// `cv2.minAreaRect(points)` for integer points (a contour).
 pub fn min_area_rect(points: &[IPoint]) -> RotatedRect {
     let hull: Vec<FPoint> = convex_hull(points, true)
         .into_iter()
@@ -534,8 +487,6 @@ pub fn min_area_rect(points: &[IPoint]) -> RotatedRect {
         rect.center = hull[0];
     }
     rect.angle = (f64::from(rect.angle) * 180.0 / std::f64::consts::PI) as f32;
-    // OpenCV 5 reports angles in [-90, 0): turn by 90 degrees (swapping the sides)
-    // until the angle is in range (a point or segment at 0 degrees becomes -90).
     while rect.angle >= 0.0 {
         rect.angle -= 90.0;
         rect.size = (rect.size.1, rect.size.0);
@@ -547,7 +498,6 @@ pub fn min_area_rect(points: &[IPoint]) -> RotatedRect {
     rect
 }
 
-/// `cv2.boxPoints(rect)`: the four corners.
 pub fn box_points(rect: &RotatedRect) -> [FPoint; 4] {
     let angle = f64::from(rect.angle) * std::f64::consts::PI / 180.0;
     let b = angle.cos() as f32 * 0.5;
@@ -560,10 +510,6 @@ pub fn box_points(rect: &RotatedRect) -> [FPoint; 4] {
     let p3 = (2.0 * cx - p1.0, 2.0 * cy - p1.1);
     [p0, p1, p2, p3]
 }
-
-// ---------------------------------------------------------------------------------
-// fillPoly (one polygon, colour 1) for the box score
-// ---------------------------------------------------------------------------------
 
 const XY_SHIFT: u32 = 16;
 const XY_ONE: i64 = 1 << XY_SHIFT;
@@ -829,11 +775,6 @@ fn fill_edge_collection(mask: &mut [u8], width: usize, height: usize, mut edges:
     }
 }
 
-// ---------------------------------------------------------------------------------
-// unclip: shapely area/length + pyclipper (Clipper 6.4.2) round offset
-// ---------------------------------------------------------------------------------
-
-/// Signed area of a closed ring as GEOS `Area::ofRingSigned` (shapely).
 fn geos_ring_area(ring: &[(f64, f64)]) -> f64 {
     let n = ring.len();
     if n < 3 {
@@ -854,7 +795,6 @@ fn geos_ring_area(ring: &[(f64, f64)]) -> f64 {
     sum / 2.0
 }
 
-/// Length of a line as GEOS `Length::ofLine`.
 fn geos_length(line: &[(f64, f64)]) -> f64 {
     let mut len = 0.0;
     for w in line.windows(2) {
@@ -865,7 +805,6 @@ fn geos_length(line: &[(f64, f64)]) -> f64 {
     len
 }
 
-/// The unclip distance of rapidocr: `Polygon(box).area * ratio / Polygon(box).length`.
 pub fn unclip_distance(points: &[FPoint], ratio: f64) -> f64 {
     let mut ring: Vec<(f64, f64)> = points
         .iter()
@@ -875,7 +814,6 @@ pub fn unclip_distance(points: &[FPoint], ratio: f64) -> f64 {
     geos_ring_area(&ring).abs() * ratio / geos_length(&ring)
 }
 
-/// Clipper's `Round` (half away from zero) to an integer coordinate.
 fn clipper_round(v: f64) -> i64 {
     if v < 0.0 {
         (v - 0.5) as i64
@@ -910,16 +848,8 @@ fn unit_normal(p1: (i64, i64), p2: (i64, i64)) -> (f64, f64) {
     (dy, -dx)
 }
 
-/// `pyclipper.PyclipperOffset` with `JT_ROUND`, `ET_CLOSEDPOLYGON`, default arc
-/// tolerance 0.25, on one closed path whose float coordinates pyclipper truncates to
-/// integers; `Execute(delta)` for `delta > 0`.
-///
-/// The union pass Clipper runs on the result is not reproduced: for the convex
-/// polygons offset here it only drops duplicate and collinear vertices, which do not
-/// change the convex hull that `minAreaRect` uses next.
 pub fn offset_round(path: &[FPoint], delta: f64) -> Vec<IPoint> {
     let src: Vec<(i64, i64)> = path.iter().map(|&(x, y)| (x as i64, y as i64)).collect();
-    // AddPath: strip duplicates (closing ones first) and find the lowest point.
     let mut high = src.len() as isize - 1;
     if high < 0 {
         return Vec::new();
@@ -928,8 +858,6 @@ pub fn offset_round(path: &[FPoint], delta: f64) -> Vec<IPoint> {
         high -= 1;
     }
     let mut contour = vec![src[0]];
-    // (Clipper also records the lowest point; with one path it only matters for
-    // the orientation fix below, which uses the signed area directly.)
     let mut j = 0usize;
     for &p in &src[1..=high as usize] {
         if contour[j] != p {
@@ -940,11 +868,9 @@ pub fn offset_round(path: &[FPoint], delta: f64) -> Vec<IPoint> {
     if j < 2 {
         return Vec::new();
     }
-    // FixOrientations: the (only) path must have a positive area.
     if clipper_area(&contour) < 0.0 {
         contour.reverse();
     }
-    // DoOffset
     const ARC_TOLERANCE: f64 = 0.25;
     let y = if ARC_TOLERANCE > delta.abs() * ARC_TOLERANCE {
         delta.abs() * ARC_TOLERANCE
@@ -995,7 +921,6 @@ pub fn offset_round(path: &[FPoint], delta: f64) -> Vec<IPoint> {
                 dest.push(contour[j]);
                 dest.push(off(contour[j], nj));
             } else {
-                // DoRound
                 let a = sin_a.atan2(nk.0 * nj.0 + nk.1 * nj.1);
                 let n_steps = (clipper_round(steps_per_rad * a.abs()) as i32).max(1);
                 let (mut x, mut yv) = nk;
@@ -1018,11 +943,6 @@ pub fn offset_round(path: &[FPoint], delta: f64) -> Vec<IPoint> {
         .collect()
 }
 
-// ---------------------------------------------------------------------------------
-// getPerspectiveTransform, warpPerspective (INTER_CUBIC, BORDER_REPLICATE)
-// ---------------------------------------------------------------------------------
-
-/// `cv2.getPerspectiveTransform(src, dst)` (DECOMP_LU) as a row-major 3x3 matrix.
 pub fn perspective_transform(src: &[FPoint; 4], dst: &[FPoint; 4]) -> Option<[f64; 9]> {
     let mut a = [[0f64; 8]; 8];
     let mut b = [0f64; 8];
@@ -1044,7 +964,6 @@ pub fn perspective_transform(src: &[FPoint; 4], dst: &[FPoint; 4]) -> Option<[f6
     Some([b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7], 1.0])
 }
 
-/// OpenCV `LUImpl` (Gaussian elimination with partial pivoting), solving in place.
 fn lu_solve(a: &mut [[f64; 8]; 8], b: &mut [f64; 8]) -> Option<()> {
     let m = 8;
     let eps = f64::EPSILON * 100.0;
@@ -1081,7 +1000,6 @@ fn lu_solve(a: &mut [[f64; 8]; 8], b: &mut [f64; 8]) -> Option<()> {
     Some(())
 }
 
-/// `cv::invert` of a 3x3 matrix (DECOMP_LU closed form).
 fn invert3(m: &[f64; 9]) -> [f64; 9] {
     let s = |r: usize, c: usize| m[r * 3 + c];
     let det = s(0, 0) * (s(1, 1) * s(2, 2) - s(1, 2) * s(2, 1))
@@ -1104,7 +1022,6 @@ fn invert3(m: &[f64; 9]) -> [f64; 9] {
     ]
 }
 
-/// Bicubic weights of OpenCV (`A = -0.75`) for the fraction `x`, in `f32`.
 fn cubic_coeffs(x: f32) -> [f32; 4] {
     const A: f32 = -0.75;
     let c0 = ((A * (x + 1.0) - 5.0 * A) * (x + 1.0) + 8.0 * A) * (x + 1.0) - 4.0 * A;
@@ -1114,12 +1031,6 @@ fn cubic_coeffs(x: f32) -> [f32; 4] {
     [c0, c1, c2, c3]
 }
 
-/// `cv2.warpPerspective(image, M, (width, height), flags=cv2.INTER_CUBIC,
-/// borderMode=cv2.BORDER_REPLICATE)` where `M` maps source to destination.
-///
-/// OpenCV 5 samples at continuous coordinates (no 1/32 fixed-point table): the
-/// source position is computed in `f64`, its fraction narrowed to `f32`, and the
-/// 4x4 bicubic sum is taken in `f32` (rows first) and rounded half to even.
 pub fn warp_perspective_cubic(image: &Image, m: &[f64; 9], width: u32, height: u32) -> Image {
     let inv = invert3(m);
     let (dw, dh) = (width as usize, height as usize);
@@ -1164,16 +1075,10 @@ pub fn warp_perspective_cubic(image: &Image, m: &[f64; 9], width: u32, height: u
     }
 }
 
-// ---------------------------------------------------------------------------------
-// rapidocr helpers built on the above
-// ---------------------------------------------------------------------------------
-
-/// `get_mini_boxes`: corners of the min-area rectangle ordered as rapidocr does,
-/// and its shorter side.
 pub fn mini_box(points: &[IPoint]) -> ([FPoint; 4], f32) {
     let rect = min_area_rect(points);
     let mut pts = box_points(&rect).to_vec();
-    pts.sort_by(|a, b| a.0.total_cmp(&b.0)); // Python `sorted` is stable
+    pts.sort_by(|a, b| a.0.total_cmp(&b.0));
     let (i1, i4) = if pts[1].1 > pts[0].1 { (0, 1) } else { (1, 0) };
     let (i2, i3) = if pts[3].1 > pts[2].1 { (2, 3) } else { (3, 2) };
     (
@@ -1182,14 +1087,11 @@ pub fn mini_box(points: &[IPoint]) -> ([FPoint; 4], f32) {
     )
 }
 
-/// `np.linalg.norm` of the float32 difference `a - b`.
 pub fn norm32(a: FPoint, b: FPoint) -> f32 {
     let (dx, dy) = (a.0 - b.0, a.1 - b.1);
     (dx * dx + dy * dy).sqrt()
 }
 
-/// `get_rotate_crop_image`: the perspective crop of one box (bicubic, replicated
-/// border), turned 90 degrees counter-clockwise when it is tall.
 pub fn rotate_crop_image(image: &Image, quad: &[FPoint; 4]) -> Option<Image> {
     let w = norm32(quad[0], quad[1]).max(norm32(quad[2], quad[3])) as u32;
     let h = norm32(quad[0], quad[3]).max(norm32(quad[1], quad[2])) as u32;
@@ -1207,7 +1109,6 @@ pub fn rotate_crop_image(image: &Image, quad: &[FPoint; 4]) -> Option<Image> {
     }
 }
 
-/// `np.rot90`: 90 degrees counter-clockwise.
 fn rot90(image: &Image) -> Image {
     let (w, h) = (image.width as usize, image.height as usize);
     let mut data = Vec::with_capacity(w * h * 3);

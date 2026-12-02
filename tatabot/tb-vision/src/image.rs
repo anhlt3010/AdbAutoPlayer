@@ -1,18 +1,12 @@
-//! Owned BGR8 images (the layout of the Python bot's OpenCV arrays).
-
 use std::fmt;
 
 use ::image::DynamicImage;
 use tb_core::{BoxRegion, Result, TbError};
 
-/// An owned 8-bit BGR image, rows top to bottom, no padding.
 #[derive(Clone, PartialEq, Eq)]
 pub struct Image {
-    /// Width in pixels.
     pub width: u32,
-    /// Height in pixels.
     pub height: u32,
-    /// `width * height * 3` bytes, B, G, R per pixel.
     pub data: Vec<u8>,
 }
 
@@ -23,11 +17,6 @@ impl fmt::Debug for Image {
 }
 
 impl Image {
-    /// Wraps a BGR8 buffer.
-    ///
-    /// # Errors
-    ///
-    /// [`TbError::Image`] when the buffer length is not `width * height * 3`.
     pub fn new(width: u32, height: u32, data: Vec<u8>) -> Result<Self> {
         let expected = width as usize * height as usize * 3;
         if data.len() != expected {
@@ -43,13 +32,6 @@ impl Image {
         })
     }
 
-    /// Decodes a PNG as `cv2.imdecode(..., cv2.IMREAD_COLOR)` does: alpha is
-    /// dropped (not blended), grey is copied to the three channels and 16-bit
-    /// samples keep their high byte (libpng `strip_16`).
-    ///
-    /// # Errors
-    ///
-    /// [`TbError::Image`] when the bytes are not a decodable PNG.
     pub fn from_png(bytes: &[u8]) -> Result<Self> {
         let decoded = ::image::load_from_memory_with_format(bytes, ::image::ImageFormat::Png)
             .map_err(|e| TbError::Image(format!("cannot decode PNG: {e}")))?;
@@ -109,11 +91,6 @@ impl Image {
         Self::new(width, height, data)
     }
 
-    /// Copies `region` out of the image.
-    ///
-    /// # Errors
-    ///
-    /// [`TbError::InvalidInput`] when the region is empty or not fully inside the image.
     pub fn crop(&self, region: BoxRegion) -> Result<Self> {
         let BoxRegion {
             top_left,
@@ -147,9 +124,6 @@ impl Image {
         Self::new(width as u32, height as u32, data)
     }
 
-    /// Grey levels as `cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)` of OpenCV 5.0 (the
-    /// bot's `Color.to_grayscale`): `(3735 B + 19235 G + 9798 R + 2^14) >> 15`,
-    /// verified against cv2 over all 2^24 colours.
     pub fn to_gray(&self) -> Vec<u8> {
         self.data
             .as_chunks::<3>()

@@ -1,12 +1,3 @@
-//! OCR for Tatabot: a Rust port of the Python bot's `RapidOCRBackend` (rapidocr with
-//! its default config: PP-OCRv6 small detection and recognition, PP-OCRv4 mobile
-//! angle classifier) on ONNX Runtime (CPU).
-//!
-//! The pipeline reproduces rapidocr's pre- and post-processing exactly (see
-//! [`cv`] for the OpenCV / pyclipper ports) so the text equals the Python bot's.
-//! The models are not in git: `python tatabot/scripts/fetch_ocr_models.py` copies
-//! them from the repo venv into `tb-ocr/models/`.
-
 mod cls;
 pub mod cv;
 mod det;
@@ -21,42 +12,28 @@ use ort::value::Tensor;
 use tb_core::{Result, TbError};
 use tb_vision::{resize_bilinear, Image};
 
-/// Detection model file name.
 pub const DET_MODEL: &str = "PP-OCRv6_det_small.onnx";
-/// Angle classifier model file name.
 pub const CLS_MODEL: &str = "ch_ppocr_mobile_v2.0_cls_mobile.onnx";
-/// Recognition model file name (its character set is in the ONNX metadata).
 pub const REC_MODEL: &str = "PP-OCRv6_rec_small.onnx";
-/// The ONNX Runtime library, loaded from the models folder (the onnxruntime 1.28
-/// build of the Python bot's venv).
 #[cfg(windows)]
 pub const RUNTIME_LIBRARY: &str = "onnxruntime.dll";
-/// The ONNX Runtime library, loaded from the models folder.
 #[cfg(target_os = "macos")]
 pub const RUNTIME_LIBRARY: &str = "libonnxruntime.dylib";
-/// The ONNX Runtime library, loaded from the models folder.
 #[cfg(all(unix, not(target_os = "macos")))]
 pub const RUNTIME_LIBRARY: &str = "libonnxruntime.so";
-/// Every file the engine needs in its models folder.
 pub const MODEL_FILES: [&str; 4] = [DET_MODEL, CLS_MODEL, REC_MODEL, RUNTIME_LIBRARY];
 
-/// `Global.text_score`: recognised lines below it are dropped.
 const TEXT_SCORE: f64 = 0.5;
-/// `Global.min_side_len` / `max_side_len` of the input pre-resize.
 const MIN_SIDE_LEN: u32 = 30;
 const MAX_SIDE_LEN: u32 = 2000;
-/// `Global.min_height` / `width_height_ratio` of the vertical padding.
 const MIN_HEIGHT: u32 = 30;
 const WIDTH_HEIGHT_RATIO: u32 = 8;
 
 struct Recognizer {
     session: Session,
-    /// CTC classes: blank, the model's characters, space.
     chars: Vec<String>,
 }
 
-/// The OCR engine. Model sessions are created on first use; an engine is meant for
-/// one task at a time (calls are serialised internally).
 pub struct OcrEngine {
     models_dir: PathBuf,
     det: OnceLock<Mutex<Session>>,
@@ -81,8 +58,6 @@ fn poisoned<T>(_: T) -> TbError {
     TbError::Ocr("an earlier OCR call panicked".into())
 }
 
-/// The process-wide ONNX Runtime environment; the first call loads the runtime
-/// library of `models_dir` (later engines share it).
 fn environment(models_dir: &Path) -> Result<&'static ort::environment::Environment> {
     static ENV: OnceLock<ort::environment::Environment> = OnceLock::new();
     static INIT: Mutex<()> = Mutex::new(());
@@ -99,7 +74,6 @@ fn environment(models_dir: &Path) -> Result<&'static ort::environment::Environme
     Ok(ENV.get_or_init(|| env))
 }
 
-/// A session with rapidocr's options: all graph optimisations, no CPU memory arena.
 fn load_session(models_dir: &Path, model: &str) -> Result<Session> {
     let path = models_dir.join(model);
     let fail =
@@ -114,7 +88,6 @@ fn load_session(models_dir: &Path, model: &str) -> Result<Session> {
     builder.commit_from_file(&path).map_err(|e| fail(&e))
 }
 
-/// Gets a lazily created value, creating it with `init` on first use.
 fn lazy<T>(cell: &OnceLock<Mutex<T>>, init: impl FnOnce() -> Result<T>) -> Result<&Mutex<T>> {
     if let Some(v) = cell.get() {
         return Ok(v);
@@ -123,7 +96,6 @@ fn lazy<T>(cell: &OnceLock<Mutex<T>>, init: impl FnOnce() -> Result<T>) -> Resul
     Ok(cell.get_or_init(|| Mutex::new(value)))
 }
 
-/// Runs a one-input, one-output float model; returns the output shape and values.
 fn run(session: &mut Session, shape: [usize; 4], data: Vec<f32>) -> Result<(Vec<usize>, Vec<f32>)> {
     let input = Tensor::from_array((shape, data)).map_err(ocr_err)?;
     let outputs = session.run(ort::inputs![input]).map_err(ocr_err)?;
@@ -132,18 +104,14 @@ fn run(session: &mut Session, shape: [usize; 4], data: Vec<f32>) -> Result<(Vec<
     Ok((dims, values.to_vec()))
 }
 
-/// Python `str.isspace` for one character.
 fn is_py_space(c: char) -> bool {
     c.is_whitespace() || ('\u{1c}'..='\u{1f}').contains(&c)
 }
 
-/// Python `str.strip()`.
 fn py_strip(s: &str) -> &str {
     s.trim_matches(is_py_space)
 }
 
-/// Python `str.splitlines()` (how rapidocr splits the rec model's `character`
-/// metadata).
 fn py_splitlines(s: &str) -> Vec<String> {
     let mut lines = Vec::new();
     let mut cur = String::new();
@@ -167,7 +135,6 @@ fn py_splitlines(s: &str) -> Vec<String> {
     lines
 }
 
-/// `reduce_max_side` / `increase_min_side` of rapidocr.
 fn rescale_side(img: &Image, side: u32, grow: bool) -> Image {
     let (w, h) = (f64::from(img.width), f64::from(img.height));
     let by_height = if grow {
@@ -188,7 +155,6 @@ fn rescale_side(img: &Image, side: u32, grow: bool) -> Image {
     resize_bilinear(img, rw as u32, rh as u32)
 }
 
-/// `resize_image_within_bounds(img, 30, 2000)` of rapidocr.
 fn bound_size(image: &Image) -> Image {
     let mut img = image.clone();
     if img.width.max(img.height) > MAX_SIDE_LEN {
@@ -200,7 +166,6 @@ fn bound_size(image: &Image) -> Image {
     img
 }
 
-/// `apply_vertical_padding`: black rows above and below short or very wide images.
 fn vertical_padding(image: &Image) -> Image {
     let (w, h) = (image.width, image.height);
     let too_wide = f64::from(w) / f64::from(h) > f64::from(WIDTH_HEIGHT_RATIO);
@@ -220,9 +185,6 @@ fn vertical_padding(image: &Image) -> Image {
     }
 }
 
-/// Order of `np.argsort` on the width/height ratios. Stable here; NumPy's SIMD sort
-/// may order equal ratios differently, which changes nothing because a batch's
-/// padding depends only on its largest ratio.
 fn ratio_order(images: &[Image]) -> Vec<usize> {
     let ratios: Vec<f64> = images
         .iter()
@@ -234,11 +196,6 @@ fn ratio_order(images: &[Image]) -> Vec<usize> {
 }
 
 impl OcrEngine {
-    /// Prepares an engine for the models in `models_dir` (no model is loaded yet).
-    ///
-    /// # Errors
-    ///
-    /// [`TbError::Ocr`] when a model file is missing.
     pub fn new(models_dir: &Path) -> Result<Self> {
         for name in MODEL_FILES {
             let path = models_dir.join(name);
@@ -257,7 +214,6 @@ impl OcrEngine {
         })
     }
 
-    /// Number of model sessions created so far (0 to 3).
     pub fn loaded_sessions(&self) -> usize {
         usize::from(self.det.get().is_some())
             + usize::from(self.cls.get().is_some())
@@ -287,12 +243,6 @@ impl OcrEngine {
         })
     }
 
-    /// All text of `image` as `RapidOCRBackend.extract_text`: detected lines in
-    /// reading order joined with a space and stripped; `""` when nothing is found.
-    ///
-    /// # Errors
-    ///
-    /// [`TbError::Ocr`] when a model cannot be loaded or run.
     pub fn extract_text(&self, image: &Image) -> Result<String> {
         if image.width == 0 || image.height == 0 {
             return Err(TbError::InvalidInput(format!(
@@ -304,7 +254,6 @@ impl OcrEngine {
         Ok(py_strip(&lines.join(" ")).to_string())
     }
 
-    /// The recognised lines that pass rapidocr's filters (non-blank, score >= 0.5).
     fn read_lines(&self, image: &Image) -> Result<Vec<String>> {
         let img = vertical_padding(&bound_size(image));
         let Some((dw, dh)) = det::input_size(img.width, img.height) else {
@@ -334,7 +283,6 @@ impl OcrEngine {
             .collect())
     }
 
-    /// `TextClassifier`: turns crops read as upside down by 180 degrees.
     fn classify(&self, crops: &mut [Image]) -> Result<()> {
         let mut session = self.cls()?.lock().map_err(poisoned)?;
         let order = ratio_order(crops);
@@ -354,7 +302,6 @@ impl OcrEngine {
                         best = k;
                     }
                 }
-                // label_list ["0", "180"]
                 if best == 1 && p[best] > cls::THRESH {
                     crops[i] = cls::rotate_180(&crops[i]);
                 }
@@ -363,7 +310,6 @@ impl OcrEngine {
         Ok(())
     }
 
-    /// `TextRecognizer`: text and score of every crop, in input order.
     fn recognize(&self, crops: &[Image]) -> Result<Vec<(String, f64)>> {
         let mut rec = self.rec()?.lock().map_err(poisoned)?;
         let Recognizer { session, chars } = &mut *rec;
@@ -390,12 +336,6 @@ impl OcrEngine {
         Ok(results)
     }
 
-    /// One text line without detection (`use_det=False, use_cls=False`), as
-    /// `RapidOCRBackend.recognize_line`: the stripped text, `""` on failure.
-    ///
-    /// # Errors
-    ///
-    /// [`TbError::Ocr`] when the recognition model cannot be loaded.
     pub fn recognize_line(&self, image: &Image) -> Result<String> {
         if image.width == 0 || image.height == 0 {
             return Ok(String::new());

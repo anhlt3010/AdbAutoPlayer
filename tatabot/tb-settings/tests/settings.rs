@@ -70,7 +70,6 @@ fn out_of_range_is_rejected_with_field_name() {
     );
     let e = AdbSettings::from_toml_str("[device]\nstreaming_fps = 61\n").unwrap_err();
     assert!(e.to_string().contains("device.streaming_fps"), "{e}");
-    // boundaries are inclusive
     assert!(CocSettings::from_toml_str("[rally]\npoll_seconds = 60\n").is_ok());
     assert!(CocSettings::from_toml_str("[rally]\npoll_seconds = 1\n").is_ok());
 }
@@ -85,7 +84,6 @@ fn resolve<'a>(root: &'a Value, node: &'a Value) -> &'a Value {
     }
 }
 
-/// Leaf properties as (dotted path, leaf node, group node).
 fn leaves(schema: &Value) -> Vec<(String, Value, Value)> {
     let mut out = Vec::new();
     for (group, gnode) in schema["properties"].as_object().unwrap() {
@@ -254,8 +252,6 @@ fn string_for_int_field_is_a_parse_error_naming_the_field() {
 
 #[test]
 fn float_for_int_field_is_rejected_unlike_pydantic_lax_mode() {
-    // Pydantic lax mode accepts 2.0 for an int field; serde does not. The app
-    // writes integers for these fields, so the difference is documented here.
     for v in ["2.5", "2.0"] {
         let text = format!("[rally]\npoll_seconds = {v}\n");
         assert_eq!(parse_field(&text).as_deref(), Some("rally.poll_seconds"));
@@ -292,13 +288,11 @@ fn malformed_toml_is_a_parse_error_not_defaults() {
             "{text:?}"
         );
     }
-    // a syntax error on a line without a key names no field
     assert_eq!(parse_field("[rally\npoll_seconds = 2\n"), None);
 }
 
 #[test]
 fn every_int_field_is_rejected_just_outside_and_accepted_at_its_bounds() {
-    // (section, key, min, max)
     let ints = [
         ("auto_battle", "poll_interval_seconds", 1, 60),
         ("auto_battle", "startup_wait_seconds", 5, 300),
@@ -325,7 +319,6 @@ fn every_int_field_is_rejected_just_outside_and_accepted_at_its_bounds() {
         );
         for bad in [min - 1, max + 1] {
             let err = CocSettings::from_toml_str(&toml(bad)).unwrap_err();
-            // below zero an unsigned field fails at parse; both name the field
             assert!(
                 err.to_string().contains(&format!("{sec}.{key}")),
                 "{sec}.{key} = {bad}: {err}"
@@ -392,7 +385,6 @@ fn save_rejects_invalid_settings_and_writes_nothing() {
     assert_eq!(fs::read_to_string(&coc_path).unwrap(), before);
     assert_eq!(fs::read_dir(tmp.path().join("0")).unwrap().count(), 2);
 
-    // invalid ADB settings are rejected before the (valid) CoC file is touched
     let mut q = store.load(0).unwrap();
     q.coc.rally.poll_seconds = 9;
     q.adb.device.streaming_fps = 0;
@@ -400,7 +392,6 @@ fn save_rejects_invalid_settings_and_writes_nothing() {
     assert!(e.contains("device.streaming_fps"), "{e}");
     assert_eq!(fs::read_to_string(&coc_path).unwrap(), before);
 
-    // a profile that was never loaded gets no directory
     assert!(store.save(5, &p).is_err());
     assert!(!tmp.path().join("5").exists());
 }
@@ -418,7 +409,6 @@ fn floats_and_strings_round_trip_through_save_and_load() {
     p.adb.wireless_debugging.pairing_code = "123456".into();
     store.save(0, &p).unwrap();
     assert_eq!(store.load(0).unwrap(), p);
-    // and the extreme float bounds
     p.coc.auto_battle.tray_settle_poll_seconds = 5.0;
     p.coc.fishing_contest.tap_lead_seconds = 0.0;
     store.save(0, &p).unwrap();

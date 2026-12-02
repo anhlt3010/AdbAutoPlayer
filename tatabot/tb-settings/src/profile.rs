@@ -1,6 +1,3 @@
-//! Per-profile storage: `{config_dir}/{profile}/ClashOfCritters.toml` and `ADB.toml`,
-//! the layout the Rust app writes today.
-
 use crate::{AdbSettings, CocSettings, Result, SettingsError};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -10,14 +7,12 @@ const ADB_FILE: &str = "ADB.toml";
 const COC_TEMPLATE: &str = include_str!("../defaults/ClashOfCritters.toml");
 const ADB_TEMPLATE: &str = include_str!("../defaults/ADB.toml");
 
-/// All settings of one profile.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct ProfileSettings {
     pub coc: CocSettings,
     pub adb: AdbSettings,
 }
 
-/// Reads and writes profile settings below an app config directory.
 #[derive(Debug, Clone)]
 pub struct ProfileStore {
     config_dir: PathBuf,
@@ -47,8 +42,6 @@ impl ProfileStore {
         self.config_dir.join(profile.to_string())
     }
 
-    /// Load a profile. Missing files are seeded from the bundled templates;
-    /// existing files are never overwritten.
     pub fn load(&self, profile: u32) -> Result<ProfileSettings> {
         let dir = self.profile_dir(profile);
         fs::create_dir_all(&dir).map_err(io(&dir))?;
@@ -66,7 +59,6 @@ impl ProfileStore {
         })
     }
 
-    /// Validate and write both files of a profile.
     pub fn save(&self, profile: u32, settings: &ProfileSettings) -> Result<()> {
         settings.coc.validate()?;
         settings.adb.validate()?;
@@ -76,12 +68,10 @@ impl ProfileStore {
         write_atomic(&dir.join(ADB_FILE), &toml::to_string_pretty(&settings.adb)?)
     }
 
-    /// JSON Schema of the Clash of Critters settings form.
     pub fn schema(&self) -> serde_json::Value {
         serde_json::to_value(schemars::schema_for!(CocSettings)).expect("schema is valid json")
     }
 
-    /// JSON Schema of the ADB settings form.
     pub fn adb_schema(&self) -> serde_json::Value {
         serde_json::to_value(schemars::schema_for!(AdbSettings)).expect("schema is valid json")
     }

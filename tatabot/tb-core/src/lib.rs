@@ -1,5 +1,3 @@
-//! Core types shared by the Tatabot crates.
-
 mod confidence;
 mod error;
 mod geometry;

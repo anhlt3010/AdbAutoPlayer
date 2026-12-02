@@ -1,11 +1,7 @@
-//! Clash of Critters settings. Titles, descriptions, defaults and ranges are
-//! copied from `games/clash_of_critters/settings.py`.
-
 use crate::{check_float, check_int, Result};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-/// Settings for the Tự Động Chiến Đấu task.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(default)]
 pub struct AutoBattle {
@@ -90,7 +86,6 @@ impl AutoBattle {
     }
 }
 
-/// Settings for the Phiêu Lưu Cổ Vật task.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(default)]
 pub struct ArtifactAdventure {
@@ -127,7 +122,6 @@ impl ArtifactAdventure {
     }
 }
 
-/// Settings for the Cuộc Thi Câu Cá task.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(default)]
 pub struct FishingContest {
@@ -158,7 +152,6 @@ impl FishingContest {
     }
 }
 
-/// Settings for the Tự Động Tổng Tấn Công task.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(default)]
 pub struct Rally {
@@ -229,7 +222,6 @@ impl Rally {
     }
 }
 
-/// Clash of Critters Settings model.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(default)]
 pub struct CocSettings {
@@ -244,15 +236,12 @@ pub struct CocSettings {
 }
 
 impl CocSettings {
-    /// Parse TOML text. Missing keys take defaults, unknown keys are ignored
-    /// (pydantic `extra="ignore"`), out-of-range values name the field.
     pub fn from_toml_str(text: &str) -> Result<Self> {
         let s: Self = crate::parse_toml(text)?;
         s.validate()?;
         Ok(s)
     }
 
-    /// Check every field against its range.
     pub fn validate(&self) -> Result<()> {
         self.auto_battle.validate()?;
         self.artifact_adventure.validate()?;

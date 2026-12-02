@@ -58,11 +58,11 @@ PARSE_STAGE_INPUTS = [
     "99-999",
     " 15-50 ",
     "Stage 15-50!",
-    "15" + EN_DASH + "50",  # not accepted by the pattern
+    "15" + EN_DASH + "50",
     "15" + MINUS_SIGN + "50",
     "1550",
-    "115-50",  # three digits glued to the chapter
-    "15-5O",  # letter O glued to the number
+    "115-50",
+    "15-5O",
     "15-5000",
     "15-50x",
     "a15-50",
@@ -157,15 +157,15 @@ SOURCE_FILES = {
     "15-50": _file(_A, _B),
     "15-51": {"formations": [], "shared_with": "15-49"},
     "15-52": {"formations": [], "shared_with": "15-57 " + EN_DASH + " 15-59"},
-    "15-53": {"formations": [], "shared_with": "15-52"},  # loop: gives up
-    "15-54": {"formations": [], "shared_with": "15-54"},  # itself
+    "15-53": {"formations": [], "shared_with": "15-52"},
+    "15-54": {"formations": [], "shared_with": "15-54"},
     "15-55": {"formations": []},
     "15-56": {
         "formations": [
-            {"units": [dict(_A[0], row=9)]},  # outside the field: skipped
-            {"units": []},  # empty: skipped
-            {"units": [{"row": 1}]},  # a key missing: skipped
-            {"units": _B, "level": "x"},  # level not an int -> None
+            {"units": [dict(_A[0], row=9)]},
+            {"units": []},
+            {"units": [{"row": 1}]},
+            {"units": _B, "level": "x"},
         ]
     },
     "15-57": {"formations": [], "shared_with": "15-58"},
@@ -452,7 +452,7 @@ def layout_cases(manifest: dict) -> list[dict]:
                 "DOJO_LAYOUT": _layout_json(battle_layout.DOJO_LAYOUT),
                 "STAGE_LABEL_BOX": battle_layout.STAGE_LABEL_BOX,
                 "COUNTER_BOX": battle_layout.COUNTER_BOX,
-                "VIEW_STAGE_BOX": None,  # filled below
+                "VIEW_STAGE_BOX": None,
                 "ELEMENT_FILTER_POINTS": {
                     k: _point(v) for k, v in battle_layout.ELEMENT_FILTER_POINTS.items()
                 },

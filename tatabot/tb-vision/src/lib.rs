@@ -1,5 +1,3 @@
-//! Images and template matching for Tatabot (pure Rust, no OpenCV).
-
 mod image;
 mod resize;
 mod template;

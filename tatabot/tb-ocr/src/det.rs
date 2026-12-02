@@ -1,12 +1,7 @@
-//! Text detection of rapidocr (`ch_ppocr_det`): `DetPreProcess` (limit type `min`,
-//! side 736) and `DBPostProcess` (thresh 0.3, box_thresh 0.5, unclip 1.6, 2x2
-//! dilation, fast box score, max 1000 candidates).
-
 use tb_vision::{resize_bilinear, Image};
 
 use crate::cv::{self, FPoint, IPoint};
 
-/// `Det.limit_side_len` of rapidocr's config.
 pub const LIMIT_SIDE_LEN: u32 = 736;
 const THRESH: f32 = 0.3;
 const BOX_THRESH: f64 = 0.5;
@@ -15,13 +10,10 @@ const UNCLIP_RATIO: f64 = 1.6;
 const MIN_SIZE: f32 = 3.0;
 const BOX_SORT_Y_THRESHOLD: f32 = 10.0;
 
-/// Python's `round()` of a float to an integer (half to even).
 fn py_round(v: f64) -> i64 {
     v.round_ties_even() as i64
 }
 
-/// `DetPreProcess.resize` (limit type `min`): the network input size, a multiple of
-/// 32 per side, or `None` when a side would be 0.
 pub fn input_size(width: u32, height: u32) -> Option<(u32, u32)> {
     let (w, h) = (f64::from(width), f64::from(height));
     let limit = f64::from(LIMIT_SIDE_LEN);
@@ -44,8 +36,6 @@ pub fn input_size(width: u32, height: u32) -> Option<(u32, u32)> {
     Some((resize_w as u32, resize_h as u32))
 }
 
-/// The detector input: resized image normalised to `(x / 255 - 0.5) / 0.5`, CHW, in
-/// BGR channel order (rapidocr feeds the OpenCV image as is).
 pub fn preprocess(image: &Image, width: u32, height: u32) -> Vec<f32> {
     let resized = resize_bilinear(image, width, height);
     let plane = width as usize * height as usize;
@@ -53,7 +43,6 @@ pub fn preprocess(image: &Image, width: u32, height: u32) -> Vec<f32> {
     let scale = (1.0f64 / 255.0) as f32;
     for (i, px) in resized.data.as_chunks::<3>().0.iter().enumerate() {
         for c in 0..3 {
-            // float32 * weak scalar, then float64 mean/std arrays, then float32
             let v = f32::from(px[c]) * scale;
             out[c * plane + i] = ((f64::from(v) - 0.5) / 0.5) as f32;
         }
@@ -61,14 +50,9 @@ pub fn preprocess(image: &Image, width: u32, height: u32) -> Vec<f32> {
     out
 }
 
-/// A detected text quadrilateral `[top-left, top-right, bottom-right, bottom-left]`
-/// in the coordinates of the detector's source image.
 pub type Quad = [FPoint; 4];
 
-/// `DBPostProcess` + `filter_det_res` + `sorted_boxes`: text boxes in the source
-/// image (`src_w x src_h`) from the probability map (`map_w x map_h`).
 pub fn postprocess(pred: &[f32], map_w: usize, map_h: usize, src_w: u32, src_h: u32) -> Vec<Quad> {
-    // segmentation = pred > thresh; 2x2 dilation (anchor at the kernel centre)
     let seg: Vec<u8> = pred.iter().map(|&p| u8::from(p > THRESH)).collect();
     let mut mask = vec![0u8; seg.len()];
     for y in 0..map_h {
@@ -127,9 +111,7 @@ pub fn postprocess(pred: &[f32], map_w: usize, map_h: usize, src_w: u32, src_h: 
     quads
 }
 
-/// `order_points_clockwise` + `clip_det_res` + the 3-pixel size filter.
 fn filter_box(points: &[IPoint; 4], img_w: u32, img_h: u32) -> Option<Quad> {
-    // np.argsort is not stable on every CPU; ties only occur for degenerate boxes.
     let mut by_x: Vec<IPoint> = points.to_vec();
     by_x.sort_by_key(|p| p.0);
     let mut left = [by_x[0], by_x[1]];
@@ -152,8 +134,6 @@ fn filter_box(points: &[IPoint; 4], img_w: u32, img_h: u32) -> Option<Quad> {
     Some(quad)
 }
 
-/// `TextDetector.sorted_boxes`: top to bottom (stable on the first point's y), lines
-/// split where consecutive y differ by 10 or more, left to right inside a line.
 fn sort_boxes(quads: &mut Vec<Quad>) {
     quads.sort_by(|a, b| a[0].1.total_cmp(&b[0].1));
     let mut line = 0u32;

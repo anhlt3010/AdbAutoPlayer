@@ -1,6 +1,3 @@
-//! Tatabot settings: typed models, range validation, JSON Schema for the
-//! Svelte forms, and per-profile TOML storage compatible with the Python app.
-
 mod adb;
 mod clash_of_critters;
 mod profile;
@@ -11,7 +8,6 @@ pub use profile::{ProfileSettings, ProfileStore};
 
 use std::path::PathBuf;
 
-/// Errors of loading, validating and saving settings.
 #[derive(Debug, thiserror::Error)]
 pub enum SettingsError {
     #[error("{field} = {value} is out of range ({min} to {max})")]
@@ -23,7 +19,6 @@ pub enum SettingsError {
     },
     #[error("cannot parse settings{}: {source}", field.as_deref().map(|f| format!(" ({f})")).unwrap_or_default())]
     Parse {
-        /// Dotted path of the offending key (`rally.poll_seconds`), when known.
         field: Option<String>,
         source: toml::de::Error,
     },
@@ -64,7 +59,6 @@ pub(crate) fn check_float(field: &str, value: f64, min: f64, max: f64) -> Result
     }
 }
 
-/// Dotted path (`section.key`) of the key the parse error points at.
 fn field_at(text: &str, error: &toml::de::Error) -> Option<String> {
     let start = error.span()?.start;
     let before = text.get(..start)?;

@@ -30,7 +30,6 @@ DEST = TATABOT / "tb-ocr" / "models"
 VENV = REPO / ".venv"
 
 _BASE = "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.9.2/onnx"
-# name -> (download URL, SHA-256), from rapidocr's default_models.yaml
 MODELS = {
     "PP-OCRv6_det_small.onnx": (
         f"{_BASE}/PP-OCRv6/det/PP-OCRv6_det_small.onnx",
@@ -53,8 +52,8 @@ RUNTIME_HINT = (
 
 
 def _site_packages() -> list[Path]:
-    dirs = [VENV / "Lib" / "site-packages"]  # Windows venv
-    dirs += sorted((VENV / "lib").glob("python3*/site-packages"))  # POSIX venv
+    dirs = [VENV / "Lib" / "site-packages"]
+    dirs += sorted((VENV / "lib").glob("python3*/site-packages"))
     return [d for d in dirs if d.is_dir()]
 
 

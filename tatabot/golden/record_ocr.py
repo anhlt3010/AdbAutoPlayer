@@ -24,7 +24,6 @@ DATA = GOLDEN / "data"
 SCREENS = DATA / "screens"
 CROPS = DATA / "crops"
 
-# kind -> (manifest key, box taken from the bot, how the bot parses the text)
 KINDS = {
     "stage_label": ("stage_label_screens", BATTLE_LAYOUT.stage_label_box),
     "view_stage": ("view_stage_screens", formation_view.VIEW_STAGE_BOX),
@@ -53,7 +52,6 @@ def record() -> list[dict]:
             image = cv2.imdecode(
                 np.fromfile(SAMPLE_DIR / screen, dtype=np.uint8), cv2.IMREAD_COLOR
             )
-            # The viewer scales any screenshot to 1080x1920 first.
             if kind == "view_stage":
                 image = formation_view._scaled(image)
             crop = image[top:bottom, left:right]

@@ -27,15 +27,12 @@ SAMPLE_DIR = REPO / "src-tauri/src-python/tests/games/clash_of_critters/data"
 DATA = GOLDEN / "data"
 SCREENS = DATA / "screens"
 
-# The default of the matcher (and of ``Game.default_threshold``).
 DEFAULT_THRESHOLD: ConfidenceValue = (
     inspect.signature(TemplateMatcher.find_template_match)
     .parameters["threshold"]
     .default
 )
-# Templates the bot searches with another threshold.
 THRESHOLD_OF = {rally.RALLY_CONFIRM_BUTTON: rally.RALLY_CONFIRM_THRESHOLD}
-# find_all_template_matches is what the bot uses for these.
 FIND_ALL = {rally.RALLY_LIST_JOIN_BUTTON}
 
 
@@ -71,7 +68,6 @@ def _run_best(base, tpl_name: str, case: dict) -> None:
     case["x"] = hit.x if hit else None
     case["y"] = hit.y if hit else None
     case["confidence"] = float(hit.confidence.value) if hit else None
-    # Best score below the threshold, to compare misses too (None if negative).
     floor = TemplateMatcher.find_template_match(
         base,
         tpl,
