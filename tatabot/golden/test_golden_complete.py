@@ -30,6 +30,7 @@ TEMPLATE_KEYS = {
     "best_confidence",
 }
 OCR_KEYS = {"id", "kind", "screenshot", "box", "crop_png", "text", "parsed"}
+FILL_ROUNDS = 5
 LOGIC_GROUPS = {
     "parse_stage",
     "plan_deployment",
@@ -135,7 +136,10 @@ def test_case_ids_are_unique(
 
 
 def test_referenced_screens_and_crops_exist(
-    templates: list[dict], ocr: list[dict], logic: dict[str, list[dict]]
+    templates: list[dict],
+    ocr: list[dict],
+    logic: dict[str, list[dict]],
+    deploy_cases: dict,
 ) -> None:
     """Referenced screens and crops exist."""
     screens = {case["screenshot"] for case in templates + ocr}
@@ -144,6 +148,10 @@ def test_referenced_screens_and_crops_exist(
         for cases in logic.values()
         for case in cases
         if "screenshot" in case
+    }
+    screens |= {
+        case["screen"]
+        for case in deploy_cases["tray_element"] + deploy_cases["dojo_labels"]
     }
     for screen in screens:
         assert (DATA / "screens" / screen).is_file(), screen
@@ -284,3 +292,29 @@ def test_quick_deploy_hosted_cases_cover_the_0_53_1_paths(quick: dict) -> None:
     assert all(not step["writes"] for step in refused)
     assert all(step["error"]["class"] == "UnsupportedBuild" for step in refused)
     assert cases["hosted_already_patched_without_state"]["final_diff"]
+
+
+@pytest.fixture(scope="module")
+def deploy_cases() -> dict:
+    """Deployment cases."""
+    return _load("deploy.json")
+
+
+def test_deploy_cases_cover_every_path(deploy_cases: dict) -> None:
+    """Fill rounds, teaching, blocking and both layouts are recorded."""
+    sequences = {case["name"]: case for case in deploy_cases["sequences"]}
+    assert sequences["teaching_timeout"]["result"]["blocked"] is True
+    assert sequences["teaching_second_pass"]["events"] == ["battle"]
+    assert sequences["dojo_teaching"]["events"] == ["dojo"]
+    fills = [
+        line
+        for line in sequences["never_registers"]["logs"]
+        if line[1].startswith("Bù quân lần")
+    ]
+    assert len(fills) == FILL_ROUNDS
+    assert {case["layout"] for case in deploy_cases["sequences"]} == {"battle", "dojo"}
+    for case in deploy_cases["tray_element"] + deploy_cases["dojo_labels"]:
+        assert (DATA / "screens" / case["screen"]).is_file()
+    elements = {case["element"] for case in deploy_cases["tray_element"]}
+    assert None in elements
+    assert len(elements) > 1

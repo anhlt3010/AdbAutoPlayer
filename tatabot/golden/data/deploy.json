@@ -1,0 +1,2191 @@
+{
+ "constants": {
+  "field_base": 10,
+  "field_step": 40,
+  "field_wrap": 200,
+  "glide_step": 7,
+  "split_y": 1180,
+  "tray_base": 5,
+  "tray_step": 10
+ },
+ "counter": [
+  {
+   "text": "hai: 1 15/15",
+   "value": 15
+  },
+  {
+   "text": "hai: 0/15",
+   "value": 0
+  },
+  {
+   "text": "Đã triển khai: 12/15",
+   "value": 12
+  },
+  {
+   "text": "0/5",
+   "value": 0
+  },
+  {
+   "text": "3 / 15 x 2/15",
+   "value": 3
+  },
+  {
+   "text": "???",
+   "value": null
+  },
+  {
+   "text": "",
+   "value": null
+  }
+ ],
+ "dojo_labels": [
+  {
+   "counter": 0,
+   "screen": "dojo_prep_cleared.png",
+   "stage": "4-2",
+   "stage_text": "4-2"
+  },
+  {
+   "counter": 0,
+   "screen": "dojo_prep_scrolled.png",
+   "stage": "4-2",
+   "stage_text": "4-2"
+  },
+  {
+   "counter": 0,
+   "screen": "prep_screen_cleared.png",
+   "stage": null,
+   "stage_text": null
+  },
+  {
+   "counter": 1,
+   "screen": "prep_screen_scrolled.png",
+   "stage": null,
+   "stage_text": null
+  },
+  {
+   "counter": 15,
+   "screen": "prep_screen_deployed.png",
+   "stage": null,
+   "stage_text": null
+  }
+ ],
+ "sequences": [
+  {
+   "captures": 45,
+   "counter_readable": true,
+   "events": [],
+   "fail_drags": [],
+   "fail_moves": [],
+   "glide": 0,
+   "inputs": [
+    [
+     "tap",
+     1000,
+     880
+    ],
+    [
+     "tap",
+     480,
+     1665
+    ],
+    [
+     "swipe",
+     400,
+     1383,
+     900,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     900,
+     1383,
+     400,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     900,
+     1383,
+     400,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     466,
+     1285,
+     540,
+     730,
+     0.6
+    ],
+    [
+     "swipe",
+     400,
+     1383,
+     900,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     110,
+     1285,
+     300,
+     490,
+     0.6
+    ],
+    [
+     "tap",
+     360,
+     1665
+    ],
+    [
+     "swipe",
+     400,
+     1383,
+     900,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     900,
+     1383,
+     400,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     288,
+     1285,
+     540,
+     610,
+     0.6
+    ],
+    [
+     "tap",
+     240,
+     1665
+    ],
+    [
+     "swipe",
+     400,
+     1383,
+     900,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     900,
+     1383,
+     400,
+     1383,
+     1.5
+    ],
+    [
+     "tap",
+     90,
+     1665
+    ]
+   ],
+   "layout": "battle",
+   "logs": [
+    [
+     "INFO",
+     "Hệ grass: nhận diện 3 tatari trong tray, có 2/2 tatari cần, đủ 2/2"
+    ],
+    [
+     "INFO",
+     "Hệ grass: đã xếp 2/2"
+    ],
+    [
+     "INFO",
+     "Hệ fire: nhận diện 1 tatari trong tray, có 1/1 tatari cần, đủ 1/1"
+    ],
+    [
+     "INFO",
+     "Hệ fire: đã xếp 1/1"
+    ],
+    [
+     "WARNING",
+     "No owned tatari for water-5-1 (row 4, col 4), leaving the cell empty."
+    ],
+    [
+     "WARNING",
+     "Hệ water: nhận diện 0 tatari trong tray, có 0/1 tatari cần, thiếu water-5-1"
+    ],
+    [
+     "INFO",
+     "Hệ water: đã xếp 0/0"
+    ],
+    [
+     "INFO",
+     "Đã xếp 3/3 quân của đội hình."
+    ]
+   ],
+   "name": "two_elements",
+   "result": {
+    "blocked": false,
+    "count": 3,
+    "needed": 3
+   },
+   "sleeps": [
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    0.5,
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "start_count": 0,
+   "stuck_clears": 0,
+   "teach_at": null,
+   "teach_wait": 180,
+   "tray": {
+    "fire": [
+     [
+      [
+       288,
+       1285,
+       "fire-3-2",
+       false
+      ]
+     ]
+    ],
+    "grass": [
+     [
+      [
+       110,
+       1285,
+       "grass-4-2",
+       false
+      ],
+      [
+       288,
+       1285,
+       "grass-2-1",
+       false
+      ]
+     ],
+     [
+      [
+       466,
+       1285,
+       "grass-3-1",
+       false
+      ]
+     ]
+    ]
+   },
+   "tray_poll": 0.5,
+   "units": [
+    [
+     "grass-4-2",
+     1,
+     1
+    ],
+    [
+     "fire-3-2",
+     2,
+     3
+    ],
+    [
+     "grass-3-1",
+     3,
+     3
+    ],
+    [
+     "water-5-1",
+     4,
+     4
+    ]
+   ],
+   "waiting": 0
+  },
+  {
+   "captures": 31,
+   "counter_readable": true,
+   "events": [],
+   "fail_drags": [
+    1,
+    2,
+    3
+   ],
+   "fail_moves": [],
+   "glide": 0,
+   "inputs": [
+    [
+     "tap",
+     1000,
+     880
+    ],
+    [
+     "tap",
+     480,
+     1665
+    ],
+    [
+     "swipe",
+     400,
+     1383,
+     900,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     900,
+     1383,
+     400,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     110,
+     1285,
+     300,
+     490,
+     0.6
+    ],
+    [
+     "swipe",
+     110,
+     1285,
+     300,
+     490,
+     0.6
+    ],
+    [
+     "tap",
+     480,
+     1665
+    ],
+    [
+     "swipe",
+     400,
+     1383,
+     900,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     900,
+     1383,
+     400,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     110,
+     1285,
+     300,
+     490,
+     0.6
+    ],
+    [
+     "swipe",
+     110,
+     1285,
+     300,
+     490,
+     0.6
+    ],
+    [
+     "tap",
+     90,
+     1665
+    ]
+   ],
+   "layout": "battle",
+   "logs": [
+    [
+     "INFO",
+     "Hệ grass: nhận diện 1 tatari trong tray, có 1/1 tatari cần, đủ 1/1"
+    ],
+    [
+     "WARNING",
+     "The drag from (110, 1285) did not register, trying again."
+    ],
+    [
+     "WARNING",
+     "The drag from (110, 1285) did not register, trying again."
+    ],
+    [
+     "WARNING",
+     "Could not place grass-4-2."
+    ],
+    [
+     "INFO",
+     "Hệ grass: đã xếp 0/1"
+    ],
+    [
+     "WARNING",
+     "Bù quân lần 1/5: còn thiếu 1 quân."
+    ],
+    [
+     "WARNING",
+     "The drag from (110, 1285) did not register, trying again."
+    ],
+    [
+     "INFO",
+     "Đã xếp 1/1 quân của đội hình."
+    ]
+   ],
+   "name": "flaky_fill",
+   "result": {
+    "blocked": false,
+    "count": 1,
+    "needed": 1
+   },
+   "sleeps": [
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    1.0,
+    0.5
+   ],
+   "start_count": 0,
+   "stuck_clears": 0,
+   "teach_at": null,
+   "teach_wait": 180,
+   "tray": {
+    "grass": [
+     [
+      [
+       110,
+       1285,
+       "grass-4-2",
+       false
+      ]
+     ]
+    ]
+   },
+   "tray_poll": 0.5,
+   "units": [
+    [
+     "grass-4-2",
+     1,
+     1
+    ]
+   ],
+   "waiting": 0
+  },
+  {
+   "captures": 87,
+   "counter_readable": true,
+   "events": [],
+   "fail_drags": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "fail_moves": [],
+   "glide": 0,
+   "inputs": [
+    [
+     "tap",
+     1000,
+     880
+    ],
+    [
+     "tap",
+     480,
+     1665
+    ],
+    [
+     "swipe",
+     400,
+     1383,
+     900,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     900,
+     1383,
+     400,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     110,
+     1285,
+     300,
+     490,
+     0.6
+    ],
+    [
+     "swipe",
+     110,
+     1285,
+     300,
+     490,
+     0.6
+    ],
+    [
+     "tap",
+     480,
+     1665
+    ],
+    [
+     "swipe",
+     400,
+     1383,
+     900,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     900,
+     1383,
+     400,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     110,
+     1285,
+     300,
+     490,
+     0.6
+    ],
+    [
+     "swipe",
+     110,
+     1285,
+     300,
+     490,
+     0.6
+    ],
+    [
+     "tap",
+     480,
+     1665
+    ],
+    [
+     "swipe",
+     400,
+     1383,
+     900,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     900,
+     1383,
+     400,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     110,
+     1285,
+     300,
+     490,
+     0.6
+    ],
+    [
+     "swipe",
+     110,
+     1285,
+     300,
+     490,
+     0.6
+    ],
+    [
+     "tap",
+     480,
+     1665
+    ],
+    [
+     "swipe",
+     400,
+     1383,
+     900,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     900,
+     1383,
+     400,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     110,
+     1285,
+     300,
+     490,
+     0.6
+    ],
+    [
+     "swipe",
+     110,
+     1285,
+     300,
+     490,
+     0.6
+    ],
+    [
+     "tap",
+     480,
+     1665
+    ],
+    [
+     "swipe",
+     400,
+     1383,
+     900,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     900,
+     1383,
+     400,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     110,
+     1285,
+     300,
+     490,
+     0.6
+    ],
+    [
+     "swipe",
+     110,
+     1285,
+     300,
+     490,
+     0.6
+    ],
+    [
+     "tap",
+     480,
+     1665
+    ],
+    [
+     "swipe",
+     400,
+     1383,
+     900,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     900,
+     1383,
+     400,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     110,
+     1285,
+     300,
+     490,
+     0.6
+    ],
+    [
+     "swipe",
+     110,
+     1285,
+     300,
+     490,
+     0.6
+    ],
+    [
+     "tap",
+     90,
+     1665
+    ]
+   ],
+   "layout": "battle",
+   "logs": [
+    [
+     "INFO",
+     "Hệ grass: nhận diện 1 tatari trong tray, có 1/1 tatari cần, đủ 1/1"
+    ],
+    [
+     "WARNING",
+     "The drag from (110, 1285) did not register, trying again."
+    ],
+    [
+     "WARNING",
+     "The drag from (110, 1285) did not register, trying again."
+    ],
+    [
+     "WARNING",
+     "Could not place grass-4-2."
+    ],
+    [
+     "INFO",
+     "Hệ grass: đã xếp 0/1"
+    ],
+    [
+     "WARNING",
+     "Bù quân lần 1/5: còn thiếu 1 quân."
+    ],
+    [
+     "WARNING",
+     "The drag from (110, 1285) did not register, trying again."
+    ],
+    [
+     "WARNING",
+     "The drag from (110, 1285) did not register, trying again."
+    ],
+    [
+     "WARNING",
+     "Could not place grass-4-2."
+    ],
+    [
+     "WARNING",
+     "Bù quân lần 2/5: còn thiếu 1 quân."
+    ],
+    [
+     "WARNING",
+     "The drag from (110, 1285) did not register, trying again."
+    ],
+    [
+     "WARNING",
+     "The drag from (110, 1285) did not register, trying again."
+    ],
+    [
+     "WARNING",
+     "Could not place grass-4-2."
+    ],
+    [
+     "WARNING",
+     "Bù quân lần 3/5: còn thiếu 1 quân."
+    ],
+    [
+     "WARNING",
+     "The drag from (110, 1285) did not register, trying again."
+    ],
+    [
+     "WARNING",
+     "The drag from (110, 1285) did not register, trying again."
+    ],
+    [
+     "WARNING",
+     "Could not place grass-4-2."
+    ],
+    [
+     "WARNING",
+     "Bù quân lần 4/5: còn thiếu 1 quân."
+    ],
+    [
+     "WARNING",
+     "The drag from (110, 1285) did not register, trying again."
+    ],
+    [
+     "WARNING",
+     "The drag from (110, 1285) did not register, trying again."
+    ],
+    [
+     "WARNING",
+     "Could not place grass-4-2."
+    ],
+    [
+     "WARNING",
+     "Bù quân lần 5/5: còn thiếu 1 quân."
+    ],
+    [
+     "WARNING",
+     "The drag from (110, 1285) did not register, trying again."
+    ],
+    [
+     "WARNING",
+     "The drag from (110, 1285) did not register, trying again."
+    ],
+    [
+     "WARNING",
+     "Could not place grass-4-2."
+    ],
+    [
+     "INFO",
+     "Đã xếp 0/1 quân của đội hình."
+    ]
+   ],
+   "name": "never_registers",
+   "result": {
+    "blocked": false,
+    "count": 0,
+    "needed": 1
+   },
+   "sleeps": [
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    1.0,
+    0.5
+   ],
+   "start_count": 0,
+   "stuck_clears": 0,
+   "teach_at": null,
+   "teach_wait": 180,
+   "tray": {
+    "grass": [
+     [
+      [
+       110,
+       1285,
+       "grass-4-2",
+       false
+      ]
+     ]
+    ]
+   },
+   "tray_poll": 0.5,
+   "units": [
+    [
+     "grass-4-2",
+     1,
+     1
+    ]
+   ],
+   "waiting": 0
+  },
+  {
+   "captures": 33,
+   "counter_readable": true,
+   "events": [],
+   "fail_drags": [],
+   "fail_moves": [
+    1
+   ],
+   "glide": 1,
+   "inputs": [
+    [
+     "tap",
+     1000,
+     880
+    ],
+    [
+     "tap",
+     480,
+     1665
+    ],
+    [
+     "swipe",
+     400,
+     1383,
+     900,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     900,
+     1383,
+     400,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     420,
+     1285,
+     420,
+     610,
+     0.6
+    ],
+    [
+     "tap",
+     240,
+     1665
+    ],
+    [
+     "swipe",
+     400,
+     1383,
+     900,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     900,
+     1383,
+     400,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     109,
+     1285,
+     420,
+     490,
+     0.6
+    ],
+    [
+     "swipe",
+     420,
+     490,
+     660,
+     970,
+     0.6
+    ],
+    [
+     "swipe",
+     420,
+     490,
+     660,
+     970,
+     0.6
+    ],
+    [
+     "tap",
+     90,
+     1665
+    ]
+   ],
+   "layout": "battle",
+   "logs": [
+    [
+     "INFO",
+     "Hệ grass: nhận diện 1 tatari trong tray, có 1/1 tatari cần, đủ 1/1"
+    ],
+    [
+     "INFO",
+     "Hệ grass: đã xếp 1/1"
+    ],
+    [
+     "INFO",
+     "Hệ water: nhận diện 1 tatari trong tray, có 1/1 tatari cần, đủ 1/1"
+    ],
+    [
+     "WARNING",
+     "The unit did not move, trying again."
+    ],
+    [
+     "INFO",
+     "Hệ water: đã xếp 1/1"
+    ],
+    [
+     "INFO",
+     "Đã xếp 2/2 quân của đội hình."
+    ]
+   ],
+   "name": "field_move",
+   "result": {
+    "blocked": false,
+    "count": 2,
+    "needed": 2
+   },
+   "sleeps": [
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    1.0,
+    1.0,
+    0.5,
+    0.5
+   ],
+   "start_count": 0,
+   "stuck_clears": 0,
+   "teach_at": null,
+   "teach_wait": 180,
+   "tray": {
+    "grass": [
+     [
+      [
+       420,
+       1285,
+       "grass-4-2",
+       false
+      ]
+     ]
+    ],
+    "water": [
+     [
+      [
+       109,
+       1285,
+       "water-3-3",
+       false
+      ]
+     ]
+    ]
+   },
+   "tray_poll": 0.5,
+   "units": [
+    [
+     "grass-4-2",
+     2,
+     2
+    ],
+    [
+     "water-3-3",
+     5,
+     4
+    ]
+   ],
+   "waiting": 0
+  },
+  {
+   "captures": 26,
+   "counter_readable": true,
+   "events": [
+    "battle"
+   ],
+   "fail_drags": [],
+   "fail_moves": [],
+   "glide": 0,
+   "inputs": [
+    [
+     "tap",
+     1000,
+     880
+    ],
+    [
+     "tap",
+     480,
+     1665
+    ],
+    [
+     "swipe",
+     400,
+     1383,
+     900,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     900,
+     1383,
+     400,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     110,
+     1285,
+     300,
+     490,
+     0.6
+    ],
+    [
+     "tap",
+     480,
+     1665
+    ],
+    [
+     "swipe",
+     400,
+     1383,
+     900,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     900,
+     1383,
+     400,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     288,
+     1285,
+     420,
+     610,
+     0.6
+    ],
+    [
+     "tap",
+     90,
+     1665
+    ]
+   ],
+   "layout": "battle",
+   "logs": [
+    [
+     "WARNING",
+     "No owned tatari for grass-3-1 (row 2, col 2), leaving the cell empty."
+    ],
+    [
+     "WARNING",
+     "Hệ grass: nhận diện 1 tatari trong tray, có 1/2 tatari cần, thiếu grass-3-1"
+    ],
+    [
+     "INFO",
+     "Hệ grass: đã xếp 1/1"
+    ],
+    [
+     "INFO",
+     "Có 1 thẻ chưa nhận ra, mở cửa sổ đội hình để chỉ cho bot."
+    ],
+    [
+     "INFO",
+     "Hệ grass: nhận diện 1 tatari trong tray, có 1/1 tatari cần, đủ 1/1"
+    ],
+    [
+     "INFO",
+     "Hệ grass: đã xếp 1/1"
+    ],
+    [
+     "INFO",
+     "Đã xếp 2/2 quân của đội hình."
+    ]
+   ],
+   "name": "teaching_second_pass",
+   "result": {
+    "blocked": false,
+    "count": 2,
+    "needed": 2
+   },
+   "sleeps": [
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    0.5
+   ],
+   "start_count": 0,
+   "stuck_clears": 0,
+   "teach_at": 20.0,
+   "teach_wait": 180,
+   "tray": {
+    "grass": [
+     [
+      [
+       110,
+       1285,
+       "grass-4-2",
+       false
+      ],
+      [
+       288,
+       1285,
+       "grass-3-1",
+       true
+      ]
+     ]
+    ]
+   },
+   "tray_poll": 0.5,
+   "units": [
+    [
+     "grass-4-2",
+     1,
+     1
+    ],
+    [
+     "grass-3-1",
+     2,
+     2
+    ]
+   ],
+   "waiting": 1
+  },
+  {
+   "captures": 15,
+   "counter_readable": true,
+   "events": [
+    "battle"
+   ],
+   "fail_drags": [],
+   "fail_moves": [],
+   "glide": 0,
+   "inputs": [
+    [
+     "tap",
+     1000,
+     880
+    ],
+    [
+     "tap",
+     480,
+     1665
+    ],
+    [
+     "swipe",
+     400,
+     1383,
+     900,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     900,
+     1383,
+     400,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     110,
+     1285,
+     300,
+     490,
+     0.6
+    ],
+    [
+     "tap",
+     90,
+     1665
+    ]
+   ],
+   "layout": "battle",
+   "logs": [
+    [
+     "WARNING",
+     "No owned tatari for grass-3-1 (row 2, col 2), leaving the cell empty."
+    ],
+    [
+     "WARNING",
+     "Hệ grass: nhận diện 1 tatari trong tray, có 1/2 tatari cần, thiếu grass-3-1"
+    ],
+    [
+     "INFO",
+     "Hệ grass: đã xếp 1/1"
+    ],
+    [
+     "INFO",
+     "Có 2 thẻ chưa nhận ra, mở cửa sổ đội hình để chỉ cho bot."
+    ],
+    [
+     "WARNING",
+     "Chờ 5s mà vẫn còn thẻ chưa nhận ra."
+    ],
+    [
+     "WARNING",
+     "Đã xếp 1/1 quân, còn thẻ chưa nhận ra: bỏ đội hình này."
+    ]
+   ],
+   "name": "teaching_timeout",
+   "result": {
+    "blocked": true,
+    "count": 1,
+    "needed": 1
+   },
+   "sleeps": [
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.5
+   ],
+   "start_count": 0,
+   "stuck_clears": 0,
+   "teach_at": null,
+   "teach_wait": 5,
+   "tray": {
+    "grass": [
+     [
+      [
+       110,
+       1285,
+       "grass-4-2",
+       false
+      ],
+      [
+       288,
+       1285,
+       "grass-3-1",
+       true
+      ]
+     ]
+    ]
+   },
+   "tray_poll": 0.5,
+   "units": [
+    [
+     "grass-4-2",
+     1,
+     1
+    ],
+    [
+     "grass-3-1",
+     2,
+     2
+    ]
+   ],
+   "waiting": 2
+  },
+  {
+   "captures": 26,
+   "counter_readable": true,
+   "events": [],
+   "fail_drags": [],
+   "fail_moves": [],
+   "glide": 2,
+   "inputs": [
+    [
+     "tap",
+     1000,
+     1040
+    ],
+    [
+     "swipe",
+     400,
+     1468,
+     900,
+     1468,
+     1.5
+    ],
+    [
+     "swipe",
+     900,
+     1468,
+     400,
+     1468,
+     1.5
+    ],
+    [
+     "swipe",
+     900,
+     1468,
+     400,
+     1468,
+     1.5
+    ],
+    [
+     "swipe",
+     337,
+     1354,
+     654,
+     634,
+     0.6
+    ],
+    [
+     "swipe",
+     654,
+     634,
+     654,
+     747,
+     0.6
+    ],
+    [
+     "swipe",
+     400,
+     1468,
+     900,
+     1468,
+     1.5
+    ],
+    [
+     "swipe",
+     132,
+     1354,
+     429,
+     634,
+     0.6
+    ]
+   ],
+   "layout": "dojo",
+   "logs": [
+    [
+     "INFO",
+     "Hệ grass: nhận diện 2 tatari trong tray, có 2/2 tatari cần, đủ 2/2"
+    ],
+    [
+     "INFO",
+     "Hệ grass: đã xếp 2/2"
+    ],
+    [
+     "INFO",
+     "Đã xếp 2/2 quân của đội hình."
+    ]
+   ],
+   "name": "dojo",
+   "result": {
+    "blocked": false,
+    "count": 2,
+    "needed": 2
+   },
+   "sleeps": [
+    1.0,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    1.0,
+    1.0,
+    0.25,
+    0.25,
+    0.25,
+    1.0
+   ],
+   "start_count": 0,
+   "stuck_clears": 0,
+   "teach_at": null,
+   "teach_wait": 180,
+   "tray": {
+    "all": [
+     [
+      [
+       132,
+       1354,
+       "grass-4-2",
+       false
+      ]
+     ],
+     [
+      [
+       337,
+       1354,
+       "grass-3-1",
+       false
+      ]
+     ]
+    ]
+   },
+   "tray_poll": 0.25,
+   "units": [
+    [
+     "grass-4-2",
+     1,
+     1
+    ],
+    [
+     "grass-3-1",
+     2,
+     3
+    ]
+   ],
+   "waiting": 0
+  },
+  {
+   "captures": 19,
+   "counter_readable": true,
+   "events": [
+    "dojo"
+   ],
+   "fail_drags": [],
+   "fail_moves": [],
+   "glide": 0,
+   "inputs": [
+    [
+     "tap",
+     1000,
+     1040
+    ],
+    [
+     "swipe",
+     400,
+     1468,
+     900,
+     1468,
+     1.5
+    ],
+    [
+     "swipe",
+     900,
+     1468,
+     400,
+     1468,
+     1.5
+    ],
+    [
+     "swipe",
+     400,
+     1468,
+     900,
+     1468,
+     1.5
+    ],
+    [
+     "swipe",
+     900,
+     1468,
+     400,
+     1468,
+     1.5
+    ],
+    [
+     "swipe",
+     132,
+     1354,
+     429,
+     634,
+     0.6
+    ]
+   ],
+   "layout": "dojo",
+   "logs": [
+    [
+     "WARNING",
+     "No owned tatari for grass-4-2 (row 1, col 1), leaving the cell empty."
+    ],
+    [
+     "WARNING",
+     "Hệ grass: nhận diện 0 tatari trong tray, có 0/1 tatari cần, thiếu grass-4-2"
+    ],
+    [
+     "INFO",
+     "Hệ grass: đã xếp 0/0"
+    ],
+    [
+     "INFO",
+     "Có 1 thẻ chưa nhận ra, mở cửa sổ đội hình để chỉ cho bot."
+    ],
+    [
+     "INFO",
+     "Hệ grass: nhận diện 1 tatari trong tray, có 1/1 tatari cần, đủ 1/1"
+    ],
+    [
+     "INFO",
+     "Hệ grass: đã xếp 1/1"
+    ],
+    [
+     "INFO",
+     "Đã xếp 1/1 quân của đội hình."
+    ]
+   ],
+   "name": "dojo_teaching",
+   "result": {
+    "blocked": false,
+    "count": 1,
+    "needed": 1
+   },
+   "sleeps": [
+    1.0,
+    0.5,
+    0.5,
+    1.0,
+    0.5,
+    0.5,
+    1.0
+   ],
+   "start_count": 0,
+   "stuck_clears": 0,
+   "teach_at": 3.0,
+   "teach_wait": 180,
+   "tray": {
+    "all": [
+     [
+      [
+       132,
+       1354,
+       "grass-4-2",
+       true
+      ]
+     ]
+    ]
+   },
+   "tray_poll": 0.5,
+   "units": [
+    [
+     "grass-4-2",
+     1,
+     1
+    ]
+   ],
+   "waiting": 1
+  },
+  {
+   "captures": 15,
+   "counter_readable": false,
+   "events": [],
+   "fail_drags": [],
+   "fail_moves": [],
+   "glide": 0,
+   "inputs": [
+    [
+     "tap",
+     1000,
+     880
+    ],
+    [
+     "tap",
+     480,
+     1665
+    ],
+    [
+     "swipe",
+     400,
+     1383,
+     900,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     900,
+     1383,
+     400,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     110,
+     1285,
+     300,
+     490,
+     0.6
+    ],
+    [
+     "tap",
+     90,
+     1665
+    ]
+   ],
+   "layout": "battle",
+   "logs": [
+    [
+     "WARNING",
+     "No owned tatari for grass-3-1 (row 2, col 2), leaving the cell empty."
+    ],
+    [
+     "WARNING",
+     "Hệ grass: nhận diện 1 tatari trong tray, có 1/2 tatari cần, thiếu grass-3-1"
+    ],
+    [
+     "INFO",
+     "Hệ grass: đã xếp 1/1"
+    ],
+    [
+     "INFO",
+     "Đã xếp 1/1 quân của đội hình."
+    ]
+   ],
+   "name": "counter_unreadable",
+   "result": {
+    "blocked": false,
+    "count": 1,
+    "needed": 1
+   },
+   "sleeps": [
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    0.5
+   ],
+   "start_count": 0,
+   "stuck_clears": 0,
+   "teach_at": null,
+   "teach_wait": 180,
+   "tray": {
+    "fire": [],
+    "grass": [
+     [
+      [
+       110,
+       1285,
+       "grass-4-2",
+       false
+      ]
+     ]
+    ]
+   },
+   "tray_poll": 0.5,
+   "units": [
+    [
+     "grass-4-2",
+     1,
+     1
+    ],
+    [
+     "grass-3-1",
+     2,
+     2
+    ]
+   ],
+   "waiting": 0
+  },
+  {
+   "captures": 16,
+   "counter_readable": true,
+   "events": [],
+   "fail_drags": [],
+   "fail_moves": [],
+   "glide": 0,
+   "inputs": [
+    [
+     "tap",
+     1000,
+     880
+    ],
+    [
+     "tap",
+     1000,
+     880
+    ],
+    [
+     "tap",
+     480,
+     1665
+    ],
+    [
+     "swipe",
+     400,
+     1383,
+     900,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     900,
+     1383,
+     400,
+     1383,
+     1.5
+    ],
+    [
+     "swipe",
+     110,
+     1285,
+     300,
+     490,
+     0.6
+    ],
+    [
+     "tap",
+     90,
+     1665
+    ]
+   ],
+   "layout": "battle",
+   "logs": [
+    [
+     "WARNING",
+     "Field not empty after clearing (3), clearing again."
+    ],
+    [
+     "INFO",
+     "Hệ grass: nhận diện 1 tatari trong tray, có 1/1 tatari cần, đủ 1/1"
+    ],
+    [
+     "INFO",
+     "Hệ grass: đã xếp 1/1"
+    ],
+    [
+     "INFO",
+     "Đã xếp 1/1 quân của đội hình."
+    ]
+   ],
+   "name": "clear_stuck",
+   "result": {
+    "blocked": false,
+    "count": 1,
+    "needed": 1
+   },
+   "sleeps": [
+    1.0,
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    0.5
+   ],
+   "start_count": 3,
+   "stuck_clears": 1,
+   "teach_at": null,
+   "teach_wait": 180,
+   "tray": {
+    "grass": [
+     [
+      [
+       110,
+       1285,
+       "grass-4-2",
+       false
+      ]
+     ]
+    ]
+   },
+   "tray_poll": 0.5,
+   "units": [
+    [
+     "grass-4-2",
+     1,
+     1
+    ]
+   ],
+   "waiting": 0
+  }
+ ],
+ "tray_element": [
+  {
+   "element": "grass",
+   "layout": "dojo",
+   "screen": "dojo_prep_cleared.png",
+   "scripted": null,
+   "votes": [
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "lightning",
+    "grass",
+    "grass",
+    "grass"
+   ]
+  },
+  {
+   "element": "grass",
+   "layout": "dojo",
+   "screen": "dojo_prep_scrolled.png",
+   "scripted": null,
+   "votes": [
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass"
+   ]
+  },
+  {
+   "element": "rock",
+   "layout": "battle",
+   "screen": "prep_screen_cleared.png",
+   "scripted": null,
+   "votes": [
+    "rock",
+    "rock",
+    "water",
+    "water",
+    "lightning",
+    "lightning",
+    "grass",
+    "fire",
+    "grass",
+    "rock"
+   ]
+  },
+  {
+   "element": null,
+   "layout": "battle",
+   "screen": "prep_screen_scrolled.png",
+   "scripted": null,
+   "votes": [
+    "water",
+    "fire",
+    "fire",
+    "water",
+    "water",
+    "fire",
+    "lightning",
+    "lightning"
+   ]
+  },
+  {
+   "element": null,
+   "layout": "battle",
+   "screen": "prep_screen_deployed.png",
+   "scripted": null,
+   "votes": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "grass",
+    null
+   ]
+  },
+  {
+   "element": null,
+   "layout": "dojo",
+   "screen": "dojo_prep_cleared.png",
+   "scripted": [
+    "grass"
+   ],
+   "votes": [
+    "grass",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "element": "grass",
+   "layout": "dojo",
+   "screen": "dojo_prep_cleared.png",
+   "scripted": [
+    "grass",
+    "grass"
+   ],
+   "votes": [
+    "grass",
+    "grass",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "element": null,
+   "layout": "dojo",
+   "screen": "dojo_prep_cleared.png",
+   "scripted": [
+    "grass",
+    "grass",
+    "fire",
+    "fire"
+   ],
+   "votes": [
+    "grass",
+    "grass",
+    "fire",
+    "fire",
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "element": "fire",
+   "layout": "dojo",
+   "screen": "dojo_prep_cleared.png",
+   "scripted": [
+    "grass",
+    "grass",
+    "fire",
+    "fire",
+    "fire"
+   ],
+   "votes": [
+    "grass",
+    "grass",
+    "fire",
+    "fire",
+    "fire",
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "element": "water",
+   "layout": "dojo",
+   "screen": "dojo_prep_cleared.png",
+   "scripted": [
+    null,
+    "water",
+    null,
+    "water",
+    "rock"
+   ],
+   "votes": [
+    null,
+    "water",
+    null,
+    "water",
+    "rock",
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "element": null,
+   "layout": "dojo",
+   "screen": "dojo_prep_cleared.png",
+   "scripted": [
+    "lightning",
+    "rock",
+    "fire",
+    "water",
+    "grass"
+   ],
+   "votes": [
+    "lightning",
+    "rock",
+    "fire",
+    "water",
+    "grass",
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "element": null,
+   "layout": "dojo",
+   "screen": "dojo_prep_cleared.png",
+   "scripted": [],
+   "votes": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  }
+ ],
+ "typed_stage": [
+  {
+   "raw": "15-50",
+   "text": "15-50",
+   "typed": "15-50"
+  },
+  {
+   "raw": null,
+   "text": "15–50",
+   "typed": "15-50"
+  },
+  {
+   "raw": null,
+   "text": "15—50",
+   "typed": "15-50"
+  },
+  {
+   "raw": null,
+   "text": " 4 − 2 ",
+   "typed": "4-2"
+  },
+  {
+   "raw": "4-11",
+   "text": "4-11",
+   "typed": "4-11"
+  },
+  {
+   "raw": null,
+   "text": "abc",
+   "typed": null
+  },
+  {
+   "raw": "15-500",
+   "text": "15-500",
+   "typed": "15-500"
+  },
+  {
+   "raw": null,
+   "text": "",
+   "typed": null
+  }
+ ]
+}
