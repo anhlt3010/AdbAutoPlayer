@@ -7,7 +7,6 @@ publish.workspace = true
 [dependencies]
 tb-core = { path = "../tb-core" }
 tb-vision = { path = "../tb-vision" }
-tb-settings = { path = "../tb-settings" }
 openh264 = { version = "0.9", default-features = false, features = ["source"] }
 tracing = "0.1"
 

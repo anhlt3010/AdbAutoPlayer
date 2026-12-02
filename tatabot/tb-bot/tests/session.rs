@@ -405,6 +405,7 @@ fn open_eyes_starts_the_stream_when_allowed() {
     r.screen.set_stream_frames(vec![base_screen()]);
     r.session.open_eyes(true).unwrap();
     assert!(r.screen.is_streaming());
+    assert_eq!(r.screen.stream_starts(), 1);
     assert!(r.app.launches().is_empty());
 }
 
@@ -429,6 +430,33 @@ fn open_eyes_respects_streaming_disabled_in_adb_settings() {
     assert!(logs
         .text()
         .contains("Real-time Display Streaming is disabled in ADB Settings"));
+}
+
+#[test]
+fn open_eyes_without_streaming_neither_warns_nor_starts_a_stream() {
+    let (logs, _guard) = capture_logs();
+    let mut r = rig(vec![base_screen()]);
+    r.screen.set_stream_frames(vec![base_screen()]);
+    r.session.open_eyes(false).unwrap();
+    assert_eq!(r.screen.stream_starts(), 0);
+    assert!(!r.screen.is_streaming());
+    let text = logs.text();
+    assert!(!text.contains("Real-time Display Streaming"), "{text}");
+}
+
+#[test]
+fn open_eyes_with_streaming_disabled_warns_exactly_once() {
+    let (logs, _guard) = capture_logs();
+    let mut settings = ProfileSettings::default();
+    settings.adb.device.streaming = false;
+    let mut r = rig_with(vec![base_screen()], settings);
+    r.session.open_eyes(true).unwrap();
+    assert_eq!(
+        logs.text()
+            .matches("Real-time Display Streaming is disabled in ADB Settings")
+            .count(),
+        1
+    );
 }
 
 #[test]

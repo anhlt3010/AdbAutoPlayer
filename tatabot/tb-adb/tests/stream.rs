@@ -220,7 +220,6 @@ fn capture_logs() -> (LogBuffer, tracing::subscriber::DefaultGuard) {
 
 fn screen_options(stall_after: Duration) -> AdbScreenOptions {
     AdbScreenOptions {
-        streaming: true,
         stall_after,
         start_timeout: Duration::from_secs(10),
         display: None,
@@ -241,6 +240,7 @@ fn stalled_stream_falls_back_to_screencap() {
     let (adb, device) = device_with_stream(Reply::Hold(encode(&source, 2)));
     adb.reply("screencap", Reply::Bytes(small_png(540, 960)));
     let mut screen = AdbScreen::new(device, screen_options(Duration::from_millis(400)));
+    assert!(screen.start_streaming());
     let first = screen.capture().unwrap();
     assert_eq!((first.width, first.height), (1080, 1920));
     assert!(!adb.services().iter().any(|s| s.contains("screencap")));
@@ -291,6 +291,7 @@ fn fallback_warns_once_per_screen_across_stall_episodes() {
     ]));
     adb.reply("screencap", Reply::Bytes(small_png(540, 960)));
     let mut screen = AdbScreen::new(device, screen_options(Duration::from_millis(400)));
+    assert!(screen.start_streaming());
     screen.capture().unwrap();
     assert_eq!(screencap_count(&adb), 0);
 
@@ -331,6 +332,7 @@ fn stream_that_never_starts_uses_screencap() {
     let mut options = screen_options(Duration::from_secs(5));
     options.start_timeout = Duration::from_millis(300);
     let mut screen = AdbScreen::new(device, options);
+    assert!(!screen.start_streaming());
     let image = screen.capture().unwrap();
     assert_eq!((image.width, image.height), (1080, 1920));
     assert!(adb.services().contains(&"shell:screencap -p".to_string()));
@@ -344,7 +346,6 @@ fn streaming_off_uses_screencap_and_display_target() {
     adb.reply("screencap", Reply::Bytes(small_png(1080, 1920)));
     let device = adb.client().device(SERIAL);
     let mut options = screen_options(Duration::from_secs(5));
-    options.streaming = false;
     options.display = Some(DisplayTarget {
         physical_id: 99,
         logical_id: 3,
@@ -375,8 +376,7 @@ fn streaming_off_uses_screencap_and_display_target() {
 fn streaming_can_be_started_later_and_stopped() {
     let source = source_image();
     let (_adb, device) = device_with_stream(Reply::Hold(encode(&source, 2)));
-    let mut options = screen_options(Duration::from_secs(5));
-    options.streaming = false;
+    let options = screen_options(Duration::from_secs(5));
     let mut screen = AdbScreen::new(device, options);
     assert!(!screen.is_streaming());
     assert!(screen.start_streaming());
@@ -390,8 +390,7 @@ fn streaming_can_be_started_later_and_stopped() {
 fn screen_capture_with_wrong_aspect_ratio_is_err() {
     let adb = FakeAdb::start().with_device(SERIAL, "device");
     adb.reply("screencap", Reply::Bytes(small_png(720, 1600)));
-    let mut options = screen_options(Duration::from_secs(5));
-    options.streaming = false;
+    let options = screen_options(Duration::from_secs(5));
     let mut screen = AdbScreen::new(adb.client().device(SERIAL), options);
     assert!(matches!(
         screen.capture(),
@@ -400,12 +399,29 @@ fn screen_capture_with_wrong_aspect_ratio_is_err() {
 }
 
 #[test]
-fn options_follow_adb_settings() {
-    let mut settings = tb_settings::AdbSettings::default();
-    settings.device.streaming = false;
-    let options = AdbScreenOptions::from_settings(&settings);
-    assert!(!options.streaming);
+fn construction_neither_streams_nor_warns() {
+    let (logs, _guard) = capture_logs();
+    let source = source_image();
+    let (adb, device) = device_with_stream(Reply::Hold(encode(&source, 2)));
+    adb.reply("screencap", Reply::Bytes(small_png(1080, 1920)));
+    let mut screen = AdbScreen::new(device, AdbScreenOptions::default());
+    assert!(!screen.is_streaming());
+    screen.capture().unwrap();
+    assert!(
+        !adb.services().iter().any(|s| s.contains("screenrecord")),
+        "{:?}",
+        adb.services()
+    );
+    let text = logs.text();
+    assert!(!text.contains("Real-time Display Streaming"), "{text}");
+    assert!(!text.contains("Device Stream"), "{text}");
+}
+
+#[test]
+fn default_options_keep_python_timeouts() {
+    let options = AdbScreenOptions::default();
     assert_eq!(options.stall_after, Duration::from_secs(5));
     assert_eq!(options.start_timeout, Duration::from_secs(10));
     assert_eq!(options.stream.first_frame_timeout, Duration::from_secs(4));
+    assert_eq!(options.display, None);
 }

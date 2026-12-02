@@ -2,7 +2,6 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use tb_core::{Point, Result, TbError};
-use tb_settings::AdbSettings;
 use tb_vision::Image;
 
 use crate::device::{Device, DisplayTarget};
@@ -15,7 +14,6 @@ const START_POLL: Duration = Duration::from_millis(50);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AdbScreenOptions {
-    pub streaming: bool,
     pub stall_after: Duration,
     pub start_timeout: Duration,
     pub display: Option<DisplayTarget>,
@@ -25,20 +23,10 @@ pub struct AdbScreenOptions {
 impl Default for AdbScreenOptions {
     fn default() -> Self {
         Self {
-            streaming: true,
             stall_after: Duration::from_secs(5),
             start_timeout: Duration::from_secs(10),
             display: None,
             stream: StreamOptions::default(),
-        }
-    }
-}
-
-impl AdbScreenOptions {
-    pub fn from_settings(settings: &AdbSettings) -> Self {
-        Self {
-            streaming: settings.device.streaming,
-            ..Self::default()
         }
     }
 }
@@ -54,19 +42,13 @@ pub struct AdbScreen {
 impl AdbScreen {
     pub fn new(device: Device, options: AdbScreenOptions) -> Self {
         let device = device.with_input_display(options.display.map(|d| d.logical_id));
-        let mut screen = Self {
+        Self {
             device,
             options,
             stream: None,
             on_screencap: false,
             fallback_logged: false,
-        };
-        if screen.options.streaming {
-            screen.stream = screen.start_stream();
-        } else {
-            tracing::warn!("Real-time Display Streaming is disabled in ADB Settings");
         }
-        screen
     }
 
     fn start_stream(&self) -> Option<DeviceStream> {

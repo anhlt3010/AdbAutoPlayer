@@ -640,7 +640,6 @@ dependencies = [
  "image",
  "openh264",
  "tb-core",
- "tb-settings",
  "tb-vision",
  "tracing",
  "tracing-subscriber",
