@@ -99,6 +99,7 @@ struct FakeGame {
     writable: bool,
     readable: bool,
     garbage_reads: bool,
+    maps_answers: RefCell<Vec<String>>,
     commands: RefCell<Vec<String>>,
 }
 
@@ -128,6 +129,7 @@ impl FakeGame {
             writable: flag("writable"),
             readable: flag("readable"),
             garbage_reads: false,
+            maps_answers: RefCell::new(Vec::new()),
             commands: RefCell::new(Vec::new()),
         }
     }
@@ -162,6 +164,10 @@ impl FakeGame {
             .and_then(|r| r.strip_suffix("/maps"))
         {
             if !pid.is_empty() && pid.chars().all(|c| c.is_ascii_digit()) {
+                let mut queued = self.maps_answers.borrow_mut();
+                if !queued.is_empty() {
+                    return queued.remove(0);
+                }
                 return format!("{}\n", golden()["maps"].as_str().unwrap());
             }
         }
@@ -1201,4 +1207,62 @@ fn device_is_a_root_shell() {
     fn assert_root_shell<T: RootShell>() {}
     assert_root_shell::<tb_adb::Device>();
     assert_root_shell::<&tb_adb::Device>();
+}
+
+fn maps_without_heap() -> String {
+    let lines: Vec<&str> = golden()["maps"]
+        .as_str()
+        .unwrap()
+        .lines()
+        .filter(|line| !line.contains("rw-p"))
+        .collect();
+    format!("{}\n", lines.join("\n"))
+}
+
+fn maps_command() -> String {
+    format!(
+        "su -c \"cat /proc/{}/maps\"",
+        golden()["pid"].as_str().unwrap()
+    )
+}
+
+#[test]
+fn a_write_into_a_region_mapped_later_refreshes_the_maps_once() {
+    let original = image("quick_formation/v052.bin");
+    let game = FakeGame::new(original, &json!({}));
+    let full = format!("{}\n", golden()["maps"].as_str().unwrap());
+    *game.maps_answers.borrow_mut() = vec![maps_without_heap(), full];
+    let mut mem = DeviceMemory::new(&game, PACKAGE, "su -c");
+    mem.attach().unwrap();
+    let addr = base() + 0x2740;
+    let before = game.commands.borrow().len();
+    mem.write(addr, &[1, 2, 3, 4]).unwrap();
+    let extra = game.commands.borrow()[before..].to_vec();
+    assert_eq!(extra[0], maps_command());
+    assert_eq!(
+        extra[1],
+        format!(
+            "su -c \"echo AQIDBA== | base64 -d | dd of=/proc/4242/mem bs=4 seek={} conv=notrunc 2>/dev/null\"",
+            addr / 4
+        )
+    );
+    assert!(extra.len() > 2);
+    assert!(extra[2..].iter().all(|c| c.contains("echo @")));
+    assert_eq!(extra.iter().filter(|c| c.contains("/maps")).count(), 1);
+    assert_eq!(extra.iter().filter(|c| c.contains("base64 -d")).count(), 1);
+    let at = (addr - base()) as usize;
+    assert_eq!(&game.memory.borrow()[at..at + 4], &[1, 2, 3, 4]);
+}
+
+#[test]
+fn a_write_outside_every_mapping_fails_after_one_refresh() {
+    let original = image("quick_formation/v052.bin");
+    let game = FakeGame::new(original.clone(), &json!({}));
+    let mut mem = DeviceMemory::new(&game, PACKAGE, "su -c");
+    mem.attach().unwrap();
+    let before = game.commands.borrow().len();
+    assert!(mem.write(0x40_0000, &[1, 2, 3, 4]).is_err());
+    let extra = game.commands.borrow()[before..].to_vec();
+    assert_eq!(extra, vec![maps_command()]);
+    assert_eq!(&*game.memory.borrow(), &original);
 }

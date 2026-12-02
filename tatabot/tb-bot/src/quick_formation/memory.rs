@@ -20,7 +20,32 @@ pub struct MapEntry {
     pub start: u64,
     pub end: u64,
     pub offset: u64,
+    pub perms: String,
     pub path: String,
+}
+
+fn parse_maps(maps: &str, out: &mut Vec<MapEntry>) -> Result<(), Fault> {
+    for line in py_splitlines(maps) {
+        let parts = py_split(line);
+        if parts.len() < 3 || !parts[0].contains('-') {
+            continue;
+        }
+        let bounds: Vec<&str> = parts[0].split('-').collect();
+        if bounds.len() != 2 {
+            return Err(Fault::value("too many values to unpack (expected 2)"));
+        }
+        let start = parse_hex_int(bounds[0])?;
+        let end = parse_hex_int(bounds[1])?;
+        let offset = parse_hex_int(parts[2])?;
+        out.push(MapEntry {
+            start,
+            end,
+            offset,
+            perms: parts[1].to_string(),
+            path: parts.get(5).copied().unwrap_or_default().to_string(),
+        });
+    }
+    Ok(())
 }
 
 pub struct DeviceMemory<'a> {
@@ -260,26 +285,7 @@ impl<'a> DeviceMemory<'a> {
         self.pages.clear();
         self.pid = pid;
         self.maps.clear();
-        for line in py_splitlines(&maps) {
-            let parts = py_split(line);
-            if parts.len() < 3 || !parts[0].contains('-') {
-                continue;
-            }
-            let bounds: Vec<&str> = parts[0].split('-').collect();
-            if bounds.len() != 2 {
-                return Err(Fault::value("too many values to unpack (expected 2)"));
-            }
-            let start = parse_hex_int(bounds[0])?;
-            let end = parse_hex_int(bounds[1])?;
-            let offset = parse_hex_int(parts[2])?;
-            let path = parts.get(5).copied().unwrap_or_default().to_string();
-            self.maps.push(MapEntry {
-                start,
-                end,
-                offset,
-                path,
-            });
-        }
+        parse_maps(&maps, &mut self.maps)?;
         Ok(pid)
     }
 
@@ -437,11 +443,27 @@ impl<'a> DeviceMemory<'a> {
         self.maps.iter().any(|m| addr >= m.start && end <= m.end)
     }
 
+    fn refresh_maps(&mut self) -> bool {
+        let Ok(maps) = self.read_maps(self.pid) else {
+            return false;
+        };
+        let mut fresh = Vec::new();
+        if parse_maps(&maps, &mut fresh).is_err() {
+            return false;
+        }
+        self.maps = fresh;
+        true
+    }
+
+    fn mapped_after_refresh(&mut self, addr: u64, len: u64) -> bool {
+        self.mapped(addr, len) || (self.refresh_maps() && self.mapped(addr, len))
+    }
+
     pub fn write(&mut self, addr: u64, data: &[u8]) -> Result<(), Fault> {
         if !addr.is_multiple_of(WORD) || !(data.len() as u64).is_multiple_of(WORD) {
             return Err(Fault::value("writes must be 4-byte aligned"));
         }
-        if data.len() > MAX_WRITE || !self.mapped(addr, data.len() as u64) {
+        if data.len() > MAX_WRITE || !self.mapped_after_refresh(addr, data.len() as u64) {
             return Err(Fault::unexpected(
                 PyClass::RuntimeError,
                 format!(
