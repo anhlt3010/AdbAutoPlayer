@@ -58,6 +58,7 @@ from adb_auto_player.games.clash_of_critters.quick_formation.patcher import (
     build_code,
     looks_patched,
     make_plan,
+    max_code_size,
 )
 
 GOLDEN = Path(__file__).resolve().parent
@@ -66,6 +67,7 @@ FIXTURES = DATA / "quick_formation"
 
 BASE = 0x10000
 IMAGE_SIZE = 0x6000
+MAX_CODE = 87
 DATA_PAGE = BASE + 0x2000
 HEAP = BASE + 0x2100
 SLOT = DATA_PAGE + 0x80
@@ -240,7 +242,7 @@ class _Image:
         self.fill_table(addr, nodes, lsize, array)
         return addr, 0x45
 
-    def closure(self, consts: list, code: list[int]) -> tuple[int, int]:
+    def closure(self, consts: list, code: list[int], stack=None) -> tuple[int, int]:
         values = [self.value(item) for item in consts]
         k_addr = self.alloc(max(len(values), 1) * 16)
         for i, (data, tag) in enumerate(values):
@@ -251,6 +253,8 @@ class _Image:
         head = bytearray(128)
         struct.pack_into("<ii", head, 20, len(values), len(code))
         struct.pack_into("<QQ", head, 56, k_addr, code_addr)
+        if stack is not None:
+            head[12:16] = bytes(stack)
         self.put(proto, bytes(head))
         closure = self.alloc(40)
         self.q(closure + 24, proto)
@@ -408,12 +412,100 @@ def _class_tables(img: _Image, variant: str) -> dict:
     }
 
 
+def _proto_of(img: _Image, closure: tuple[int, int]) -> int:
+    at = closure[0] - BASE + 24
+    return int.from_bytes(img.data[at : at + 8], "little")
+
+
+def _code_of(img: _Image, closure: tuple[int, int]) -> int:
+    at = _proto_of(img, closure) - BASE + 64
+    return int.from_bytes(img.data[at : at + 8], "little")
+
+
+HOSTED_SIZES = {
+    "v053": {
+        "OnTouchEnded": 114,
+        "InitUIRef": 129,
+        "Show": 90,
+        "FitPrepareCamera": 319,
+        "SmallSetup": 60,
+    },
+    "v053_donor_host": {"InitUIRef": 129, "Show": 90},
+    "v053_busy_only": {"OnTouchEnded": 114, "Show": 90, "SmallSetup": 60},
+    "v053_no_host": {"InitUIRef": 60, "Show": 50},
+    "v053_already_patched": {"InitUIRef": 129, "Show": 90},
+}
+HOSTED_AUTO_SIZE = 56
+HOSTED_STACK = [1, 0, 5, 0]
+HOST_STACK = [1, 0, 9, 0]
+MODULE_NODES = 16
+
+
+def _hosted_tables(img: _Image, variant: str) -> dict:
+    module = img.table_head()
+    parent_a = img.table_head()
+    parent_b = img.table_head()
+    auto = img.closure(
+        list(CONSTS_0_52), _original_code(HOSTED_AUTO_SIZE), stack=HOSTED_STACK
+    )
+    functions = {
+        name: img.closure([name, "self"], _original_code(size), stack=HOST_STACK)
+        for name, size in HOSTED_SIZES[variant].items()
+    }
+    preset = img.closure(
+        ["self", "tid", "pairs", "AddUnitToGrid", 3], [bc.abc("RETURN0")]
+    )
+    gs_size = 100 if variant == "v053_donor_host" else 1
+    gs_dict = img.closure(["tid", "pairs"], _original_code(gs_size))
+    add_unit = img.closure(["AddUnitToGrid", "x"], [bc.abc("RETURN0")])
+    nodes = [
+        ("__name", "Src.UI.Battle.View.StageBattlePrepareView.Class"),
+        ("super", (parent_a, 0x45)),
+        ("__index", (module, 0x45)),
+        ("AutoLineup", auto),
+        ("Native", (0x1234, 0x16)),
+        (7, True),
+        *functions.items(),
+    ]
+    img.fill_table(module, nodes + [None] * (MODULE_NODES - len(nodes)), 4, [5])
+    img.fill_table(
+        parent_a, [("PresetLineup", preset), ("super1", (parent_b, 0x45))], 1
+    )
+    img.fill_table(
+        parent_b,
+        [
+            ("BuildAutoLineupGSDict", gs_dict),
+            ("AutoLineupAddUnit", add_unit),
+            ("super", (parent_a, 0x45)),
+            None,
+        ],
+        2,
+    )
+    if variant == "v053_already_patched":
+        host = _code_of(img, functions["InitUIRef"])
+        patched = build_code([(24, 3, 3)], 1, 5, 21, 20)
+        img.put(host, struct.pack(f"<{len(patched)}I", *patched))
+        proto = _proto_of(img, auto)
+        img.put(proto + 12, bytes([1, 0, 20, 0]))
+        img.q(proto + 64, host)
+    return {
+        "module": module,
+        "auto": auto,
+        "auto_consts": CONSTS_0_52,
+        "code_size": HOSTED_AUTO_SIZE,
+        "hosts": {name: _code_of(img, f) for name, f in functions.items()},
+    }
+
+
 def build_image(variant: str) -> dict:
     """Build one synthetic process and return its image with what is where."""
     img = _Image()
     _write_elf(img)
     registry = _write_state_chain(img)
-    classes = _class_tables(img, variant)
+    if variant.startswith("v053"):
+        classes = _hosted_tables(img, variant)
+    else:
+        classes = _class_tables(img, variant)
     module, auto = classes["module"], classes["auto"]
     loaded = img.table(
         [(MODULE, (module, 0x45)), ("string", img.table([], 0)), None, None], 2
@@ -443,7 +535,7 @@ def build_image(variant: str) -> dict:
     k_addr = int.from_bytes(
         img.data[auto_proto - BASE + 56 : auto_proto - BASE + 64], "little"
     )
-    return {
+    out = {
         "variant": variant,
         "data": bytes(img.data),
         "auto_code": code_addr,
@@ -451,6 +543,10 @@ def build_image(variant: str) -> dict:
         "auto_k": k_addr,
         "auto_k_size": len(classes["auto_consts"]),
     }
+    if "hosts" in classes:
+        out["auto_proto"] = auto_proto
+        out["hosts"] = classes["hosts"]
+    return out
 
 
 class _FakeGame:
@@ -608,14 +704,19 @@ def run_scenario(name: str, variant: str, fake: dict, steps: list[dict]) -> dict
         def press(installed=installed) -> None:
             code = image["auto_code"] - BASE
             k = image["auto_k"] - BASE
-            installed.append(
-                {
-                    "code": game.memory[
-                        code : code + image["auto_code_size"] * 4
-                    ].hex(),
-                    "k": game.memory[k : k + image["auto_k_size"] * 16].hex(),
-                }
-            )
+            snapshot = {
+                "code": game.memory[code : code + image["auto_code_size"] * 4].hex(),
+                "k": game.memory[k : k + image["auto_k_size"] * 16].hex(),
+            }
+            if "auto_proto" in image:
+                proto = image["auto_proto"] - BASE
+                header = bytes(game.memory[proto : proto + 128])
+                running = int.from_bytes(header[64:72], "little") - BASE
+                snapshot["proto"] = header.hex()
+                snapshot["running"] = game.memory[
+                    running : running + MAX_CODE * 4
+                ].hex()
+            installed.append(snapshot)
 
         if deployer is None or step.get("new_deployer"):
             deployer = QuickDeployer(
@@ -682,12 +783,79 @@ VARIANTS = (
     "lua53",
     "no_donor",
     "already_patched",
+    "v053",
+    "v053_donor_host",
+    "v053_busy_only",
+    "v053_no_host",
+    "v053_already_patched",
 )
 IMAGES = {variant: build_image(variant) for variant in VARIANTS}
 CATALOG_0_52 = (
     "CombineLpakCatalog.afkarena_v0.51.1.171352.bin\n"
     "CombineLpakCatalog.afkarena_v0.52.1.179122.bin\nafk.bin\n"
 )
+
+
+def hosted_scenarios() -> list[dict]:
+    """Deploy scenarios of the game 0.53.1, whose AutoLineup is too short."""
+    v053 = {
+        "dumpsys": "    versionName=0.52.1\n",
+        "listing": "CombineLpakCatalog.afkarena_v0.53.1.188201.bin\n",
+    }
+    return [
+        run_scenario(
+            "hosted_0_53_1",
+            "v053",
+            v053,
+            [
+                {"units": BATTLE_UNITS, "counter": 3},
+                {"units": FULL_UNITS, "counter": 15},
+                {"units": DOJO_UNITS, "layout": "dojo", "counter": 5},
+            ],
+        ),
+        run_scenario(
+            "hosted_state_file_reused",
+            "v053",
+            v053,
+            [
+                {"units": BATTLE_UNITS, "counter": 3, "new_deployer": True},
+                {"units": FULL_UNITS, "counter": 15, "new_deployer": True},
+            ],
+        ),
+        run_scenario(
+            "hosted_in_a_donor",
+            "v053_donor_host",
+            v053,
+            [{"units": BATTLE_UNITS, "counter": 3}],
+        ),
+        run_scenario(
+            "hosted_in_a_busy_function",
+            "v053_busy_only",
+            v053,
+            [{"units": BATTLE_UNITS, "counter": 3}],
+        ),
+        run_scenario(
+            "hosted_no_function_long_enough",
+            "v053_no_host",
+            v053,
+            [
+                {"units": BATTLE_UNITS, "counter": 3},
+                {"units": BATTLE_UNITS, "counter": 3},
+            ],
+        ),
+        run_scenario(
+            "hosted_already_patched_without_state",
+            "v053_already_patched",
+            v053,
+            [{"units": BATTLE_UNITS, "counter": 3}],
+        ),
+        run_scenario(
+            "hosted_write_does_not_stick",
+            "v053",
+            {**v053, "writable": False},
+            [{"units": BATTLE_UNITS, "counter": 3}],
+        ),
+    ]
 
 
 def scenarios() -> list[dict]:
@@ -838,8 +1006,17 @@ def _proto_json(proto: Proto, words: list[int]) -> dict:
         "k_address": proto.k_address,
         "k_size": proto.k_size,
         "consts": list(proto.consts),
+        "max_stack": proto.max_stack,
         "code": words,
         "disassembly": bc.disassemble(words, proto.consts),
+    }
+
+
+def _host_json(host: Proto) -> dict:
+    return {
+        "address": host.address,
+        "code_address": host.code_address,
+        "code_size": host.code_size,
     }
 
 
@@ -885,12 +1062,18 @@ def structure_cases() -> list[dict]:
             proto = lua.closure_proto(function["address"])
             case["auto_lineup"] = _proto_json(proto, lua.code(proto))
             case["looks_patched"] = looks_patched(lua.code(proto))
+            patcher = FormationPatcher(mem)
+            host = None
+            if proto.code_size < max_code_size():
+                host = patcher._find_host(lua, module, proto)
+                case["host"] = None if host is None else _host_json(host)
             try:
-                plan = make_plan(proto)
+                plan = make_plan(proto, host)
                 case["plan"] = [plan.k_clear, plan.k_pets, plan.slot_tid, plan.slot_add]
+                if plan.hosted:
+                    case["plan"] += [plan.host_code, plan.host_size]
             except UnsupportedBuild as error:
                 case["plan"] = _error_json(error)
-            patcher = FormationPatcher(mem)
             try:
                 donors = patcher._find_donors(lua, module)
                 case["donors"] = {k: v.hex() for k, v in sorted(donors.items())}
@@ -903,6 +1086,45 @@ def structure_cases() -> list[dict]:
 
 def _plan_proto(consts: list, code_size: int = 177) -> Proto:
     return Proto(1, 2, code_size, 3, len(consts), tuple(consts))
+
+
+def hosted_plan_cases() -> list[dict]:
+    """``make_plan`` with a host function, as the Python tests check it."""
+    auto = Proto(1, 2, 56, 3, len(CONSTS_0_52), tuple(CONSTS_0_52))
+    cases = []
+    for name, proto, host in (
+        ("short_with_long_host", auto, Proto(9, 10, 120, 11, 1, ("x",))),
+        ("long_keeps_its_code", _plan_proto(CONSTS_0_52), Proto(9, 10, 500, 11, 1, ())),
+        ("short_without_host", auto, None),
+        ("short_host", auto, Proto(9, 10, 60, 11, 1, ("x",))),
+        ("host_is_itself", auto, auto),
+        ("host_exactly_long_enough", auto, Proto(9, 10, 87, 11, 1, ("x",))),
+    ):
+        try:
+            plan = make_plan(proto, host)
+            output = [
+                plan.k_clear,
+                plan.k_pets,
+                plan.slot_tid,
+                plan.slot_add,
+                plan.host_code,
+                plan.host_size,
+                plan.hosted,
+            ]
+            error = None
+        except UnsupportedBuild as caught:
+            output = None
+            error = _error_json(caught)
+        cases.append(
+            {
+                "id": name,
+                "auto": _host_json(proto),
+                "host": None if host is None else _host_json(host),
+                "output": output,
+                "error": error,
+            }
+        )
+    return cases
 
 
 def pure_cases() -> dict:
@@ -1059,6 +1281,8 @@ def pure_cases() -> dict:
         "build_code": code_cases,
         "build_code_errors": tid_errors,
         "make_plan": plans,
+        "make_plan_hosted": hosted_plan_cases(),
+        "max_code_size": max_code_size(),
         "looks_patched": patched_checks,
         "apk_version": apk,
         "resource_version": [
@@ -1149,6 +1373,7 @@ def main() -> None:
         },
         "structures": structure_cases(),
         "scenarios": scenarios(),
+        "hosted_scenarios": hosted_scenarios(),
         "pure": pure_cases(),
         "notices": notice_cases(),
     }

@@ -12,6 +12,7 @@ use tb_bot::quick_formation::gameinfo::{
     parse_apk_version, parse_resource_version, GameVersion, VERIFIED_VERSIONS,
 };
 use tb_bot::quick_formation::luabc;
+use tb_bot::quick_formation::luastate::Proto;
 use tb_bot::quick_formation::luastate::{
     closure_proto, code, exported_address, find_function, locate_lua_state, proto_at, table, Const,
     LuaState,
@@ -19,7 +20,8 @@ use tb_bot::quick_formation::luastate::{
 use tb_bot::quick_formation::mapping::{build_rank_mapping, TatariMap};
 use tb_bot::quick_formation::memory::DeviceMemory;
 use tb_bot::quick_formation::patcher::{
-    build_code, find_donors, looks_patched, make_plan, AUTO_LINEUP, MODULE,
+    build_code, find_donors, find_host, looks_patched, make_plan, max_code_size, Plan, AUTO_LINEUP,
+    MODULE,
 };
 use tb_bot::quick_formation::{
     cell_for, cell_for_layout, FallbackNotices, Fault, QuickDeployError, QuickDeployer,
@@ -31,6 +33,52 @@ use tracing::span::{Attributes, Id, Record};
 use tracing::{Event, Level, Metadata, Subscriber};
 
 use support::golden_dir;
+
+const MAX_CODE: usize = 87;
+
+fn host_json(proto: &Proto) -> Value {
+    json!({
+        "address": proto.address,
+        "code_address": proto.code_address,
+        "code_size": proto.code_size,
+    })
+}
+
+fn plan_json(plan: &Plan) -> Value {
+    let mut out = vec![plan.k_clear, plan.k_pets, plan.slot_tid, plan.slot_add];
+    if plan.hosted() {
+        out.extend([plan.host_code as i64, plan.host_size]);
+    }
+    json!(out)
+}
+
+fn host_plan_and_donors(
+    mem: &mut DeviceMemory<'_>,
+    module: &tb_bot::quick_formation::luastate::LuaTable,
+    proto: &Proto,
+) -> (Option<Value>, Value, Value) {
+    let mut host = None;
+    let mut host_value = None;
+    if proto.code_size < max_code_size() as i64 {
+        host = find_host(mem, module, proto).unwrap();
+        host_value = Some(host.as_ref().map_or(Value::Null, host_json));
+    }
+    let plan = match make_plan(proto, host.as_ref()) {
+        Ok(plan) => plan_json(&plan),
+        Err(error) => error_json(&error),
+    };
+    let donors = match find_donors(mem, module) {
+        Ok(donors) => {
+            let mut map = serde_json::Map::new();
+            for (name, tvalue) in donors {
+                map.insert(name, json!(hex(&tvalue)));
+            }
+            Value::Object(map)
+        }
+        Err(fault) => fault_json(&fault),
+    };
+    (host_value, plan, donors)
+}
 
 const PVP_LAYOUT: Layout = Layout {
     max_deployed: 7,
@@ -461,13 +509,25 @@ fn run_scenario(case: &Value) -> ScenarioRun {
         let code_len = info["auto_code_size"].as_u64().unwrap() as usize * 4;
         let k_at = (info["auto_k"].as_u64().unwrap() - base()) as usize;
         let k_len = info["auto_k_size"].as_u64().unwrap() as usize * 16;
+        let proto_at_image = info
+            .get("auto_proto")
+            .and_then(Value::as_u64)
+            .map(|p| (p - base()) as usize);
         let mut press = || -> tb_core::Result<()> {
             let memory = game.memory.borrow();
             snapshot.borrow_mut().get_or_insert_with(|| {
-                json!({
+                let mut taken = json!({
                     "code": hex(&memory[code_at..code_at + code_len]),
                     "k": hex(&memory[k_at..k_at + k_len]),
-                })
+                });
+                if let Some(proto) = proto_at_image {
+                    let header = &memory[proto..proto + 128];
+                    let pointer = u64::from_le_bytes(header[64..72].try_into().unwrap());
+                    let running = (pointer - base()) as usize;
+                    taken["proto"] = json!(hex(header));
+                    taken["running"] = json!(hex(&memory[running..running + MAX_CODE * 4]));
+                }
+                taken
             });
             Ok(())
         };
@@ -522,11 +582,16 @@ fn run_scenario(case: &Value) -> ScenarioRun {
     }
 }
 
-fn scenario(id: &str) -> &'static Value {
+fn all_scenarios() -> impl Iterator<Item = &'static Value> {
     golden()["scenarios"]
         .as_array()
         .unwrap()
         .iter()
+        .chain(golden()["hosted_scenarios"].as_array().unwrap())
+}
+
+fn scenario(id: &str) -> &'static Value {
+    all_scenarios()
         .find(|case| case["id"] == id)
         .unwrap_or_else(|| panic!("no scenario {id}"))
 }
@@ -637,6 +702,7 @@ fn parses_saved_bytecode_like_python() {
             assert_eq!(json!(proto.k_address), expected["k_address"]);
             assert_eq!(json!(proto.k_size), expected["k_size"]);
             assert_eq!(consts_json(&proto.consts), expected["consts"], "{id}");
+            assert_eq!(json!(proto.max_stack), expected["max_stack"], "{id}");
             let words = code(&mut mem, &proto).unwrap();
             assert_eq!(json!(words), expected["code"], "{id}");
             let wide: Vec<u64> = words.iter().map(|&w| u64::from(w)).collect();
@@ -648,6 +714,10 @@ fn parses_saved_bytecode_like_python() {
             assert_eq!(json!(looks_patched(&words)), case["looks_patched"]);
             let again = proto_at(&mut mem, proto.address).unwrap();
             assert_eq!(again, proto);
+            let (host, plan, donors) = host_plan_and_donors(&mut mem, &module, &proto);
+            assert_eq!(host.as_ref(), case.get("host"), "{id} host");
+            assert_eq!(plan, case["plan"], "{id} plan");
+            assert_eq!(donors, case["donors"], "{id} donors");
         }
         assert_eq!(
             json!(game.commands.borrow().len()),
@@ -659,7 +729,17 @@ fn parses_saved_bytecode_like_python() {
 
 #[test]
 fn finds_autolineup_by_name_through_parent_classes() {
-    for id in ["v052", "v051", "no_autolineup", "missing_const", "no_donor"] {
+    for id in [
+        "v052",
+        "v051",
+        "no_autolineup",
+        "missing_const",
+        "no_donor",
+        "v053",
+        "v053_donor_host",
+        "v053_busy_only",
+        "v053_no_host",
+    ] {
         let case = structure(id);
         let game = FakeGame::new(image(case["image"].as_str().unwrap()), &json!({}));
         let mut mem = DeviceMemory::new(&game, PACKAGE, "su -c");
@@ -673,21 +753,9 @@ fn finds_autolineup_by_name_through_parent_classes() {
         }
         if let Some(function) = find_function(&mut mem, &module, AUTO_LINEUP).unwrap() {
             let proto = closure_proto(&mut mem, function.address().unwrap()).unwrap();
-            let plan = match make_plan(&proto) {
-                Ok(plan) => json!([plan.k_clear, plan.k_pets, plan.slot_tid, plan.slot_add]),
-                Err(error) => error_json(&error),
-            };
+            let (host, plan, donors) = host_plan_and_donors(&mut mem, &module, &proto);
+            assert_eq!(host.as_ref(), case.get("host"), "{id} host");
             assert_eq!(plan, case["plan"], "{id} plan");
-            let donors = match find_donors(&mut mem, &module) {
-                Ok(donors) => {
-                    let mut map = serde_json::Map::new();
-                    for (name, tvalue) in donors {
-                        map.insert(name, json!(hex(&tvalue)));
-                    }
-                    Value::Object(map)
-                }
-                Err(fault) => fault_json(&fault),
-            };
             assert_eq!(donors, case["donors"], "{id} donors");
         } else {
             assert!(case.get("auto_lineup").is_none());
@@ -817,7 +885,7 @@ fn fallback_notices_log_like_python() {
 
 #[test]
 fn every_scenario_matches_python() {
-    for case in golden()["scenarios"].as_array().unwrap() {
+    for case in all_scenarios() {
         assert_scenario(case["id"].as_str().unwrap());
     }
 }
@@ -867,7 +935,7 @@ fn game_version_from_catalog_and_apk() {
         assert_eq!(json!(version.describe()), case["describe"]);
     }
     assert_eq!(json!(VERIFIED_VERSIONS), pure["verified_versions"]);
-    assert_eq!(VERIFIED_VERSIONS, ["0.51.1", "0.52.1"]);
+    assert_eq!(VERIFIED_VERSIONS, ["0.51.1", "0.52.1", "0.53.1"]);
     let catalog = assert_scenario("battle_0_52_through_parent");
     assert!(catalog.steps[0].logs[0]
         .1
@@ -1004,7 +1072,6 @@ fn every_write_is_read_back() {
 
 #[test]
 fn make_plan_and_looks_patched_like_python() {
-    use tb_bot::quick_formation::luastate::Proto;
     for case in golden()["pure"]["make_plan"].as_array().unwrap() {
         let consts: Vec<Const> = case["consts"]
             .as_array()
@@ -1023,8 +1090,9 @@ fn make_plan_and_looks_patched_like_python() {
             k_address: 3,
             k_size: consts.len() as i64,
             consts,
+            max_stack: 0,
         };
-        match make_plan(&proto) {
+        match make_plan(&proto, None) {
             Ok(plan) => assert_eq!(
                 json!([plan.k_clear, plan.k_pets, plan.slot_tid, plan.slot_add]),
                 case["output"],
@@ -1156,7 +1224,7 @@ fn malformed_bytecode_or_truncated_memory_gives_err() {
     let parsed = proto_at(&mut mem, proto).unwrap();
     assert!(parsed.consts.is_empty());
     assert!(code(&mut mem, &parsed).is_err());
-    assert!(make_plan(&parsed).is_err());
+    assert!(make_plan(&parsed, None).is_err());
 }
 
 #[test]
@@ -1264,5 +1332,158 @@ fn a_write_outside_every_mapping_fails_after_one_refresh() {
     assert!(mem.write(0x40_0000, &[1, 2, 3, 4]).is_err());
     let extra = game.commands.borrow()[before..].to_vec();
     assert_eq!(extra, vec![maps_command()]);
+    assert_eq!(&*game.memory.borrow(), &original);
+}
+
+fn hosted_info(variant: &str) -> &'static Value {
+    &golden()["images"][variant]
+}
+
+fn hosted_case(variant: &str) -> &'static Value {
+    structure(variant)
+}
+
+#[test]
+fn hosted_plan_like_python() {
+    assert_eq!(json!(max_code_size()), golden()["pure"]["max_code_size"]);
+    let consts: Vec<Const> = golden()["pure"]["make_plan"][0]["consts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v.as_str().map_or(Const::Nil, |s| Const::Str(s.to_string())))
+        .collect();
+    let proto_of = |value: &Value, consts: Vec<Const>| Proto {
+        address: value["address"].as_u64().unwrap(),
+        code_address: value["code_address"].as_u64().unwrap(),
+        code_size: value["code_size"].as_i64().unwrap(),
+        k_address: 3,
+        k_size: consts.len() as i64,
+        consts,
+        max_stack: 0,
+    };
+    for case in golden()["pure"]["make_plan_hosted"].as_array().unwrap() {
+        let auto = proto_of(&case["auto"], consts.clone());
+        let host = (!case["host"].is_null()).then(|| proto_of(&case["host"], vec![]));
+        match make_plan(&auto, host.as_ref()) {
+            Ok(plan) => assert_eq!(
+                json!([
+                    plan.k_clear,
+                    plan.k_pets,
+                    plan.slot_tid,
+                    plan.slot_add,
+                    plan.host_code,
+                    plan.host_size,
+                    plan.hosted()
+                ]),
+                case["output"],
+                "{}",
+                case["id"]
+            ),
+            Err(error) => assert_eq!(error_json(&error), case["error"], "{}", case["id"]),
+        }
+    }
+}
+
+#[test]
+fn a_0_53_1_formation_is_deployed_through_the_host_and_restored() {
+    let run = assert_scenario("hosted_0_53_1");
+    assert_eq!(run.steps.len(), 3);
+    assert!(run.steps.iter().all(|s| s.error.is_null()));
+    assert_eq!(run.final_diff, json!([]));
+    let info = hosted_info("v053");
+    let host = hosted_case("v053")["host"]["code_address"]
+        .as_u64()
+        .unwrap();
+    assert_eq!(host, info["hosts"]["InitUIRef"].as_u64().unwrap());
+    for step in &run.steps {
+        let header = &step.installed["proto"];
+        let header = header.as_str().unwrap();
+        let pointer = u64::from_str_radix(
+            &header.as_bytes()[128..144]
+                .chunks(2)
+                .rev()
+                .map(|c| std::str::from_utf8(c).unwrap())
+                .collect::<String>(),
+            16,
+        )
+        .unwrap();
+        assert_eq!(pointer, host);
+        assert_eq!(&header[28..30], "14");
+        assert!(step
+            .logs
+            .iter()
+            .all(|(_, m)| !m.contains("Could not restore")));
+    }
+}
+
+#[test]
+fn hosted_writes_stay_inside_the_host_and_autolineup() {
+    for (id, variant) in [
+        ("hosted_0_53_1", "v053"),
+        ("hosted_state_file_reused", "v053"),
+        ("hosted_in_a_donor", "v053_donor_host"),
+        ("hosted_in_a_busy_function", "v053_busy_only"),
+    ] {
+        let run = assert_scenario(id);
+        let info = hosted_info(variant);
+        let host = &hosted_case(variant)["host"];
+        let host_start = host["code_address"].as_u64().unwrap();
+        let host_end = host_start + host["code_size"].as_u64().unwrap() * 4;
+        let proto = info["auto_proto"].as_u64().unwrap();
+        let k = info["auto_k"].as_u64().unwrap();
+        let k_end = k + info["auto_k_size"].as_u64().unwrap() * 16;
+        for step in &run.steps {
+            for write in writes_of(&step.commands).as_array().unwrap() {
+                let addr = write["addr"].as_u64().unwrap();
+                let end = addr + write["hex"].as_str().unwrap().len() as u64 / 2;
+                let inside = (addr >= host_start && end <= host_end)
+                    || (addr >= k && end <= k_end)
+                    || (addr >= proto && end <= proto + 128);
+                assert!(inside, "{id}: write {addr:#x}..{end:#x}");
+            }
+        }
+    }
+}
+
+#[test]
+fn no_host_long_enough_is_unsupported_and_writes_nothing() {
+    let run = assert_scenario("hosted_no_function_long_enough");
+    for step in &run.steps {
+        assert_eq!(step.error["class"], "UnsupportedBuild");
+        assert!(step.error["message"]
+            .as_str()
+            .unwrap()
+            .contains("không có hàm nào khác đủ dài để chứa code"));
+        assert!(step.commands.iter().all(|c| !c.contains("base64")));
+    }
+    assert_eq!(run.steps[1].commands, vec![format!("pidof {PACKAGE}")]);
+    assert_eq!(run.final_diff, json!([]));
+}
+
+#[test]
+fn an_already_hosted_patch_without_state_is_not_restored() {
+    let run = assert_scenario("hosted_already_patched_without_state");
+    assert!(run.steps[0].error.is_null());
+    assert_ne!(run.final_diff, json!([]));
+}
+
+#[test]
+fn a_hosted_deploy_restores_through_the_builder_api() {
+    let original = image("quick_formation/v053.bin");
+    let game = FakeGame::new(
+        original.clone(),
+        &json!({"dumpsys": "versionName=0.53.1\n", "listing": ""}),
+    );
+    let mut deployer = QuickDeployer::new(&game)
+        .with_settle(Duration::ZERO)
+        .with_counter(Box::new(|| Ok(Some(1))));
+    let units = vec![unit(&json!({"row": 1, "col": 1, "tatari_id": "rock-5"}))];
+    for _ in 0..2 {
+        let outcome = deployer.deploy(&units, &BATTLE_LAYOUT).unwrap();
+        assert!(outcome.complete());
+        assert_eq!(&*game.memory.borrow(), &original);
+        assert!(deployer.is_original().unwrap());
+    }
+    assert!(deployer.restore().unwrap());
     assert_eq!(&*game.memory.borrow(), &original);
 }

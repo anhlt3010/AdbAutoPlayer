@@ -10,6 +10,8 @@ pub const LUA_TTABLE: u8 = 5;
 pub const LUA_TSTRING: u8 = 4;
 pub const LUA_TNUMBER: u8 = 3;
 pub const LUA_TFUNCTION: u8 = 6;
+pub const LUA_VLCL: u8 = 6;
+pub const LUA_TAG_MASK: u8 = 0x3F;
 pub const PARENT_KEYS: [&str; 3] = ["super", "super1", "__index"];
 pub const MAX_PARENT_DEPTH: usize = 6;
 const MAX_STRING: u64 = 1_000_000;
@@ -168,6 +170,7 @@ pub struct Proto {
     pub k_address: u64,
     pub k_size: i64,
     pub consts: Vec<Const>,
+    pub max_stack: u8,
 }
 
 impl Proto {
@@ -492,6 +495,7 @@ pub fn proto_at(mem: &mut DeviceMemory<'_>, proto_addr: u64) -> Result<Proto, Fa
     let ncode = i32_at(&head, 24)?;
     let k_addr = u64_at(&head, 56)?;
     let code_addr = u64_at(&head, 64)?;
+    let max_stack = byte_at(&head, 12)?;
     let raw = mem.read(k_addr, i64::from(nk) * TVALUE as i64)?;
     let count = usize::try_from(nk).unwrap_or(0);
     let mut strings = Vec::new();
@@ -531,6 +535,7 @@ pub fn proto_at(mem: &mut DeviceMemory<'_>, proto_addr: u64) -> Result<Proto, Fa
         k_address: k_addr,
         k_size: i64::from(nk),
         consts,
+        max_stack,
     })
 }
 

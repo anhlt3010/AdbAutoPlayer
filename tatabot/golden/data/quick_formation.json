@@ -52,6 +52,65 @@
    "auto_code_size": 177,
    "auto_k": 75248,
    "auto_k_size": 22
+  },
+  "v053": {
+   "auto_code": 75600,
+   "auto_code_size": 56,
+   "auto_k": 75248,
+   "auto_k_size": 22,
+   "auto_proto": 75824,
+   "hosts": {
+    "OnTouchEnded": 76112,
+    "InitUIRef": 76832,
+    "Show": 77600,
+    "FitPrepareCamera": 78224,
+    "SmallSetup": 79760
+   }
+  },
+  "v053_donor_host": {
+   "auto_code": 75600,
+   "auto_code_size": 56,
+   "auto_k": 75248,
+   "auto_k_size": 22,
+   "auto_proto": 75824,
+   "hosts": {
+    "InitUIRef": 76112,
+    "Show": 76880
+   }
+  },
+  "v053_busy_only": {
+   "auto_code": 75600,
+   "auto_code_size": 56,
+   "auto_k": 75248,
+   "auto_k_size": 22,
+   "auto_proto": 75824,
+   "hosts": {
+    "OnTouchEnded": 76112,
+    "Show": 76816,
+    "SmallSetup": 77440
+   }
+  },
+  "v053_no_host": {
+   "auto_code": 75600,
+   "auto_code_size": 56,
+   "auto_k": 75248,
+   "auto_k_size": 22,
+   "auto_proto": 75824,
+   "hosts": {
+    "InitUIRef": 76112,
+    "Show": 76592
+   }
+  },
+  "v053_already_patched": {
+   "auto_code": 76112,
+   "auto_code_size": 56,
+   "auto_k": 75248,
+   "auto_k_size": 22,
+   "auto_proto": 75824,
+   "hosts": {
+    "InitUIRef": 76112,
+    "Show": 76880
+   }
   }
  },
  "structures": [
@@ -197,6 +256,7 @@
      "AutoLineupDeployByPosition",
      "AutoLineupFillRemaining"
     ],
+    "max_stack": 0,
     "code": [
      32956,
      2147483704,
@@ -683,6 +743,7 @@
      "AddUnitToGrid",
      "AutoLineupAddUnit"
     ],
+    "max_stack": 0,
     "code": [
      32956,
      2147483704,
@@ -1272,6 +1333,7 @@
      "AutoLineupDeployByPosition",
      "AutoLineupFillRemaining"
     ],
+    "max_stack": 0,
     "code": [
      32956,
      2147483704,
@@ -1787,6 +1849,7 @@
      "AutoLineupDeployByPosition",
      "AutoLineupFillRemaining"
     ],
+    "max_stack": 0,
     "code": [
      32956,
      2147483704,
@@ -2301,6 +2364,7 @@
      "AutoLineupDeployByPosition",
      "AutoLineupFillRemaining"
     ],
+    "max_stack": 0,
     "code": [
      16810516,
      16908868,
@@ -2672,6 +2736,1470 @@
     "tid": "e02b0100000000004400000000000000"
    },
    "commands": 3
+  },
+  {
+   "id": "v053",
+   "image": "quick_formation/v053.bin",
+   "module_base": 65536,
+   "export": 69632,
+   "lua_state": 74032,
+   "globals": 82640,
+   "globals_table": [
+    [
+     "_VERSION",
+     "Lua 5.4"
+    ],
+    [
+     "package",
+     {
+      "type": 5,
+      "tag": 69,
+      "address": 82416
+     }
+    ],
+    [
+     "print",
+     {
+      "type": 6,
+      "tag": 22,
+      "address": 4660
+     }
+    ],
+    [
+     1,
+     true
+    ]
+   ],
+   "module": [
+    [
+     1,
+     5
+    ],
+    [
+     "__name",
+     "Src.UI.Battle.View.StageBattlePrepareView.Class"
+    ],
+    [
+     "super",
+     {
+      "type": 5,
+      "tag": 69,
+      "address": 74288
+     }
+    ],
+    [
+     "__index",
+     {
+      "type": 5,
+      "tag": 69,
+      "address": 74224
+     }
+    ],
+    [
+     "AutoLineup",
+     {
+      "type": 6,
+      "tag": 70,
+      "address": 75952
+     }
+    ],
+    [
+     "Native",
+     {
+      "type": 6,
+      "tag": 22,
+      "address": 4660
+     }
+    ],
+    [
+     7,
+     true
+    ],
+    [
+     "OnTouchEnded",
+     {
+      "type": 6,
+      "tag": 70,
+      "address": 76704
+     }
+    ],
+    [
+     "InitUIRef",
+     {
+      "type": 6,
+      "tag": 70,
+      "address": 77488
+     }
+    ],
+    [
+     "Show",
+     {
+      "type": 6,
+      "tag": 70,
+      "address": 78096
+     }
+    ],
+    [
+     "FitPrepareCamera",
+     {
+      "type": 6,
+      "tag": 70,
+      "address": 79632
+     }
+    ],
+    [
+     "SmallSetup",
+     {
+      "type": 6,
+      "tag": 70,
+      "address": 80128
+     }
+    ]
+   ],
+   "find_function": {
+    "AutoLineup": {
+     "type": 6,
+     "tag": 70,
+     "address": 75952
+    },
+    "PresetLineup": {
+     "type": 6,
+     "tag": 70,
+     "address": 80512
+    },
+    "BuildAutoLineupGSDict": {
+     "type": 6,
+     "tag": 70,
+     "address": 80736
+    },
+    "AutoLineupAddUnit": {
+     "type": 6,
+     "tag": 70,
+     "address": 80960
+    },
+    "GetAutoPetList": null,
+    "OnShow": null,
+    "Nope": null
+   },
+   "auto_lineup": {
+    "address": 75824,
+    "code_address": 75600,
+    "code_size": 56,
+    "k_address": 75248,
+    "k_size": 22,
+    "consts": [
+     null,
+     "OnClickClearAllUnit",
+     "CheckUnitFull",
+     "battleController",
+     "GetEnemyElementInfoByLine",
+     "GetAutoPetList",
+     "GetDeployGridsArea",
+     "GetCanDeployCount",
+     "width",
+     "Mathf",
+     "Ceil",
+     "Min",
+     "x",
+     "height",
+     "table",
+     "sort",
+     "GetPositionType",
+     "Front",
+     "table",
+     "insert",
+     "AutoLineupDeployByPosition",
+     "AutoLineupFillRemaining"
+    ],
+    "max_stack": 1,
+    "code": [
+     32956,
+     2147483704,
+     98563,
+     83886478,
+     16810516,
+     2147353217,
+     33555211,
+     16908868,
+     127,
+     2147483064,
+     3244163,
+     150995860,
+     32956,
+     2147483704,
+     98563,
+     83886478,
+     16810516,
+     2147353217,
+     33555211,
+     16908868,
+     127,
+     2147483064,
+     3244163,
+     150995860,
+     32956,
+     2147483704,
+     98563,
+     83886478,
+     16810516,
+     2147353217,
+     33555211,
+     16908868,
+     127,
+     2147483064,
+     3244163,
+     150995860,
+     32956,
+     2147483704,
+     98563,
+     83886478,
+     16810516,
+     2147353217,
+     33555211,
+     16908868,
+     127,
+     2147483064,
+     3244163,
+     150995860,
+     32956,
+     2147483704,
+     98563,
+     83886478,
+     16810516,
+     2147353217,
+     33555211,
+     71
+    ],
+    "disassembly": [
+     "  0 EQK       A=1   B=0   C=0   k=1 ",
+     "  1 JMP       A=0   B=0   C=128 k=0 -> 3",
+     "  2 LOADK     A=2   B=1   C=0   k=1 'battleController'",
+     "  3 GETFIELD  A=3   B=0   C=5   k=0 'GetAutoPetList'",
+     "  4 SELF      A=4   B=0   C=1   k=1 'OnClickClearAllUnit'",
+     "  5 LOADI     A=5   B=254 C=127 k=0 -3",
+     "  6 GETTABUP  A=6   B=0   C=2   k=0 'CheckUnitFull'",
+     "  7 CALL      A=4   B=2   C=1   k=0 ",
+     "  8 OP127     A=0   B=0   C=0   k=0 ",
+     "  9 JMP       A=251 B=255 C=127 k=1 -> 6",
+     " 10 LOADK     A=1   B=49  C=0   k=1 ",
+     " 11 SELF      A=7   B=0   C=9   k=0 ",
+     " 12 EQK       A=1   B=0   C=0   k=1 ",
+     " 13 JMP       A=0   B=0   C=128 k=0 -> 15",
+     " 14 LOADK     A=2   B=1   C=0   k=1 'battleController'",
+     " 15 GETFIELD  A=3   B=0   C=5   k=0 'GetAutoPetList'",
+     " 16 SELF      A=4   B=0   C=1   k=1 'OnClickClearAllUnit'",
+     " 17 LOADI     A=5   B=254 C=127 k=0 -3",
+     " 18 GETTABUP  A=6   B=0   C=2   k=0 'CheckUnitFull'",
+     " 19 CALL      A=4   B=2   C=1   k=0 ",
+     " 20 OP127     A=0   B=0   C=0   k=0 ",
+     " 21 JMP       A=251 B=255 C=127 k=1 -> 18",
+     " 22 LOADK     A=1   B=49  C=0   k=1 ",
+     " 23 SELF      A=7   B=0   C=9   k=0 ",
+     " 24 EQK       A=1   B=0   C=0   k=1 ",
+     " 25 JMP       A=0   B=0   C=128 k=0 -> 27",
+     " 26 LOADK     A=2   B=1   C=0   k=1 'battleController'",
+     " 27 GETFIELD  A=3   B=0   C=5   k=0 'GetAutoPetList'",
+     " 28 SELF      A=4   B=0   C=1   k=1 'OnClickClearAllUnit'",
+     " 29 LOADI     A=5   B=254 C=127 k=0 -3",
+     " 30 GETTABUP  A=6   B=0   C=2   k=0 'CheckUnitFull'",
+     " 31 CALL      A=4   B=2   C=1   k=0 ",
+     " 32 OP127     A=0   B=0   C=0   k=0 ",
+     " 33 JMP       A=251 B=255 C=127 k=1 -> 30",
+     " 34 LOADK     A=1   B=49  C=0   k=1 ",
+     " 35 SELF      A=7   B=0   C=9   k=0 ",
+     " 36 EQK       A=1   B=0   C=0   k=1 ",
+     " 37 JMP       A=0   B=0   C=128 k=0 -> 39",
+     " 38 LOADK     A=2   B=1   C=0   k=1 'battleController'",
+     " 39 GETFIELD  A=3   B=0   C=5   k=0 'GetAutoPetList'",
+     " 40 SELF      A=4   B=0   C=1   k=1 'OnClickClearAllUnit'",
+     " 41 LOADI     A=5   B=254 C=127 k=0 -3",
+     " 42 GETTABUP  A=6   B=0   C=2   k=0 'CheckUnitFull'",
+     " 43 CALL      A=4   B=2   C=1   k=0 ",
+     " 44 OP127     A=0   B=0   C=0   k=0 ",
+     " 45 JMP       A=251 B=255 C=127 k=1 -> 42",
+     " 46 LOADK     A=1   B=49  C=0   k=1 ",
+     " 47 SELF      A=7   B=0   C=9   k=0 ",
+     " 48 EQK       A=1   B=0   C=0   k=1 ",
+     " 49 JMP       A=0   B=0   C=128 k=0 -> 51",
+     " 50 LOADK     A=2   B=1   C=0   k=1 'battleController'",
+     " 51 GETFIELD  A=3   B=0   C=5   k=0 'GetAutoPetList'",
+     " 52 SELF      A=4   B=0   C=1   k=1 'OnClickClearAllUnit'",
+     " 53 LOADI     A=5   B=254 C=127 k=0 -3",
+     " 54 GETTABUP  A=6   B=0   C=2   k=0 'CheckUnitFull'",
+     " 55 RETURN0   A=0   B=0   C=0   k=0 "
+    ]
+   },
+   "looks_patched": false,
+   "host": {
+    "address": 77360,
+    "code_address": 76832,
+    "code_size": 129
+   },
+   "plan": [
+    1,
+    5,
+    21,
+    20,
+    76832,
+    129
+   ],
+   "donors": {
+    "AddUnitToGrid": "70390100000000004400000000000000",
+    "tid": "30390100000000004400000000000000"
+   },
+   "commands": 4
+  },
+  {
+   "id": "v053_donor_host",
+   "image": "quick_formation/v053_donor_host.bin",
+   "module_base": 65536,
+   "export": 69632,
+   "lua_state": 74032,
+   "globals": 80272,
+   "globals_table": [
+    [
+     "_VERSION",
+     "Lua 5.4"
+    ],
+    [
+     "package",
+     {
+      "type": 5,
+      "tag": 69,
+      "address": 80048
+     }
+    ],
+    [
+     "print",
+     {
+      "type": 6,
+      "tag": 22,
+      "address": 4660
+     }
+    ],
+    [
+     1,
+     true
+    ]
+   ],
+   "module": [
+    [
+     1,
+     5
+    ],
+    [
+     "__name",
+     "Src.UI.Battle.View.StageBattlePrepareView.Class"
+    ],
+    [
+     "super",
+     {
+      "type": 5,
+      "tag": 69,
+      "address": 74288
+     }
+    ],
+    [
+     "__index",
+     {
+      "type": 5,
+      "tag": 69,
+      "address": 74224
+     }
+    ],
+    [
+     "AutoLineup",
+     {
+      "type": 6,
+      "tag": 70,
+      "address": 75952
+     }
+    ],
+    [
+     "Native",
+     {
+      "type": 6,
+      "tag": 22,
+      "address": 4660
+     }
+    ],
+    [
+     7,
+     true
+    ],
+    [
+     "InitUIRef",
+     {
+      "type": 6,
+      "tag": 70,
+      "address": 76768
+     }
+    ],
+    [
+     "Show",
+     {
+      "type": 6,
+      "tag": 70,
+      "address": 77376
+     }
+    ]
+   ],
+   "find_function": {
+    "AutoLineup": {
+     "type": 6,
+     "tag": 70,
+     "address": 75952
+    },
+    "PresetLineup": {
+     "type": 6,
+     "tag": 70,
+     "address": 77760
+    },
+    "BuildAutoLineupGSDict": {
+     "type": 6,
+     "tag": 70,
+     "address": 78368
+    },
+    "AutoLineupAddUnit": {
+     "type": 6,
+     "tag": 70,
+     "address": 78592
+    },
+    "GetAutoPetList": null,
+    "OnShow": null,
+    "Nope": null
+   },
+   "auto_lineup": {
+    "address": 75824,
+    "code_address": 75600,
+    "code_size": 56,
+    "k_address": 75248,
+    "k_size": 22,
+    "consts": [
+     null,
+     "OnClickClearAllUnit",
+     "CheckUnitFull",
+     "battleController",
+     "GetEnemyElementInfoByLine",
+     "GetAutoPetList",
+     "GetDeployGridsArea",
+     "GetCanDeployCount",
+     "width",
+     "Mathf",
+     "Ceil",
+     "Min",
+     "x",
+     "height",
+     "table",
+     "sort",
+     "GetPositionType",
+     "Front",
+     "table",
+     "insert",
+     "AutoLineupDeployByPosition",
+     "AutoLineupFillRemaining"
+    ],
+    "max_stack": 1,
+    "code": [
+     32956,
+     2147483704,
+     98563,
+     83886478,
+     16810516,
+     2147353217,
+     33555211,
+     16908868,
+     127,
+     2147483064,
+     3244163,
+     150995860,
+     32956,
+     2147483704,
+     98563,
+     83886478,
+     16810516,
+     2147353217,
+     33555211,
+     16908868,
+     127,
+     2147483064,
+     3244163,
+     150995860,
+     32956,
+     2147483704,
+     98563,
+     83886478,
+     16810516,
+     2147353217,
+     33555211,
+     16908868,
+     127,
+     2147483064,
+     3244163,
+     150995860,
+     32956,
+     2147483704,
+     98563,
+     83886478,
+     16810516,
+     2147353217,
+     33555211,
+     16908868,
+     127,
+     2147483064,
+     3244163,
+     150995860,
+     32956,
+     2147483704,
+     98563,
+     83886478,
+     16810516,
+     2147353217,
+     33555211,
+     71
+    ],
+    "disassembly": [
+     "  0 EQK       A=1   B=0   C=0   k=1 ",
+     "  1 JMP       A=0   B=0   C=128 k=0 -> 3",
+     "  2 LOADK     A=2   B=1   C=0   k=1 'battleController'",
+     "  3 GETFIELD  A=3   B=0   C=5   k=0 'GetAutoPetList'",
+     "  4 SELF      A=4   B=0   C=1   k=1 'OnClickClearAllUnit'",
+     "  5 LOADI     A=5   B=254 C=127 k=0 -3",
+     "  6 GETTABUP  A=6   B=0   C=2   k=0 'CheckUnitFull'",
+     "  7 CALL      A=4   B=2   C=1   k=0 ",
+     "  8 OP127     A=0   B=0   C=0   k=0 ",
+     "  9 JMP       A=251 B=255 C=127 k=1 -> 6",
+     " 10 LOADK     A=1   B=49  C=0   k=1 ",
+     " 11 SELF      A=7   B=0   C=9   k=0 ",
+     " 12 EQK       A=1   B=0   C=0   k=1 ",
+     " 13 JMP       A=0   B=0   C=128 k=0 -> 15",
+     " 14 LOADK     A=2   B=1   C=0   k=1 'battleController'",
+     " 15 GETFIELD  A=3   B=0   C=5   k=0 'GetAutoPetList'",
+     " 16 SELF      A=4   B=0   C=1   k=1 'OnClickClearAllUnit'",
+     " 17 LOADI     A=5   B=254 C=127 k=0 -3",
+     " 18 GETTABUP  A=6   B=0   C=2   k=0 'CheckUnitFull'",
+     " 19 CALL      A=4   B=2   C=1   k=0 ",
+     " 20 OP127     A=0   B=0   C=0   k=0 ",
+     " 21 JMP       A=251 B=255 C=127 k=1 -> 18",
+     " 22 LOADK     A=1   B=49  C=0   k=1 ",
+     " 23 SELF      A=7   B=0   C=9   k=0 ",
+     " 24 EQK       A=1   B=0   C=0   k=1 ",
+     " 25 JMP       A=0   B=0   C=128 k=0 -> 27",
+     " 26 LOADK     A=2   B=1   C=0   k=1 'battleController'",
+     " 27 GETFIELD  A=3   B=0   C=5   k=0 'GetAutoPetList'",
+     " 28 SELF      A=4   B=0   C=1   k=1 'OnClickClearAllUnit'",
+     " 29 LOADI     A=5   B=254 C=127 k=0 -3",
+     " 30 GETTABUP  A=6   B=0   C=2   k=0 'CheckUnitFull'",
+     " 31 CALL      A=4   B=2   C=1   k=0 ",
+     " 32 OP127     A=0   B=0   C=0   k=0 ",
+     " 33 JMP       A=251 B=255 C=127 k=1 -> 30",
+     " 34 LOADK     A=1   B=49  C=0   k=1 ",
+     " 35 SELF      A=7   B=0   C=9   k=0 ",
+     " 36 EQK       A=1   B=0   C=0   k=1 ",
+     " 37 JMP       A=0   B=0   C=128 k=0 -> 39",
+     " 38 LOADK     A=2   B=1   C=0   k=1 'battleController'",
+     " 39 GETFIELD  A=3   B=0   C=5   k=0 'GetAutoPetList'",
+     " 40 SELF      A=4   B=0   C=1   k=1 'OnClickClearAllUnit'",
+     " 41 LOADI     A=5   B=254 C=127 k=0 -3",
+     " 42 GETTABUP  A=6   B=0   C=2   k=0 'CheckUnitFull'",
+     " 43 CALL      A=4   B=2   C=1   k=0 ",
+     " 44 OP127     A=0   B=0   C=0   k=0 ",
+     " 45 JMP       A=251 B=255 C=127 k=1 -> 42",
+     " 46 LOADK     A=1   B=49  C=0   k=1 ",
+     " 47 SELF      A=7   B=0   C=9   k=0 ",
+     " 48 EQK       A=1   B=0   C=0   k=1 ",
+     " 49 JMP       A=0   B=0   C=128 k=0 -> 51",
+     " 50 LOADK     A=2   B=1   C=0   k=1 'battleController'",
+     " 51 GETFIELD  A=3   B=0   C=5   k=0 'GetAutoPetList'",
+     " 52 SELF      A=4   B=0   C=1   k=1 'OnClickClearAllUnit'",
+     " 53 LOADI     A=5   B=254 C=127 k=0 -3",
+     " 54 GETTABUP  A=6   B=0   C=2   k=0 'CheckUnitFull'",
+     " 55 RETURN0   A=0   B=0   C=0   k=0 "
+    ]
+   },
+   "looks_patched": false,
+   "host": {
+    "address": 78240,
+    "code_address": 77840,
+    "code_size": 100
+   },
+   "plan": [
+    1,
+    5,
+    21,
+    20,
+    77840,
+    100
+   ],
+   "donors": {
+    "AddUnitToGrid": "b02e0100000000004400000000000000",
+    "tid": "702e0100000000004400000000000000"
+   },
+   "commands": 3
+  },
+  {
+   "id": "v053_busy_only",
+   "image": "quick_formation/v053_busy_only.bin",
+   "module_base": 65536,
+   "export": 69632,
+   "lua_state": 74032,
+   "globals": 80320,
+   "globals_table": [
+    [
+     "_VERSION",
+     "Lua 5.4"
+    ],
+    [
+     "package",
+     {
+      "type": 5,
+      "tag": 69,
+      "address": 80096
+     }
+    ],
+    [
+     "print",
+     {
+      "type": 6,
+      "tag": 22,
+      "address": 4660
+     }
+    ],
+    [
+     1,
+     true
+    ]
+   ],
+   "module": [
+    [
+     1,
+     5
+    ],
+    [
+     "__name",
+     "Src.UI.Battle.View.StageBattlePrepareView.Class"
+    ],
+    [
+     "super",
+     {
+      "type": 5,
+      "tag": 69,
+      "address": 74288
+     }
+    ],
+    [
+     "__index",
+     {
+      "type": 5,
+      "tag": 69,
+      "address": 74224
+     }
+    ],
+    [
+     "AutoLineup",
+     {
+      "type": 6,
+      "tag": 70,
+      "address": 75952
+     }
+    ],
+    [
+     "Native",
+     {
+      "type": 6,
+      "tag": 22,
+      "address": 4660
+     }
+    ],
+    [
+     7,
+     true
+    ],
+    [
+     "OnTouchEnded",
+     {
+      "type": 6,
+      "tag": 70,
+      "address": 76704
+     }
+    ],
+    [
+     "Show",
+     {
+      "type": 6,
+      "tag": 70,
+      "address": 77312
+     }
+    ],
+    [
+     "SmallSetup",
+     {
+      "type": 6,
+      "tag": 70,
+      "address": 77808
+     }
+    ]
+   ],
+   "find_function": {
+    "AutoLineup": {
+     "type": 6,
+     "tag": 70,
+     "address": 75952
+    },
+    "PresetLineup": {
+     "type": 6,
+     "tag": 70,
+     "address": 78192
+    },
+    "BuildAutoLineupGSDict": {
+     "type": 6,
+     "tag": 70,
+     "address": 78416
+    },
+    "AutoLineupAddUnit": {
+     "type": 6,
+     "tag": 70,
+     "address": 78640
+    },
+    "GetAutoPetList": null,
+    "OnShow": null,
+    "Nope": null
+   },
+   "auto_lineup": {
+    "address": 75824,
+    "code_address": 75600,
+    "code_size": 56,
+    "k_address": 75248,
+    "k_size": 22,
+    "consts": [
+     null,
+     "OnClickClearAllUnit",
+     "CheckUnitFull",
+     "battleController",
+     "GetEnemyElementInfoByLine",
+     "GetAutoPetList",
+     "GetDeployGridsArea",
+     "GetCanDeployCount",
+     "width",
+     "Mathf",
+     "Ceil",
+     "Min",
+     "x",
+     "height",
+     "table",
+     "sort",
+     "GetPositionType",
+     "Front",
+     "table",
+     "insert",
+     "AutoLineupDeployByPosition",
+     "AutoLineupFillRemaining"
+    ],
+    "max_stack": 1,
+    "code": [
+     32956,
+     2147483704,
+     98563,
+     83886478,
+     16810516,
+     2147353217,
+     33555211,
+     16908868,
+     127,
+     2147483064,
+     3244163,
+     150995860,
+     32956,
+     2147483704,
+     98563,
+     83886478,
+     16810516,
+     2147353217,
+     33555211,
+     16908868,
+     127,
+     2147483064,
+     3244163,
+     150995860,
+     32956,
+     2147483704,
+     98563,
+     83886478,
+     16810516,
+     2147353217,
+     33555211,
+     16908868,
+     127,
+     2147483064,
+     3244163,
+     150995860,
+     32956,
+     2147483704,
+     98563,
+     83886478,
+     16810516,
+     2147353217,
+     33555211,
+     16908868,
+     127,
+     2147483064,
+     3244163,
+     150995860,
+     32956,
+     2147483704,
+     98563,
+     83886478,
+     16810516,
+     2147353217,
+     33555211,
+     71
+    ],
+    "disassembly": [
+     "  0 EQK       A=1   B=0   C=0   k=1 ",
+     "  1 JMP       A=0   B=0   C=128 k=0 -> 3",
+     "  2 LOADK     A=2   B=1   C=0   k=1 'battleController'",
+     "  3 GETFIELD  A=3   B=0   C=5   k=0 'GetAutoPetList'",
+     "  4 SELF      A=4   B=0   C=1   k=1 'OnClickClearAllUnit'",
+     "  5 LOADI     A=5   B=254 C=127 k=0 -3",
+     "  6 GETTABUP  A=6   B=0   C=2   k=0 'CheckUnitFull'",
+     "  7 CALL      A=4   B=2   C=1   k=0 ",
+     "  8 OP127     A=0   B=0   C=0   k=0 ",
+     "  9 JMP       A=251 B=255 C=127 k=1 -> 6",
+     " 10 LOADK     A=1   B=49  C=0   k=1 ",
+     " 11 SELF      A=7   B=0   C=9   k=0 ",
+     " 12 EQK       A=1   B=0   C=0   k=1 ",
+     " 13 JMP       A=0   B=0   C=128 k=0 -> 15",
+     " 14 LOADK     A=2   B=1   C=0   k=1 'battleController'",
+     " 15 GETFIELD  A=3   B=0   C=5   k=0 'GetAutoPetList'",
+     " 16 SELF      A=4   B=0   C=1   k=1 'OnClickClearAllUnit'",
+     " 17 LOADI     A=5   B=254 C=127 k=0 -3",
+     " 18 GETTABUP  A=6   B=0   C=2   k=0 'CheckUnitFull'",
+     " 19 CALL      A=4   B=2   C=1   k=0 ",
+     " 20 OP127     A=0   B=0   C=0   k=0 ",
+     " 21 JMP       A=251 B=255 C=127 k=1 -> 18",
+     " 22 LOADK     A=1   B=49  C=0   k=1 ",
+     " 23 SELF      A=7   B=0   C=9   k=0 ",
+     " 24 EQK       A=1   B=0   C=0   k=1 ",
+     " 25 JMP       A=0   B=0   C=128 k=0 -> 27",
+     " 26 LOADK     A=2   B=1   C=0   k=1 'battleController'",
+     " 27 GETFIELD  A=3   B=0   C=5   k=0 'GetAutoPetList'",
+     " 28 SELF      A=4   B=0   C=1   k=1 'OnClickClearAllUnit'",
+     " 29 LOADI     A=5   B=254 C=127 k=0 -3",
+     " 30 GETTABUP  A=6   B=0   C=2   k=0 'CheckUnitFull'",
+     " 31 CALL      A=4   B=2   C=1   k=0 ",
+     " 32 OP127     A=0   B=0   C=0   k=0 ",
+     " 33 JMP       A=251 B=255 C=127 k=1 -> 30",
+     " 34 LOADK     A=1   B=49  C=0   k=1 ",
+     " 35 SELF      A=7   B=0   C=9   k=0 ",
+     " 36 EQK       A=1   B=0   C=0   k=1 ",
+     " 37 JMP       A=0   B=0   C=128 k=0 -> 39",
+     " 38 LOADK     A=2   B=1   C=0   k=1 'battleController'",
+     " 39 GETFIELD  A=3   B=0   C=5   k=0 'GetAutoPetList'",
+     " 40 SELF      A=4   B=0   C=1   k=1 'OnClickClearAllUnit'",
+     " 41 LOADI     A=5   B=254 C=127 k=0 -3",
+     " 42 GETTABUP  A=6   B=0   C=2   k=0 'CheckUnitFull'",
+     " 43 CALL      A=4   B=2   C=1   k=0 ",
+     " 44 OP127     A=0   B=0   C=0   k=0 ",
+     " 45 JMP       A=251 B=255 C=127 k=1 -> 42",
+     " 46 LOADK     A=1   B=49  C=0   k=1 ",
+     " 47 SELF      A=7   B=0   C=9   k=0 ",
+     " 48 EQK       A=1   B=0   C=0   k=1 ",
+     " 49 JMP       A=0   B=0   C=128 k=0 -> 51",
+     " 50 LOADK     A=2   B=1   C=0   k=1 'battleController'",
+     " 51 GETFIELD  A=3   B=0   C=5   k=0 'GetAutoPetList'",
+     " 52 SELF      A=4   B=0   C=1   k=1 'OnClickClearAllUnit'",
+     " 53 LOADI     A=5   B=254 C=127 k=0 -3",
+     " 54 GETTABUP  A=6   B=0   C=2   k=0 'CheckUnitFull'",
+     " 55 RETURN0   A=0   B=0   C=0   k=0 "
+    ]
+   },
+   "looks_patched": false,
+   "host": {
+    "address": 77184,
+    "code_address": 76816,
+    "code_size": 90
+   },
+   "plan": [
+    1,
+    5,
+    21,
+    20,
+    76816,
+    90
+   ],
+   "donors": {
+    "AddUnitToGrid": "60300100000000004400000000000000",
+    "tid": "20300100000000004400000000000000"
+   },
+   "commands": 3
+  },
+  {
+   "id": "v053_no_host",
+   "image": "quick_formation/v053_no_host.bin",
+   "module_base": 65536,
+   "export": 69632,
+   "lua_state": 74032,
+   "globals": 79440,
+   "globals_table": [
+    [
+     "_VERSION",
+     "Lua 5.4"
+    ],
+    [
+     "package",
+     {
+      "type": 5,
+      "tag": 69,
+      "address": 79216
+     }
+    ],
+    [
+     "print",
+     {
+      "type": 6,
+      "tag": 22,
+      "address": 4660
+     }
+    ],
+    [
+     1,
+     true
+    ]
+   ],
+   "module": [
+    [
+     1,
+     5
+    ],
+    [
+     "__name",
+     "Src.UI.Battle.View.StageBattlePrepareView.Class"
+    ],
+    [
+     "super",
+     {
+      "type": 5,
+      "tag": 69,
+      "address": 74288
+     }
+    ],
+    [
+     "__index",
+     {
+      "type": 5,
+      "tag": 69,
+      "address": 74224
+     }
+    ],
+    [
+     "AutoLineup",
+     {
+      "type": 6,
+      "tag": 70,
+      "address": 75952
+     }
+    ],
+    [
+     "Native",
+     {
+      "type": 6,
+      "tag": 22,
+      "address": 4660
+     }
+    ],
+    [
+     7,
+     true
+    ],
+    [
+     "InitUIRef",
+     {
+      "type": 6,
+      "tag": 70,
+      "address": 76480
+     }
+    ],
+    [
+     "Show",
+     {
+      "type": 6,
+      "tag": 70,
+      "address": 76928
+     }
+    ]
+   ],
+   "find_function": {
+    "AutoLineup": {
+     "type": 6,
+     "tag": 70,
+     "address": 75952
+    },
+    "PresetLineup": {
+     "type": 6,
+     "tag": 70,
+     "address": 77312
+    },
+    "BuildAutoLineupGSDict": {
+     "type": 6,
+     "tag": 70,
+     "address": 77536
+    },
+    "AutoLineupAddUnit": {
+     "type": 6,
+     "tag": 70,
+     "address": 77760
+    },
+    "GetAutoPetList": null,
+    "OnShow": null,
+    "Nope": null
+   },
+   "auto_lineup": {
+    "address": 75824,
+    "code_address": 75600,
+    "code_size": 56,
+    "k_address": 75248,
+    "k_size": 22,
+    "consts": [
+     null,
+     "OnClickClearAllUnit",
+     "CheckUnitFull",
+     "battleController",
+     "GetEnemyElementInfoByLine",
+     "GetAutoPetList",
+     "GetDeployGridsArea",
+     "GetCanDeployCount",
+     "width",
+     "Mathf",
+     "Ceil",
+     "Min",
+     "x",
+     "height",
+     "table",
+     "sort",
+     "GetPositionType",
+     "Front",
+     "table",
+     "insert",
+     "AutoLineupDeployByPosition",
+     "AutoLineupFillRemaining"
+    ],
+    "max_stack": 1,
+    "code": [
+     32956,
+     2147483704,
+     98563,
+     83886478,
+     16810516,
+     2147353217,
+     33555211,
+     16908868,
+     127,
+     2147483064,
+     3244163,
+     150995860,
+     32956,
+     2147483704,
+     98563,
+     83886478,
+     16810516,
+     2147353217,
+     33555211,
+     16908868,
+     127,
+     2147483064,
+     3244163,
+     150995860,
+     32956,
+     2147483704,
+     98563,
+     83886478,
+     16810516,
+     2147353217,
+     33555211,
+     16908868,
+     127,
+     2147483064,
+     3244163,
+     150995860,
+     32956,
+     2147483704,
+     98563,
+     83886478,
+     16810516,
+     2147353217,
+     33555211,
+     16908868,
+     127,
+     2147483064,
+     3244163,
+     150995860,
+     32956,
+     2147483704,
+     98563,
+     83886478,
+     16810516,
+     2147353217,
+     33555211,
+     71
+    ],
+    "disassembly": [
+     "  0 EQK       A=1   B=0   C=0   k=1 ",
+     "  1 JMP       A=0   B=0   C=128 k=0 -> 3",
+     "  2 LOADK     A=2   B=1   C=0   k=1 'battleController'",
+     "  3 GETFIELD  A=3   B=0   C=5   k=0 'GetAutoPetList'",
+     "  4 SELF      A=4   B=0   C=1   k=1 'OnClickClearAllUnit'",
+     "  5 LOADI     A=5   B=254 C=127 k=0 -3",
+     "  6 GETTABUP  A=6   B=0   C=2   k=0 'CheckUnitFull'",
+     "  7 CALL      A=4   B=2   C=1   k=0 ",
+     "  8 OP127     A=0   B=0   C=0   k=0 ",
+     "  9 JMP       A=251 B=255 C=127 k=1 -> 6",
+     " 10 LOADK     A=1   B=49  C=0   k=1 ",
+     " 11 SELF      A=7   B=0   C=9   k=0 ",
+     " 12 EQK       A=1   B=0   C=0   k=1 ",
+     " 13 JMP       A=0   B=0   C=128 k=0 -> 15",
+     " 14 LOADK     A=2   B=1   C=0   k=1 'battleController'",
+     " 15 GETFIELD  A=3   B=0   C=5   k=0 'GetAutoPetList'",
+     " 16 SELF      A=4   B=0   C=1   k=1 'OnClickClearAllUnit'",
+     " 17 LOADI     A=5   B=254 C=127 k=0 -3",
+     " 18 GETTABUP  A=6   B=0   C=2   k=0 'CheckUnitFull'",
+     " 19 CALL      A=4   B=2   C=1   k=0 ",
+     " 20 OP127     A=0   B=0   C=0   k=0 ",
+     " 21 JMP       A=251 B=255 C=127 k=1 -> 18",
+     " 22 LOADK     A=1   B=49  C=0   k=1 ",
+     " 23 SELF      A=7   B=0   C=9   k=0 ",
+     " 24 EQK       A=1   B=0   C=0   k=1 ",
+     " 25 JMP       A=0   B=0   C=128 k=0 -> 27",
+     " 26 LOADK     A=2   B=1   C=0   k=1 'battleController'",
+     " 27 GETFIELD  A=3   B=0   C=5   k=0 'GetAutoPetList'",
+     " 28 SELF      A=4   B=0   C=1   k=1 'OnClickClearAllUnit'",
+     " 29 LOADI     A=5   B=254 C=127 k=0 -3",
+     " 30 GETTABUP  A=6   B=0   C=2   k=0 'CheckUnitFull'",
+     " 31 CALL      A=4   B=2   C=1   k=0 ",
+     " 32 OP127     A=0   B=0   C=0   k=0 ",
+     " 33 JMP       A=251 B=255 C=127 k=1 -> 30",
+     " 34 LOADK     A=1   B=49  C=0   k=1 ",
+     " 35 SELF      A=7   B=0   C=9   k=0 ",
+     " 36 EQK       A=1   B=0   C=0   k=1 ",
+     " 37 JMP       A=0   B=0   C=128 k=0 -> 39",
+     " 38 LOADK     A=2   B=1   C=0   k=1 'battleController'",
+     " 39 GETFIELD  A=3   B=0   C=5   k=0 'GetAutoPetList'",
+     " 40 SELF      A=4   B=0   C=1   k=1 'OnClickClearAllUnit'",
+     " 41 LOADI     A=5   B=254 C=127 k=0 -3",
+     " 42 GETTABUP  A=6   B=0   C=2   k=0 'CheckUnitFull'",
+     " 43 CALL      A=4   B=2   C=1   k=0 ",
+     " 44 OP127     A=0   B=0   C=0   k=0 ",
+     " 45 JMP       A=251 B=255 C=127 k=1 -> 42",
+     " 46 LOADK     A=1   B=49  C=0   k=1 ",
+     " 47 SELF      A=7   B=0   C=9   k=0 ",
+     " 48 EQK       A=1   B=0   C=0   k=1 ",
+     " 49 JMP       A=0   B=0   C=128 k=0 -> 51",
+     " 50 LOADK     A=2   B=1   C=0   k=1 'battleController'",
+     " 51 GETFIELD  A=3   B=0   C=5   k=0 'GetAutoPetList'",
+     " 52 SELF      A=4   B=0   C=1   k=1 'OnClickClearAllUnit'",
+     " 53 LOADI     A=5   B=254 C=127 k=0 -3",
+     " 54 GETTABUP  A=6   B=0   C=2   k=0 'CheckUnitFull'",
+     " 55 RETURN0   A=0   B=0   C=0   k=0 "
+    ]
+   },
+   "looks_patched": false,
+   "host": null,
+   "plan": {
+    "class": "UnsupportedBuild",
+    "message": "AutoLineup của game quá ngắn (56 < 87 lệnh) và không có hàm nào khác đủ dài để chứa code"
+   },
+   "donors": {
+    "AddUnitToGrid": "f02c0100000000004400000000000000",
+    "tid": "b02c0100000000004400000000000000"
+   },
+   "commands": 3
+  },
+  {
+   "id": "v053_already_patched",
+   "image": "quick_formation/v053_already_patched.bin",
+   "module_base": 65536,
+   "export": 69632,
+   "lua_state": 74032,
+   "globals": 79888,
+   "globals_table": [
+    [
+     "_VERSION",
+     "Lua 5.4"
+    ],
+    [
+     "package",
+     {
+      "type": 5,
+      "tag": 69,
+      "address": 79664
+     }
+    ],
+    [
+     "print",
+     {
+      "type": 6,
+      "tag": 22,
+      "address": 4660
+     }
+    ],
+    [
+     1,
+     true
+    ]
+   ],
+   "module": [
+    [
+     1,
+     5
+    ],
+    [
+     "__name",
+     "Src.UI.Battle.View.StageBattlePrepareView.Class"
+    ],
+    [
+     "super",
+     {
+      "type": 5,
+      "tag": 69,
+      "address": 74288
+     }
+    ],
+    [
+     "__index",
+     {
+      "type": 5,
+      "tag": 69,
+      "address": 74224
+     }
+    ],
+    [
+     "AutoLineup",
+     {
+      "type": 6,
+      "tag": 70,
+      "address": 75952
+     }
+    ],
+    [
+     "Native",
+     {
+      "type": 6,
+      "tag": 22,
+      "address": 4660
+     }
+    ],
+    [
+     7,
+     true
+    ],
+    [
+     "InitUIRef",
+     {
+      "type": 6,
+      "tag": 70,
+      "address": 76768
+     }
+    ],
+    [
+     "Show",
+     {
+      "type": 6,
+      "tag": 70,
+      "address": 77376
+     }
+    ]
+   ],
+   "find_function": {
+    "AutoLineup": {
+     "type": 6,
+     "tag": 70,
+     "address": 75952
+    },
+    "PresetLineup": {
+     "type": 6,
+     "tag": 70,
+     "address": 77760
+    },
+    "BuildAutoLineupGSDict": {
+     "type": 6,
+     "tag": 70,
+     "address": 77984
+    },
+    "AutoLineupAddUnit": {
+     "type": 6,
+     "tag": 70,
+     "address": 78208
+    },
+    "GetAutoPetList": null,
+    "OnShow": null,
+    "Nope": null
+   },
+   "auto_lineup": {
+    "address": 75824,
+    "code_address": 76112,
+    "code_size": 56,
+    "k_address": 75248,
+    "k_size": 22,
+    "consts": [
+     null,
+     "OnClickClearAllUnit",
+     "CheckUnitFull",
+     "battleController",
+     "GetEnemyElementInfoByLine",
+     "GetAutoPetList",
+     "GetDeployGridsArea",
+     "GetCanDeployCount",
+     "width",
+     "Mathf",
+     "Ceil",
+     "Min",
+     "x",
+     "height",
+     "table",
+     "sort",
+     "GetPositionType",
+     "Front",
+     "table",
+     "insert",
+     "AutoLineupDeployByPosition",
+     "AutoLineupFillRemaining"
+    ],
+    "max_stack": 1,
+    "code": [
+     16810516,
+     16908868,
+     83918996,
+     33685700,
+     275,
+     82,
+     403,
+     82,
+     2147549697,
+     68682001,
+     2147549697,
+     68682129,
+     2147484289,
+     66356,
+     2147484545,
+     426698,
+     134284428,
+     352912654,
+     167904652,
+     1474,
+     2147484600,
+     335545870,
+     1664,
+     591616,
+     722816,
+     167970828,
+     2183,
+     2309,
+     17237572,
+     459465,
+     71,
+     16908868,
+     127,
+     2147483064,
+     3244163,
+     150995860,
+     32956,
+     2147483704,
+     98563,
+     83886478,
+     16810516,
+     2147353217,
+     33555211,
+     16908868,
+     127,
+     2147483064,
+     3244163,
+     150995860,
+     32956,
+     2147483704,
+     98563,
+     83886478,
+     16810516,
+     2147353217,
+     33555211,
+     16908868
+    ],
+    "disassembly": [
+     "  0 SELF      A=4   B=0   C=1   k=1 'OnClickClearAllUnit'",
+     "  1 CALL      A=4   B=2   C=1   k=0 ",
+     "  2 SELF      A=1   B=0   C=5   k=1 'GetAutoPetList'",
+     "  3 CALL      A=1   B=2   C=2   k=0 ",
+     "  4 NEWTABLE  A=2   B=0   C=0   k=0 ",
+     "  5 EXTRAARG  A=0   B=0   C=0   k=0 ",
+     "  6 NEWTABLE  A=3   B=0   C=0   k=0 ",
+     "  7 EXTRAARG  A=0   B=0   C=0   k=0 ",
+     "  8 LOADI     A=4   B=1   C=128 k=0 3",
+     "  9 SETI      A=2   B=24  C=4   k=0 ",
+     " 10 LOADI     A=4   B=1   C=128 k=0 3",
+     " 11 SETI      A=3   B=24  C=4   k=0 ",
+     " 12 LOADI     A=5   B=0   C=128 k=0 1",
+     " 13 LEN       A=6   B=1   C=0   k=0 ",
+     " 14 LOADI     A=7   B=0   C=128 k=0 1",
+     " 15 FORPREP   A=5   B=6   C=0   k=1 ",
+     " 16 GETTABLE  A=9   B=1   C=8   k=0 ",
+     " 17 GETFIELD  A=10  B=9   C=21  k=0 'AutoLineupFillRemaining'",
+     " 18 GETTABLE  A=11  B=2   C=10  k=0 ",
+     " 19 TEST      A=11  B=0   C=0   k=0 ",
+     " 20 JMP       A=7   B=0   C=128 k=0 -> 29",
+     " 21 GETFIELD  A=12  B=0   C=20  k=0 'AutoLineupDeployByPosition'",
+     " 22 MOVE      A=13  B=0   C=0   k=0 ",
+     " 23 MOVE      A=14  B=9   C=0   k=0 ",
+     " 24 MOVE      A=15  B=11  C=0   k=0 ",
+     " 25 GETTABLE  A=16  B=3   C=10  k=0 ",
+     " 26 LOADTRUE  A=17  B=0   C=0   k=0 ",
+     " 27 LOADFALSE A=18  B=0   C=0   k=0 ",
+     " 28 CALL      A=12  B=7   C=1   k=0 ",
+     " 29 FORLOOP   A=5   B=7   C=0   k=0 ",
+     " 30 RETURN0   A=0   B=0   C=0   k=0 ",
+     " 31 CALL      A=4   B=2   C=1   k=0 ",
+     " 32 OP127     A=0   B=0   C=0   k=0 ",
+     " 33 JMP       A=251 B=255 C=127 k=1 -> 30",
+     " 34 LOADK     A=1   B=49  C=0   k=1 ",
+     " 35 SELF      A=7   B=0   C=9   k=0 ",
+     " 36 EQK       A=1   B=0   C=0   k=1 ",
+     " 37 JMP       A=0   B=0   C=128 k=0 -> 39",
+     " 38 LOADK     A=2   B=1   C=0   k=1 'battleController'",
+     " 39 GETFIELD  A=3   B=0   C=5   k=0 'GetAutoPetList'",
+     " 40 SELF      A=4   B=0   C=1   k=1 'OnClickClearAllUnit'",
+     " 41 LOADI     A=5   B=254 C=127 k=0 -3",
+     " 42 GETTABUP  A=6   B=0   C=2   k=0 'CheckUnitFull'",
+     " 43 CALL      A=4   B=2   C=1   k=0 ",
+     " 44 OP127     A=0   B=0   C=0   k=0 ",
+     " 45 JMP       A=251 B=255 C=127 k=1 -> 42",
+     " 46 LOADK     A=1   B=49  C=0   k=1 ",
+     " 47 SELF      A=7   B=0   C=9   k=0 ",
+     " 48 EQK       A=1   B=0   C=0   k=1 ",
+     " 49 JMP       A=0   B=0   C=128 k=0 -> 51",
+     " 50 LOADK     A=2   B=1   C=0   k=1 'battleController'",
+     " 51 GETFIELD  A=3   B=0   C=5   k=0 'GetAutoPetList'",
+     " 52 SELF      A=4   B=0   C=1   k=1 'OnClickClearAllUnit'",
+     " 53 LOADI     A=5   B=254 C=127 k=0 -3",
+     " 54 GETTABUP  A=6   B=0   C=2   k=0 'CheckUnitFull'",
+     " 55 CALL      A=4   B=2   C=1   k=0 "
+    ]
+   },
+   "looks_patched": true,
+   "host": {
+    "address": 76640,
+    "code_address": 76112,
+    "code_size": 129
+   },
+   "plan": [
+    1,
+    5,
+    21,
+    20,
+    76112,
+    129
+   ],
+   "donors": {
+    "AddUnitToGrid": "b02e0100000000004400000000000000",
+    "tid": "702e0100000000004400000000000000"
+   },
+   "commands": 3
   }
  ],
  "scenarios": [
@@ -2744,7 +4272,7 @@
      "logs": [
       [
        "INFO",
-       "Quick deploy: game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1)."
+       "Quick deploy: game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1)."
       ],
       [
        "INFO",
@@ -3117,7 +4645,7 @@
      "logs": [
       [
        "INFO",
-       "Quick deploy: game phiên bản 0.51.1 đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1)."
+       "Quick deploy: game phiên bản 0.51.1 đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1)."
       ],
       [
        "INFO",
@@ -3271,7 +4799,7 @@
      "logs": [
       [
        "INFO",
-       "Quick deploy: game phiên bản 0.60.0 (APK 0.51.1, bản tài nguyên 200000) chưa được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1). Vẫn thử xếp đội hình bằng Quick deploy, nếu không được bot sẽ kéo thả."
+       "Quick deploy: game phiên bản 0.60.0 (APK 0.51.1, bản tài nguyên 200000) chưa được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1). Vẫn thử xếp đội hình bằng Quick deploy, nếu không được bot sẽ kéo thả."
       ],
       [
        "INFO",
@@ -3528,7 +5056,7 @@
      "outcome": null,
      "error": {
       "class": "UnsupportedBuild",
-      "message": "game phiên bản 0.60.0 (APK 0.51.1, bản tài nguyên 200000) chưa được Quick deploy hỗ trợ (game không còn hàm AutoLineup ở màn xếp đội hình); các bản đã kiểm chứng: 0.51.1, 0.52.1"
+      "message": "game phiên bản 0.60.0 (APK 0.51.1, bản tài nguyên 200000) chưa được Quick deploy hỗ trợ (game không còn hàm AutoLineup ở màn xếp đội hình); các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1"
      },
      "commands": [
       "pidof com.farlightgames.pgame.gp.vn",
@@ -3541,7 +5069,7 @@
      "logs": [
       [
        "INFO",
-       "Quick deploy: game phiên bản 0.60.0 (APK 0.51.1, bản tài nguyên 200000) chưa được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1). Vẫn thử xếp đội hình bằng Quick deploy, nếu không được bot sẽ kéo thả."
+       "Quick deploy: game phiên bản 0.60.0 (APK 0.51.1, bản tài nguyên 200000) chưa được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1). Vẫn thử xếp đội hình bằng Quick deploy, nếu không được bot sẽ kéo thả."
       ],
       [
        "INFO",
@@ -3580,7 +5108,7 @@
      "outcome": null,
      "error": {
       "class": "UnsupportedBuild",
-      "message": "game phiên bản 0.60.0 (APK 0.51.1, bản tài nguyên 200000) chưa được Quick deploy hỗ trợ (game không còn hàm AutoLineup ở màn xếp đội hình); các bản đã kiểm chứng: 0.51.1, 0.52.1"
+      "message": "game phiên bản 0.60.0 (APK 0.51.1, bản tài nguyên 200000) chưa được Quick deploy hỗ trợ (game không còn hàm AutoLineup ở màn xếp đội hình); các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1"
      },
      "commands": [
       "pidof com.farlightgames.pgame.gp.vn"
@@ -3614,7 +5142,7 @@
      "outcome": null,
      "error": {
       "class": "UnsupportedBuild",
-      "message": "game phiên bản 0.60.0 (APK 0.51.1, bản tài nguyên 200000) chưa được Quick deploy hỗ trợ (game không còn hàm AutoLineup ở màn xếp đội hình); các bản đã kiểm chứng: 0.51.1, 0.52.1"
+      "message": "game phiên bản 0.60.0 (APK 0.51.1, bản tài nguyên 200000) chưa được Quick deploy hỗ trợ (game không còn hàm AutoLineup ở màn xếp đội hình); các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1"
      },
      "commands": [
       "pidof com.farlightgames.pgame.gp.vn",
@@ -3627,7 +5155,7 @@
      "logs": [
       [
        "INFO",
-       "Quick deploy: game phiên bản 0.60.0 (APK 0.51.1, bản tài nguyên 200000) chưa được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1). Vẫn thử xếp đội hình bằng Quick deploy, nếu không được bot sẽ kéo thả."
+       "Quick deploy: game phiên bản 0.60.0 (APK 0.51.1, bản tài nguyên 200000) chưa được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1). Vẫn thử xếp đội hình bằng Quick deploy, nếu không được bot sẽ kéo thả."
       ],
       [
        "INFO",
@@ -3677,7 +5205,7 @@
      "outcome": null,
      "error": {
       "class": "UnsupportedBuild",
-      "message": "game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) chưa được Quick deploy hỗ trợ (AutoLineup của game không còn gọi GetAutoPetList); các bản đã kiểm chứng: 0.51.1, 0.52.1"
+      "message": "game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) chưa được Quick deploy hỗ trợ (AutoLineup của game không còn gọi GetAutoPetList); các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1"
      },
      "commands": [
       "pidof com.farlightgames.pgame.gp.vn",
@@ -3690,7 +5218,7 @@
      "logs": [
       [
        "INFO",
-       "Quick deploy: game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1)."
+       "Quick deploy: game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1)."
       ],
       [
        "INFO",
@@ -3740,7 +5268,7 @@
      "outcome": null,
      "error": {
       "class": "UnsupportedBuild",
-      "message": "game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) chưa được Quick deploy hỗ trợ (unexpected Lua version 'Lua 5.3'); các bản đã kiểm chứng: 0.51.1, 0.52.1"
+      "message": "game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) chưa được Quick deploy hỗ trợ (unexpected Lua version 'Lua 5.3'); các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1"
      },
      "commands": [
       "pidof com.farlightgames.pgame.gp.vn",
@@ -3753,7 +5281,7 @@
      "logs": [
       [
        "INFO",
-       "Quick deploy: game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1)."
+       "Quick deploy: game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1)."
       ],
       [
        "INFO",
@@ -3803,7 +5331,7 @@
      "outcome": null,
      "error": {
       "class": "UnsupportedBuild",
-      "message": "game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) chưa được Quick deploy hỗ trợ (không tìm thấy hằng số AddUnitToGrid trong màn xếp đội hình); các bản đã kiểm chứng: 0.51.1, 0.52.1"
+      "message": "game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) chưa được Quick deploy hỗ trợ (không tìm thấy hằng số AddUnitToGrid trong màn xếp đội hình); các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1"
      },
      "commands": [
       "pidof com.farlightgames.pgame.gp.vn",
@@ -3816,7 +5344,7 @@
      "logs": [
       [
        "INFO",
-       "Quick deploy: game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1)."
+       "Quick deploy: game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1)."
       ],
       [
        "INFO",
@@ -3889,7 +5417,7 @@
      "logs": [
       [
        "INFO",
-       "Quick deploy: game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1)."
+       "Quick deploy: game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1)."
       ],
       [
        "INFO",
@@ -4134,7 +5662,7 @@
      "logs": [
       [
        "INFO",
-       "Quick deploy: game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1)."
+       "Quick deploy: game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1)."
       ],
       [
        "INFO",
@@ -4320,7 +5848,7 @@
      "logs": [
       [
        "INFO",
-       "Quick deploy: game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1)."
+       "Quick deploy: game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1)."
       ],
       [
        "INFO",
@@ -4408,7 +5936,7 @@
      "logs": [
       [
        "INFO",
-       "Quick deploy: game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1)."
+       "Quick deploy: game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1)."
       ],
       [
        "INFO",
@@ -4543,7 +6071,7 @@
      "logs": [
       [
        "INFO",
-       "Quick deploy: game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1)."
+       "Quick deploy: game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1)."
       ],
       [
        "INFO",
@@ -4631,6 +6159,7 @@
      "state": {
       "pid": 4242,
       "auto": 76320,
+      "host": 0,
       "donors": {
        "AddUnitToGrid": "202c0100000000004400000000000000",
        "tid": "e02b0100000000004400000000000000"
@@ -4705,7 +6234,7 @@
      "logs": [
       [
        "INFO",
-       "Quick deploy: game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1)."
+       "Quick deploy: game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1)."
       ],
       [
        "INFO",
@@ -4789,6 +6318,7 @@
      "state": {
       "pid": 4242,
       "auto": 76320,
+      "host": 0,
       "donors": {
        "AddUnitToGrid": "202c0100000000004400000000000000",
        "tid": "e02b0100000000004400000000000000"
@@ -4874,7 +6404,7 @@
      "logs": [
       [
        "INFO",
-       "Quick deploy: game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1)."
+       "Quick deploy: game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1)."
       ],
       [
        "INFO",
@@ -4962,6 +6492,7 @@
      "state": {
       "pid": 4242,
       "auto": 76320,
+      "host": 0,
       "donors": {
        "AddUnitToGrid": "202c0100000000004400000000000000",
        "tid": "e02b0100000000004400000000000000"
@@ -5046,7 +6577,7 @@
      "logs": [
       [
        "INFO",
-       "Quick deploy: game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1)."
+       "Quick deploy: game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1)."
       ],
       [
        "INFO",
@@ -5130,6 +6661,7 @@
      "state": {
       "pid": 4242,
       "auto": 76320,
+      "host": 0,
       "donors": {
        "AddUnitToGrid": "202c0100000000004400000000000000",
        "tid": "e02b0100000000004400000000000000"
@@ -5314,7 +6846,7 @@
      "logs": [
       [
        "INFO",
-       "Quick deploy: game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1)."
+       "Quick deploy: game phiên bản 0.52.1 (APK 0.51.1, bản tài nguyên 179122) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1)."
       ],
       [
        "INFO",
@@ -5399,6 +6931,1728 @@
       "code": "148200014402020194800005c400020213010000520000009301000052000000810200803403010081030080ca8206008c0401080e0509158c05020ac2050000b80300800e060014800600000007090080070b000c08030a870800000509000044060701c9020700470000008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b0300024402020147000000",
       "k": "00000000000000000000000000000000b0220100000000004400000000000000e0220100000000004400000000000000102301000000000044000000000000004023010000000000440000000000000080230100000000004400000000000000b0230100000000004400000000000000e02301000000000044000000000000001024010000000000440000000000000030240100000000004400000000000000502401000000000044000000000000007024010000000000440000000000000090240100000000004400000000000000b0240100000000004400000000000000d0240100000000004400000000000000f02401000000000044000000000000001025010000000000440000000000000040250100000000004400000000000000d024010000000000440000000000000060250100000000004400000000000000202c0100000000004400000000000000e02b0100000000004400000000000000"
      }
+    }
+   ],
+   "final_diff": []
+  }
+ ],
+ "hosted_scenarios": [
+  {
+   "id": "hosted_0_53_1",
+   "image": "quick_formation/v053.bin",
+   "fake": {
+    "dumpsys": "    versionName=0.52.1\n",
+    "listing": "CombineLpakCatalog.afkarena_v0.53.1.188201.bin\n"
+   },
+   "steps": [
+    {
+     "units": [
+      {
+       "row": 1,
+       "col": 5,
+       "tatari_id": "water-12"
+      },
+      {
+       "row": 5,
+       "col": 1,
+       "tatari_id": "rock-4"
+      },
+      {
+       "row": 3,
+       "col": 3,
+       "tatari_id": "fire-9"
+      }
+     ],
+     "layout": "battle",
+     "counter": 3,
+     "pid": "4242",
+     "new_deployer": false,
+     "outcome": {
+      "count": 3,
+      "needed": 3,
+      "verified": true,
+      "complete": true
+     },
+     "error": null,
+     "commands": [
+      "pidof com.farlightgames.pgame.gp.vn",
+      "su -c \"cat /proc/4242/maps\"",
+      "su -c \"dumpsys package com.farlightgames.pgame.gp.vn | grep versionName\"",
+      "su -c \"ls /data/data/com.farlightgames.pgame.gp.vn/files\"",
+      "pidof com.farlightgames.pgame.gp.vn",
+      "su -c \"echo @10000; dd if=/proc/4242/mem bs=4096 skip=16 count=4 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo @14000; dd if=/proc/4242/mem bs=4096 skip=20 count=4 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo MDkBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18896 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo cDkBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18892 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo FIIAAUQCAgGUgAAFxAACAhMBAABSAAAAkwEAAFIAAAABAgKAEQE4BAECAoCRATgEAQIAgBEBEwQBAgCAkQETBAECAYARASoEAQIBgJEBKgSBAgCANAMBAIEDAIDKggYA | base64 -d | dd of=/proc/4242/mem bs=4 seek=19208 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo jAQBCA4FCRWMBQIKwgUAALgDAIAOBgAUgAYAAAAHCQCABwsADAgDCocIAAAFCQAARAYHAckCBwBHAAAA | base64 -d | dd of=/proc/4242/mem bs=4 seek=19232 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo AQAUAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18959 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo ICwBAAAAAAA= | base64 -d | dd of=/proc/4242/mem bs=4 seek=18972 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "pidof com.farlightgames.pgame.gp.vn",
+      "su -c \"echo UCcBAAAAAAA= | base64 -d | dd of=/proc/4242/mem bs=4 seek=18972 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo AQAFAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18959 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJ | base64 -d | dd of=/proc/4242/mem bs=4 seek=19208 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJ | base64 -d | dd of=/proc/4242/mem bs=4 seek=19232 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJ | base64 -d | dd of=/proc/4242/mem bs=4 seek=19256 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEA | base64 -d | dd of=/proc/4242/mem bs=4 seek=19280 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo wCUBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18896 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo gCUBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18892 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\""
+     ],
+     "logs": [
+      [
+       "INFO",
+       "Quick deploy: game phiên bản 0.53.1 (APK 0.52.1, bản tài nguyên 188201) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1)."
+      ],
+      [
+       "INFO",
+       "Quick deploy: chuẩn bị xếp 3 quân vào sân."
+      ],
+      [
+       "INFO",
+       "Quick deploy: đang tìm hàm xếp đội hình trong bộ nhớ game (lần đầu sau khi mở game mất khoảng 30 giây, bot vẫn đang chạy)..."
+      ],
+      [
+       "INFO",
+       "Quick deploy: AutoLineup chỉ có 56 lệnh, đặt code vào hàm khác (129 lệnh)."
+      ],
+      [
+       "INFO",
+       "Quick deploy: đã tìm thấy hàm xếp đội hình (N giây)."
+      ],
+      [
+       "INFO",
+       "Quick deploy: đã ghi đội hình vào game, bấm Triển Khai Nhanh."
+      ],
+      [
+       "INFO",
+       "Quick deploy of 3 units in N s, counter 3."
+      ]
+     ],
+     "writes": [
+      {
+       "addr": 75584,
+       "hex": "30390100000000004400000000000000"
+      },
+      {
+       "addr": 75568,
+       "hex": "70390100000000004400000000000000"
+      },
+      {
+       "addr": 76832,
+       "hex": "148200014402020194800005c40002021301000052000000930100005200000001020280110138040102028091013804010200801101130401020080910113040102018011012a040102018091012a04810200803403010081030080ca820600"
+      },
+      {
+       "addr": 76928,
+       "hex": "8c0401080e0509158c05020ac2050000b80300800e060014800600000007090080070b000c08030a870800000509000044060701c902070047000000"
+      },
+      {
+       "addr": 75836,
+       "hex": "01001400"
+      },
+      {
+       "addr": 75888,
+       "hex": "202c010000000000"
+      },
+      {
+       "addr": 75888,
+       "hex": "5027010000000000"
+      },
+      {
+       "addr": 75836,
+       "hex": "01000500"
+      },
+      {
+       "addr": 76832,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009"
+      },
+      {
+       "addr": 76928,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009"
+      },
+      {
+       "addr": 77024,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009"
+      },
+      {
+       "addr": 77120,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc8000003800008003810100"
+      },
+      {
+       "addr": 75584,
+       "hex": "c0250100000000004400000000000000"
+      },
+      {
+       "addr": 75568,
+       "hex": "80250100000000004400000000000000"
+      }
+     ],
+     "installed": {
+      "code": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b03000247000000",
+      "k": "00000000000000000000000000000000b0220100000000004400000000000000e0220100000000004400000000000000102301000000000044000000000000004023010000000000440000000000000080230100000000004400000000000000b0230100000000004400000000000000e02301000000000044000000000000001024010000000000440000000000000030240100000000004400000000000000502401000000000044000000000000007024010000000000440000000000000090240100000000004400000000000000b0240100000000004400000000000000d0240100000000004400000000000000f02401000000000044000000000000001025010000000000440000000000000040250100000000004400000000000000d0240100000000004400000000000000602501000000000044000000000000007039010000000000440000000000000030390100000000004400000000000000",
+      "proto": "0000000000000000000000000100140000000000160000003800000000000000000000000000000000000000000000000000000000000000f025010000000000202c0100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "running": "148200014402020194800005c40002021301000052000000930100005200000001020280110138040102028091013804010200801101130401020080910113040102018011012a040102018091012a04810200803403010081030080ca8206008c0401080e0509158c05020ac2050000b80300800e060014800600000007090080070b000c08030a870800000509000044060701c9020700470000008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc8000003800008003810100"
+     }
+    },
+    {
+     "units": [
+      {
+       "row": 1,
+       "col": 1,
+       "tatari_id": "water-1"
+      },
+      {
+       "row": 1,
+       "col": 2,
+       "tatari_id": "fire-1"
+      },
+      {
+       "row": 1,
+       "col": 3,
+       "tatari_id": "grass-1"
+      },
+      {
+       "row": 1,
+       "col": 4,
+       "tatari_id": "rock-1"
+      },
+      {
+       "row": 1,
+       "col": 5,
+       "tatari_id": "lightning-1"
+      },
+      {
+       "row": 2,
+       "col": 1,
+       "tatari_id": "water-2"
+      },
+      {
+       "row": 2,
+       "col": 2,
+       "tatari_id": "fire-2"
+      },
+      {
+       "row": 2,
+       "col": 3,
+       "tatari_id": "grass-2"
+      },
+      {
+       "row": 2,
+       "col": 4,
+       "tatari_id": "rock-2"
+      },
+      {
+       "row": 2,
+       "col": 5,
+       "tatari_id": "lightning-2"
+      },
+      {
+       "row": 3,
+       "col": 1,
+       "tatari_id": "water-3"
+      },
+      {
+       "row": 3,
+       "col": 2,
+       "tatari_id": "fire-3"
+      },
+      {
+       "row": 3,
+       "col": 3,
+       "tatari_id": "grass-3"
+      },
+      {
+       "row": 3,
+       "col": 4,
+       "tatari_id": "rock-3"
+      },
+      {
+       "row": 3,
+       "col": 5,
+       "tatari_id": "lightning-3"
+      },
+      {
+       "row": 4,
+       "col": 1,
+       "tatari_id": "water-4"
+      }
+     ],
+     "layout": "battle",
+     "counter": 15,
+     "pid": "4242",
+     "new_deployer": false,
+     "outcome": {
+      "count": 15,
+      "needed": 15,
+      "verified": true,
+      "complete": true
+     },
+     "error": null,
+     "commands": [
+      "pidof com.farlightgames.pgame.gp.vn",
+      "pidof com.farlightgames.pgame.gp.vn",
+      "su -c \"echo MDkBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18896 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo cDkBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18892 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo FIIAAUQCAgGUgAAFxAACAhMBAABSAAAAkwEAAFIAAAABAgCAEQEBBAECAoCRAQEEAYIAgBEBAgQBAgKAkQECBAECAYARAQMEAQICgJEBAwQBggGAEQEEBAECAoCRAQQE | base64 -d | dd of=/proc/4242/mem bs=4 seek=19208 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo AQICgBEBBQQBAgKAkQEFBAECAIARAQYEAYIBgJEBBgQBggCAEQEHBAGCAYCRAQcEAQIBgBEBCAQBggGAkQEIBAGCAYARAQkEAYIBgJEBCQQBAgKAEQEKBAGCAYCRAQoE | base64 -d | dd of=/proc/4242/mem bs=4 seek=19232 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo AQIAgBEBCwQBAgGAkQELBAGCAIARAQwEAQIBgJEBDAQBAgGAEQENBAECAYCRAQ0EAYIBgBEBDgQBAgGAkQEOBAECAoARAQ8EAQIBgJEBDwSBAgCANAMBAIEDAIDKggYA | base64 -d | dd of=/proc/4242/mem bs=4 seek=19256 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo jAQBCA4FCRWMBQIKwgUAALgDAIAOBgAUgAYAAAAHCQCABwsADAgDCocIAAAFCQAARAYHAckCBwBHAAAA | base64 -d | dd of=/proc/4242/mem bs=4 seek=19280 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo AQAUAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18959 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo ICwBAAAAAAA= | base64 -d | dd of=/proc/4242/mem bs=4 seek=18972 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "pidof com.farlightgames.pgame.gp.vn",
+      "su -c \"echo UCcBAAAAAAA= | base64 -d | dd of=/proc/4242/mem bs=4 seek=18972 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo AQAFAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18959 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJ | base64 -d | dd of=/proc/4242/mem bs=4 seek=19208 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJ | base64 -d | dd of=/proc/4242/mem bs=4 seek=19232 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJ | base64 -d | dd of=/proc/4242/mem bs=4 seek=19256 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEA | base64 -d | dd of=/proc/4242/mem bs=4 seek=19280 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo wCUBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18896 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo gCUBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18892 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\""
+     ],
+     "logs": [
+      [
+       "INFO",
+       "Quick deploy: chuẩn bị xếp 15 quân vào sân."
+      ],
+      [
+       "INFO",
+       "Quick deploy: đã ghi đội hình vào game, bấm Triển Khai Nhanh."
+      ],
+      [
+       "INFO",
+       "Quick deploy of 15 units in N s, counter 15."
+      ]
+     ],
+     "writes": [
+      {
+       "addr": 75584,
+       "hex": "30390100000000004400000000000000"
+      },
+      {
+       "addr": 75568,
+       "hex": "70390100000000004400000000000000"
+      },
+      {
+       "addr": 76832,
+       "hex": "148200014402020194800005c40002021301000052000000930100005200000001020080110101040102028091010104018200801101020401020280910102040102018011010304010202809101030401820180110104040102028091010404"
+      },
+      {
+       "addr": 76928,
+       "hex": "01020280110105040102028091010504010200801101060401820180910106040182008011010704018201809101070401020180110108040182018091010804018201801101090401820180910109040102028011010a040182018091010a04"
+      },
+      {
+       "addr": 77024,
+       "hex": "0102008011010b040102018091010b040182008011010c040102018091010c040102018011010d040102018091010d040182018011010e040102018091010e040102028011010f040102018091010f04810200803403010081030080ca820600"
+      },
+      {
+       "addr": 77120,
+       "hex": "8c0401080e0509158c05020ac2050000b80300800e060014800600000007090080070b000c08030a870800000509000044060701c902070047000000"
+      },
+      {
+       "addr": 75836,
+       "hex": "01001400"
+      },
+      {
+       "addr": 75888,
+       "hex": "202c010000000000"
+      },
+      {
+       "addr": 75888,
+       "hex": "5027010000000000"
+      },
+      {
+       "addr": 75836,
+       "hex": "01000500"
+      },
+      {
+       "addr": 76832,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009"
+      },
+      {
+       "addr": 76928,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009"
+      },
+      {
+       "addr": 77024,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009"
+      },
+      {
+       "addr": 77120,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc8000003800008003810100"
+      },
+      {
+       "addr": 75584,
+       "hex": "c0250100000000004400000000000000"
+      },
+      {
+       "addr": 75568,
+       "hex": "80250100000000004400000000000000"
+      }
+     ],
+     "installed": {
+      "code": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b03000247000000",
+      "k": "00000000000000000000000000000000b0220100000000004400000000000000e0220100000000004400000000000000102301000000000044000000000000004023010000000000440000000000000080230100000000004400000000000000b0230100000000004400000000000000e02301000000000044000000000000001024010000000000440000000000000030240100000000004400000000000000502401000000000044000000000000007024010000000000440000000000000090240100000000004400000000000000b0240100000000004400000000000000d0240100000000004400000000000000f02401000000000044000000000000001025010000000000440000000000000040250100000000004400000000000000d0240100000000004400000000000000602501000000000044000000000000007039010000000000440000000000000030390100000000004400000000000000",
+      "proto": "0000000000000000000000000100140000000000160000003800000000000000000000000000000000000000000000000000000000000000f025010000000000202c0100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "running": "148200014402020194800005c4000202130100005200000093010000520000000102008011010104010202809101010401820080110102040102028091010204010201801101030401020280910103040182018011010404010202809101040401020280110105040102028091010504010200801101060401820180910106040182008011010704018201809101070401020180110108040182018091010804018201801101090401820180910109040102028011010a040182018091010a040102008011010b040102018091010b040182008011010c040102018091010c040102018011010d040102018091010d040182018011010e040102018091010e040102028011010f040102018091010f04810200803403010081030080ca8206008c0401080e0509158c05020ac2050000b80300800e060014800600000007090080070b000c08030a870800000509000044060701c902070047000000"
+     }
+    },
+    {
+     "units": [
+      {
+       "row": 1,
+       "col": 1,
+       "tatari_id": "grass-4"
+      },
+      {
+       "row": 1,
+       "col": 3,
+       "tatari_id": "grass-7"
+      },
+      {
+       "row": 2,
+       "col": 2,
+       "tatari_id": "grass-1"
+      },
+      {
+       "row": 4,
+       "col": 1,
+       "tatari_id": "grass-14"
+      },
+      {
+       "row": 4,
+       "col": 3,
+       "tatari_id": "grass-10"
+      }
+     ],
+     "layout": "dojo",
+     "counter": 5,
+     "pid": "4242",
+     "new_deployer": false,
+     "outcome": {
+      "count": 5,
+      "needed": 5,
+      "verified": true,
+      "complete": true
+     },
+     "error": null,
+     "commands": [
+      "pidof com.farlightgames.pgame.gp.vn",
+      "pidof com.farlightgames.pgame.gp.vn",
+      "su -c \"echo MDkBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18896 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo cDkBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18892 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo FIIAAUQCAgGUgAAFxAACAhMBAABSAAAAkwEAAFIAAAABggCAEQESBAGCAYCRARIEAYIBgBEBIQQBggGAkQEhBAECAYARAQMEAQIBgJEBAwQBggCAEQFEBAECAICRAUQE | base64 -d | dd of=/proc/4242/mem bs=4 seek=19208 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo AYIBgBEBMAQBAgCAkQEwBIECAIA0AwEAgQMAgMqCBgCMBAEIDgUJFYwFAgrCBQAAuAMAgA4GABSABgAAAAcJAIAHCwAMCAMKhwgAAAUJAABEBgcByQIHAEcAAAA= | base64 -d | dd of=/proc/4242/mem bs=4 seek=19232 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo AQAUAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18959 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo ICwBAAAAAAA= | base64 -d | dd of=/proc/4242/mem bs=4 seek=18972 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "pidof com.farlightgames.pgame.gp.vn",
+      "su -c \"echo UCcBAAAAAAA= | base64 -d | dd of=/proc/4242/mem bs=4 seek=18972 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo AQAFAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18959 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJ | base64 -d | dd of=/proc/4242/mem bs=4 seek=19208 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJ | base64 -d | dd of=/proc/4242/mem bs=4 seek=19232 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJ | base64 -d | dd of=/proc/4242/mem bs=4 seek=19256 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEA | base64 -d | dd of=/proc/4242/mem bs=4 seek=19280 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo wCUBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18896 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo gCUBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18892 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\""
+     ],
+     "logs": [
+      [
+       "INFO",
+       "Quick deploy: chuẩn bị xếp 5 quân vào sân."
+      ],
+      [
+       "INFO",
+       "Quick deploy: đã ghi đội hình vào game, bấm Triển Khai Nhanh."
+      ],
+      [
+       "INFO",
+       "Quick deploy of 5 units in N s, counter 5."
+      ]
+     ],
+     "writes": [
+      {
+       "addr": 75584,
+       "hex": "30390100000000004400000000000000"
+      },
+      {
+       "addr": 75568,
+       "hex": "70390100000000004400000000000000"
+      },
+      {
+       "addr": 76832,
+       "hex": "148200014402020194800005c40002021301000052000000930100005200000001820080110112040182018091011204018201801101210401820180910121040102018011010304010201809101030401820080110144040102008091014404"
+      },
+      {
+       "addr": 76928,
+       "hex": "01820180110130040102008091013004810200803403010081030080ca8206008c0401080e0509158c05020ac2050000b80300800e060014800600000007090080070b000c08030a870800000509000044060701c902070047000000"
+      },
+      {
+       "addr": 75836,
+       "hex": "01001400"
+      },
+      {
+       "addr": 75888,
+       "hex": "202c010000000000"
+      },
+      {
+       "addr": 75888,
+       "hex": "5027010000000000"
+      },
+      {
+       "addr": 75836,
+       "hex": "01000500"
+      },
+      {
+       "addr": 76832,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009"
+      },
+      {
+       "addr": 76928,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009"
+      },
+      {
+       "addr": 77024,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009"
+      },
+      {
+       "addr": 77120,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc8000003800008003810100"
+      },
+      {
+       "addr": 75584,
+       "hex": "c0250100000000004400000000000000"
+      },
+      {
+       "addr": 75568,
+       "hex": "80250100000000004400000000000000"
+      }
+     ],
+     "installed": {
+      "code": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b03000247000000",
+      "k": "00000000000000000000000000000000b0220100000000004400000000000000e0220100000000004400000000000000102301000000000044000000000000004023010000000000440000000000000080230100000000004400000000000000b0230100000000004400000000000000e02301000000000044000000000000001024010000000000440000000000000030240100000000004400000000000000502401000000000044000000000000007024010000000000440000000000000090240100000000004400000000000000b0240100000000004400000000000000d0240100000000004400000000000000f02401000000000044000000000000001025010000000000440000000000000040250100000000004400000000000000d0240100000000004400000000000000602501000000000044000000000000007039010000000000440000000000000030390100000000004400000000000000",
+      "proto": "0000000000000000000000000100140000000000160000003800000000000000000000000000000000000000000000000000000000000000f025010000000000202c0100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "running": "148200014402020194800005c4000202130100005200000093010000520000000182008011011204018201809101120401820180110121040182018091012104010201801101030401020180910103040182008011014404010200809101440401820180110130040102008091013004810200803403010081030080ca8206008c0401080e0509158c05020ac2050000b80300800e060014800600000007090080070b000c08030a870800000509000044060701c90207004700000094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc8000003800008003810100"
+     }
+    }
+   ],
+   "final_diff": []
+  },
+  {
+   "id": "hosted_state_file_reused",
+   "image": "quick_formation/v053.bin",
+   "fake": {
+    "dumpsys": "    versionName=0.52.1\n",
+    "listing": "CombineLpakCatalog.afkarena_v0.53.1.188201.bin\n"
+   },
+   "steps": [
+    {
+     "units": [
+      {
+       "row": 1,
+       "col": 5,
+       "tatari_id": "water-12"
+      },
+      {
+       "row": 5,
+       "col": 1,
+       "tatari_id": "rock-4"
+      },
+      {
+       "row": 3,
+       "col": 3,
+       "tatari_id": "fire-9"
+      }
+     ],
+     "layout": "battle",
+     "counter": 3,
+     "pid": "4242",
+     "new_deployer": true,
+     "outcome": {
+      "count": 3,
+      "needed": 3,
+      "verified": true,
+      "complete": true
+     },
+     "error": null,
+     "commands": [
+      "pidof com.farlightgames.pgame.gp.vn",
+      "su -c \"cat /proc/4242/maps\"",
+      "su -c \"dumpsys package com.farlightgames.pgame.gp.vn | grep versionName\"",
+      "su -c \"ls /data/data/com.farlightgames.pgame.gp.vn/files\"",
+      "pidof com.farlightgames.pgame.gp.vn",
+      "su -c \"echo @10000; dd if=/proc/4242/mem bs=4096 skip=16 count=4 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo @14000; dd if=/proc/4242/mem bs=4096 skip=20 count=4 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo MDkBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18896 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo cDkBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18892 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo FIIAAUQCAgGUgAAFxAACAhMBAABSAAAAkwEAAFIAAAABAgKAEQE4BAECAoCRATgEAQIAgBEBEwQBAgCAkQETBAECAYARASoEAQIBgJEBKgSBAgCANAMBAIEDAIDKggYA | base64 -d | dd of=/proc/4242/mem bs=4 seek=19208 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo jAQBCA4FCRWMBQIKwgUAALgDAIAOBgAUgAYAAAAHCQCABwsADAgDCocIAAAFCQAARAYHAckCBwBHAAAA | base64 -d | dd of=/proc/4242/mem bs=4 seek=19232 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo AQAUAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18959 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo ICwBAAAAAAA= | base64 -d | dd of=/proc/4242/mem bs=4 seek=18972 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "pidof com.farlightgames.pgame.gp.vn",
+      "su -c \"echo UCcBAAAAAAA= | base64 -d | dd of=/proc/4242/mem bs=4 seek=18972 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo AQAFAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18959 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJ | base64 -d | dd of=/proc/4242/mem bs=4 seek=19208 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJ | base64 -d | dd of=/proc/4242/mem bs=4 seek=19232 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJ | base64 -d | dd of=/proc/4242/mem bs=4 seek=19256 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEA | base64 -d | dd of=/proc/4242/mem bs=4 seek=19280 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo wCUBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18896 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo gCUBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18892 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\""
+     ],
+     "logs": [
+      [
+       "INFO",
+       "Quick deploy: game phiên bản 0.53.1 (APK 0.52.1, bản tài nguyên 188201) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1)."
+      ],
+      [
+       "INFO",
+       "Quick deploy: chuẩn bị xếp 3 quân vào sân."
+      ],
+      [
+       "INFO",
+       "Quick deploy: đang tìm hàm xếp đội hình trong bộ nhớ game (lần đầu sau khi mở game mất khoảng 30 giây, bot vẫn đang chạy)..."
+      ],
+      [
+       "INFO",
+       "Quick deploy: AutoLineup chỉ có 56 lệnh, đặt code vào hàm khác (129 lệnh)."
+      ],
+      [
+       "INFO",
+       "Quick deploy: đã tìm thấy hàm xếp đội hình (N giây)."
+      ],
+      [
+       "INFO",
+       "Quick deploy: đã ghi đội hình vào game, bấm Triển Khai Nhanh."
+      ],
+      [
+       "INFO",
+       "Quick deploy of 3 units in N s, counter 3."
+      ]
+     ],
+     "writes": [
+      {
+       "addr": 75584,
+       "hex": "30390100000000004400000000000000"
+      },
+      {
+       "addr": 75568,
+       "hex": "70390100000000004400000000000000"
+      },
+      {
+       "addr": 76832,
+       "hex": "148200014402020194800005c40002021301000052000000930100005200000001020280110138040102028091013804010200801101130401020080910113040102018011012a040102018091012a04810200803403010081030080ca820600"
+      },
+      {
+       "addr": 76928,
+       "hex": "8c0401080e0509158c05020ac2050000b80300800e060014800600000007090080070b000c08030a870800000509000044060701c902070047000000"
+      },
+      {
+       "addr": 75836,
+       "hex": "01001400"
+      },
+      {
+       "addr": 75888,
+       "hex": "202c010000000000"
+      },
+      {
+       "addr": 75888,
+       "hex": "5027010000000000"
+      },
+      {
+       "addr": 75836,
+       "hex": "01000500"
+      },
+      {
+       "addr": 76832,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009"
+      },
+      {
+       "addr": 76928,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009"
+      },
+      {
+       "addr": 77024,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009"
+      },
+      {
+       "addr": 77120,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc8000003800008003810100"
+      },
+      {
+       "addr": 75584,
+       "hex": "c0250100000000004400000000000000"
+      },
+      {
+       "addr": 75568,
+       "hex": "80250100000000004400000000000000"
+      }
+     ],
+     "installed": {
+      "code": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b03000247000000",
+      "k": "00000000000000000000000000000000b0220100000000004400000000000000e0220100000000004400000000000000102301000000000044000000000000004023010000000000440000000000000080230100000000004400000000000000b0230100000000004400000000000000e02301000000000044000000000000001024010000000000440000000000000030240100000000004400000000000000502401000000000044000000000000007024010000000000440000000000000090240100000000004400000000000000b0240100000000004400000000000000d0240100000000004400000000000000f02401000000000044000000000000001025010000000000440000000000000040250100000000004400000000000000d0240100000000004400000000000000602501000000000044000000000000007039010000000000440000000000000030390100000000004400000000000000",
+      "proto": "0000000000000000000000000100140000000000160000003800000000000000000000000000000000000000000000000000000000000000f025010000000000202c0100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "running": "148200014402020194800005c40002021301000052000000930100005200000001020280110138040102028091013804010200801101130401020080910113040102018011012a040102018091012a04810200803403010081030080ca8206008c0401080e0509158c05020ac2050000b80300800e060014800600000007090080070b000c08030a870800000509000044060701c9020700470000008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc8000003800008003810100"
+     },
+     "state": {
+      "pid": 4242,
+      "auto": 75824,
+      "host": 77360,
+      "donors": {
+       "AddUnitToGrid": "70390100000000004400000000000000",
+       "tid": "30390100000000004400000000000000"
+      },
+      "pristine": {
+       "code": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b03000247000000",
+       "k": {
+        "21": "c0250100000000004400000000000000",
+        "20": "80250100000000004400000000000000"
+       },
+       "host": {
+        "address": 76832,
+        "code": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc8000003800008003810100",
+        "pointer": "5027010000000000",
+        "stack": "01000500"
+       }
+      }
+     }
+    },
+    {
+     "units": [
+      {
+       "row": 1,
+       "col": 1,
+       "tatari_id": "water-1"
+      },
+      {
+       "row": 1,
+       "col": 2,
+       "tatari_id": "fire-1"
+      },
+      {
+       "row": 1,
+       "col": 3,
+       "tatari_id": "grass-1"
+      },
+      {
+       "row": 1,
+       "col": 4,
+       "tatari_id": "rock-1"
+      },
+      {
+       "row": 1,
+       "col": 5,
+       "tatari_id": "lightning-1"
+      },
+      {
+       "row": 2,
+       "col": 1,
+       "tatari_id": "water-2"
+      },
+      {
+       "row": 2,
+       "col": 2,
+       "tatari_id": "fire-2"
+      },
+      {
+       "row": 2,
+       "col": 3,
+       "tatari_id": "grass-2"
+      },
+      {
+       "row": 2,
+       "col": 4,
+       "tatari_id": "rock-2"
+      },
+      {
+       "row": 2,
+       "col": 5,
+       "tatari_id": "lightning-2"
+      },
+      {
+       "row": 3,
+       "col": 1,
+       "tatari_id": "water-3"
+      },
+      {
+       "row": 3,
+       "col": 2,
+       "tatari_id": "fire-3"
+      },
+      {
+       "row": 3,
+       "col": 3,
+       "tatari_id": "grass-3"
+      },
+      {
+       "row": 3,
+       "col": 4,
+       "tatari_id": "rock-3"
+      },
+      {
+       "row": 3,
+       "col": 5,
+       "tatari_id": "lightning-3"
+      },
+      {
+       "row": 4,
+       "col": 1,
+       "tatari_id": "water-4"
+      }
+     ],
+     "layout": "battle",
+     "counter": 15,
+     "pid": "4242",
+     "new_deployer": true,
+     "outcome": {
+      "count": 15,
+      "needed": 15,
+      "verified": true,
+      "complete": true
+     },
+     "error": null,
+     "commands": [
+      "pidof com.farlightgames.pgame.gp.vn",
+      "su -c \"cat /proc/4242/maps\"",
+      "su -c \"dumpsys package com.farlightgames.pgame.gp.vn | grep versionName\"",
+      "su -c \"ls /data/data/com.farlightgames.pgame.gp.vn/files\"",
+      "pidof com.farlightgames.pgame.gp.vn",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=4 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo MDkBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18896 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo cDkBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18892 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo FIIAAUQCAgGUgAAFxAACAhMBAABSAAAAkwEAAFIAAAABAgCAEQEBBAECAoCRAQEEAYIAgBEBAgQBAgKAkQECBAECAYARAQMEAQICgJEBAwQBggGAEQEEBAECAoCRAQQE | base64 -d | dd of=/proc/4242/mem bs=4 seek=19208 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo AQICgBEBBQQBAgKAkQEFBAECAIARAQYEAYIBgJEBBgQBggCAEQEHBAGCAYCRAQcEAQIBgBEBCAQBggGAkQEIBAGCAYARAQkEAYIBgJEBCQQBAgKAEQEKBAGCAYCRAQoE | base64 -d | dd of=/proc/4242/mem bs=4 seek=19232 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo AQIAgBEBCwQBAgGAkQELBAGCAIARAQwEAQIBgJEBDAQBAgGAEQENBAECAYCRAQ0EAYIBgBEBDgQBAgGAkQEOBAECAoARAQ8EAQIBgJEBDwSBAgCANAMBAIEDAIDKggYA | base64 -d | dd of=/proc/4242/mem bs=4 seek=19256 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo jAQBCA4FCRWMBQIKwgUAALgDAIAOBgAUgAYAAAAHCQCABwsADAgDCocIAAAFCQAARAYHAckCBwBHAAAA | base64 -d | dd of=/proc/4242/mem bs=4 seek=19280 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo AQAUAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18959 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo ICwBAAAAAAA= | base64 -d | dd of=/proc/4242/mem bs=4 seek=18972 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "pidof com.farlightgames.pgame.gp.vn",
+      "su -c \"echo UCcBAAAAAAA= | base64 -d | dd of=/proc/4242/mem bs=4 seek=18972 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo AQAFAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18959 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJ | base64 -d | dd of=/proc/4242/mem bs=4 seek=19208 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJ | base64 -d | dd of=/proc/4242/mem bs=4 seek=19232 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJ | base64 -d | dd of=/proc/4242/mem bs=4 seek=19256 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEA | base64 -d | dd of=/proc/4242/mem bs=4 seek=19280 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo wCUBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18896 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo gCUBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18892 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\""
+     ],
+     "logs": [
+      [
+       "INFO",
+       "Quick deploy: game phiên bản 0.53.1 (APK 0.52.1, bản tài nguyên 188201) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1)."
+      ],
+      [
+       "INFO",
+       "Quick deploy: chuẩn bị xếp 15 quân vào sân."
+      ],
+      [
+       "INFO",
+       "Quick deploy: dùng lại vị trí hàm xếp đội hình đã nhớ."
+      ],
+      [
+       "INFO",
+       "Quick deploy: đã ghi đội hình vào game, bấm Triển Khai Nhanh."
+      ],
+      [
+       "INFO",
+       "Quick deploy of 15 units in N s, counter 15."
+      ]
+     ],
+     "writes": [
+      {
+       "addr": 75584,
+       "hex": "30390100000000004400000000000000"
+      },
+      {
+       "addr": 75568,
+       "hex": "70390100000000004400000000000000"
+      },
+      {
+       "addr": 76832,
+       "hex": "148200014402020194800005c40002021301000052000000930100005200000001020080110101040102028091010104018200801101020401020280910102040102018011010304010202809101030401820180110104040102028091010404"
+      },
+      {
+       "addr": 76928,
+       "hex": "01020280110105040102028091010504010200801101060401820180910106040182008011010704018201809101070401020180110108040182018091010804018201801101090401820180910109040102028011010a040182018091010a04"
+      },
+      {
+       "addr": 77024,
+       "hex": "0102008011010b040102018091010b040182008011010c040102018091010c040102018011010d040102018091010d040182018011010e040102018091010e040102028011010f040102018091010f04810200803403010081030080ca820600"
+      },
+      {
+       "addr": 77120,
+       "hex": "8c0401080e0509158c05020ac2050000b80300800e060014800600000007090080070b000c08030a870800000509000044060701c902070047000000"
+      },
+      {
+       "addr": 75836,
+       "hex": "01001400"
+      },
+      {
+       "addr": 75888,
+       "hex": "202c010000000000"
+      },
+      {
+       "addr": 75888,
+       "hex": "5027010000000000"
+      },
+      {
+       "addr": 75836,
+       "hex": "01000500"
+      },
+      {
+       "addr": 76832,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009"
+      },
+      {
+       "addr": 76928,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009"
+      },
+      {
+       "addr": 77024,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009"
+      },
+      {
+       "addr": 77120,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc8000003800008003810100"
+      },
+      {
+       "addr": 75584,
+       "hex": "c0250100000000004400000000000000"
+      },
+      {
+       "addr": 75568,
+       "hex": "80250100000000004400000000000000"
+      }
+     ],
+     "installed": {
+      "code": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b03000247000000",
+      "k": "00000000000000000000000000000000b0220100000000004400000000000000e0220100000000004400000000000000102301000000000044000000000000004023010000000000440000000000000080230100000000004400000000000000b0230100000000004400000000000000e02301000000000044000000000000001024010000000000440000000000000030240100000000004400000000000000502401000000000044000000000000007024010000000000440000000000000090240100000000004400000000000000b0240100000000004400000000000000d0240100000000004400000000000000f02401000000000044000000000000001025010000000000440000000000000040250100000000004400000000000000d0240100000000004400000000000000602501000000000044000000000000007039010000000000440000000000000030390100000000004400000000000000",
+      "proto": "0000000000000000000000000100140000000000160000003800000000000000000000000000000000000000000000000000000000000000f025010000000000202c0100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "running": "148200014402020194800005c4000202130100005200000093010000520000000102008011010104010202809101010401820080110102040102028091010204010201801101030401020280910103040182018011010404010202809101040401020280110105040102028091010504010200801101060401820180910106040182008011010704018201809101070401020180110108040182018091010804018201801101090401820180910109040102028011010a040182018091010a040102008011010b040102018091010b040182008011010c040102018091010c040102018011010d040102018091010d040182018011010e040102018091010e040102028011010f040102018091010f04810200803403010081030080ca8206008c0401080e0509158c05020ac2050000b80300800e060014800600000007090080070b000c08030a870800000509000044060701c902070047000000"
+     },
+     "state": {
+      "pid": 4242,
+      "auto": 75824,
+      "host": 77360,
+      "donors": {
+       "AddUnitToGrid": "70390100000000004400000000000000",
+       "tid": "30390100000000004400000000000000"
+      },
+      "pristine": {
+       "code": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b03000247000000",
+       "k": {
+        "21": "c0250100000000004400000000000000",
+        "20": "80250100000000004400000000000000"
+       },
+       "host": {
+        "address": 76832,
+        "code": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc8000003800008003810100",
+        "pointer": "5027010000000000",
+        "stack": "01000500"
+       }
+      }
+     }
+    }
+   ],
+   "final_diff": []
+  },
+  {
+   "id": "hosted_in_a_donor",
+   "image": "quick_formation/v053_donor_host.bin",
+   "fake": {
+    "dumpsys": "    versionName=0.52.1\n",
+    "listing": "CombineLpakCatalog.afkarena_v0.53.1.188201.bin\n"
+   },
+   "steps": [
+    {
+     "units": [
+      {
+       "row": 1,
+       "col": 5,
+       "tatari_id": "water-12"
+      },
+      {
+       "row": 5,
+       "col": 1,
+       "tatari_id": "rock-4"
+      },
+      {
+       "row": 3,
+       "col": 3,
+       "tatari_id": "fire-9"
+      }
+     ],
+     "layout": "battle",
+     "counter": 3,
+     "pid": "4242",
+     "new_deployer": false,
+     "outcome": {
+      "count": 3,
+      "needed": 3,
+      "verified": true,
+      "complete": true
+     },
+     "error": null,
+     "commands": [
+      "pidof com.farlightgames.pgame.gp.vn",
+      "su -c \"cat /proc/4242/maps\"",
+      "su -c \"dumpsys package com.farlightgames.pgame.gp.vn | grep versionName\"",
+      "su -c \"ls /data/data/com.farlightgames.pgame.gp.vn/files\"",
+      "pidof com.farlightgames.pgame.gp.vn",
+      "su -c \"echo @10000; dd if=/proc/4242/mem bs=4096 skip=16 count=4 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo cC4BAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18896 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1; echo @14000; dd if=/proc/4242/mem bs=4096 skip=20 count=2 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo sC4BAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18892 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo FIIAAUQCAgGUgAAFxAACAhMBAABSAAAAkwEAAFIAAAABAgKAEQE4BAECAoCRATgEAQIAgBEBEwQBAgCAkQETBAECAYARASoEAQIBgJEBKgSBAgCANAMBAIEDAIDKggYA | base64 -d | dd of=/proc/4242/mem bs=4 seek=19460 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo jAQBCA4FCRWMBQIKwgUAALgDAIAOBgAUgAYAAAAHCQCABwsADAgDCocIAAAFCQAARAYHAckCBwBHAAAA | base64 -d | dd of=/proc/4242/mem bs=4 seek=19484 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @13000; dd if=/proc/4242/mem bs=4096 skip=19 count=1 2>/dev/null | od -An -v -tx1; echo @16000; dd if=/proc/4242/mem bs=4096 skip=22 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo AQAUAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18959 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo EDABAAAAAAA= | base64 -d | dd of=/proc/4242/mem bs=4 seek=18972 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "pidof com.farlightgames.pgame.gp.vn",
+      "su -c \"echo UCcBAAAAAAA= | base64 -d | dd of=/proc/4242/mem bs=4 seek=18972 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo AQAFAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18959 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJ | base64 -d | dd of=/proc/4242/mem bs=4 seek=19460 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJ | base64 -d | dd of=/proc/4242/mem bs=4 seek=19484 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJ | base64 -d | dd of=/proc/4242/mem bs=4 seek=19508 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEA | base64 -d | dd of=/proc/4242/mem bs=4 seek=19532 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @13000; dd if=/proc/4242/mem bs=4096 skip=19 count=1 2>/dev/null | od -An -v -tx1; echo @16000; dd if=/proc/4242/mem bs=4096 skip=22 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo wCUBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18896 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo gCUBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18892 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\""
+     ],
+     "logs": [
+      [
+       "INFO",
+       "Quick deploy: game phiên bản 0.53.1 (APK 0.52.1, bản tài nguyên 188201) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1)."
+      ],
+      [
+       "INFO",
+       "Quick deploy: chuẩn bị xếp 3 quân vào sân."
+      ],
+      [
+       "INFO",
+       "Quick deploy: đang tìm hàm xếp đội hình trong bộ nhớ game (lần đầu sau khi mở game mất khoảng 30 giây, bot vẫn đang chạy)..."
+      ],
+      [
+       "INFO",
+       "Quick deploy: AutoLineup chỉ có 56 lệnh, đặt code vào hàm khác (100 lệnh)."
+      ],
+      [
+       "INFO",
+       "Quick deploy: đã tìm thấy hàm xếp đội hình (N giây)."
+      ],
+      [
+       "INFO",
+       "Quick deploy: đã ghi đội hình vào game, bấm Triển Khai Nhanh."
+      ],
+      [
+       "INFO",
+       "Quick deploy of 3 units in N s, counter 3."
+      ]
+     ],
+     "writes": [
+      {
+       "addr": 75584,
+       "hex": "702e0100000000004400000000000000"
+      },
+      {
+       "addr": 75568,
+       "hex": "b02e0100000000004400000000000000"
+      },
+      {
+       "addr": 77840,
+       "hex": "148200014402020194800005c40002021301000052000000930100005200000001020280110138040102028091013804010200801101130401020080910113040102018011012a040102018091012a04810200803403010081030080ca820600"
+      },
+      {
+       "addr": 77936,
+       "hex": "8c0401080e0509158c05020ac2050000b80300800e060014800600000007090080070b000c08030a870800000509000044060701c902070047000000"
+      },
+      {
+       "addr": 75836,
+       "hex": "01001400"
+      },
+      {
+       "addr": 75888,
+       "hex": "1030010000000000"
+      },
+      {
+       "addr": 75888,
+       "hex": "5027010000000000"
+      },
+      {
+       "addr": 75836,
+       "hex": "01000500"
+      },
+      {
+       "addr": 77840,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009"
+      },
+      {
+       "addr": 77936,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009"
+      },
+      {
+       "addr": 78032,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009"
+      },
+      {
+       "addr": 78128,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc8000003800008003810100"
+      },
+      {
+       "addr": 75584,
+       "hex": "c0250100000000004400000000000000"
+      },
+      {
+       "addr": 75568,
+       "hex": "80250100000000004400000000000000"
+      }
+     ],
+     "installed": {
+      "code": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b03000247000000",
+      "k": "00000000000000000000000000000000b0220100000000004400000000000000e0220100000000004400000000000000102301000000000044000000000000004023010000000000440000000000000080230100000000004400000000000000b0230100000000004400000000000000e02301000000000044000000000000001024010000000000440000000000000030240100000000004400000000000000502401000000000044000000000000007024010000000000440000000000000090240100000000004400000000000000b0240100000000004400000000000000d0240100000000004400000000000000f02401000000000044000000000000001025010000000000440000000000000040250100000000004400000000000000d024010000000000440000000000000060250100000000004400000000000000b02e0100000000004400000000000000702e0100000000004400000000000000",
+      "proto": "0000000000000000000000000100140000000000160000003800000000000000000000000000000000000000000000000000000000000000f02501000000000010300100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "running": "148200014402020194800005c40002021301000052000000930100005200000001020280110138040102028091013804010200801101130401020080910113040102018011012a040102018091012a04810200803403010081030080ca8206008c0401080e0509158c05020ac2050000b80300800e060014800600000007090080070b000c08030a870800000509000044060701c9020700470000008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc8000003800008003810100"
+     }
+    }
+   ],
+   "final_diff": []
+  },
+  {
+   "id": "hosted_in_a_busy_function",
+   "image": "quick_formation/v053_busy_only.bin",
+   "fake": {
+    "dumpsys": "    versionName=0.52.1\n",
+    "listing": "CombineLpakCatalog.afkarena_v0.53.1.188201.bin\n"
+   },
+   "steps": [
+    {
+     "units": [
+      {
+       "row": 1,
+       "col": 5,
+       "tatari_id": "water-12"
+      },
+      {
+       "row": 5,
+       "col": 1,
+       "tatari_id": "rock-4"
+      },
+      {
+       "row": 3,
+       "col": 3,
+       "tatari_id": "fire-9"
+      }
+     ],
+     "layout": "battle",
+     "counter": 3,
+     "pid": "4242",
+     "new_deployer": false,
+     "outcome": {
+      "count": 3,
+      "needed": 3,
+      "verified": true,
+      "complete": true
+     },
+     "error": null,
+     "commands": [
+      "pidof com.farlightgames.pgame.gp.vn",
+      "su -c \"cat /proc/4242/maps\"",
+      "su -c \"dumpsys package com.farlightgames.pgame.gp.vn | grep versionName\"",
+      "su -c \"ls /data/data/com.farlightgames.pgame.gp.vn/files\"",
+      "pidof com.farlightgames.pgame.gp.vn",
+      "su -c \"echo @10000; dd if=/proc/4242/mem bs=4096 skip=16 count=4 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo IDABAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18896 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1; echo @14000; dd if=/proc/4242/mem bs=4096 skip=20 count=2 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo YDABAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18892 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo FIIAAUQCAgGUgAAFxAACAhMBAABSAAAAkwEAAFIAAAABAgKAEQE4BAECAoCRATgEAQIAgBEBEwQBAgCAkQETBAECAYARASoEAQIBgJEBKgSBAgCANAMBAIEDAIDKggYA | base64 -d | dd of=/proc/4242/mem bs=4 seek=19204 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo jAQBCA4FCRWMBQIKwgUAALgDAIAOBgAUgAYAAAAHCQCABwsADAgDCocIAAAFCQAARAYHAckCBwBHAAAA | base64 -d | dd of=/proc/4242/mem bs=4 seek=19228 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo AQAUAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18959 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo ECwBAAAAAAA= | base64 -d | dd of=/proc/4242/mem bs=4 seek=18972 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "pidof com.farlightgames.pgame.gp.vn",
+      "su -c \"echo UCcBAAAAAAA= | base64 -d | dd of=/proc/4242/mem bs=4 seek=18972 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo AQAFAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18959 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJ | base64 -d | dd of=/proc/4242/mem bs=4 seek=19204 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJ | base64 -d | dd of=/proc/4242/mem bs=4 seek=19228 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJ | base64 -d | dd of=/proc/4242/mem bs=4 seek=19252 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEA | base64 -d | dd of=/proc/4242/mem bs=4 seek=19276 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo wCUBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18896 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo gCUBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18892 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\""
+     ],
+     "logs": [
+      [
+       "INFO",
+       "Quick deploy: game phiên bản 0.53.1 (APK 0.52.1, bản tài nguyên 188201) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1)."
+      ],
+      [
+       "INFO",
+       "Quick deploy: chuẩn bị xếp 3 quân vào sân."
+      ],
+      [
+       "INFO",
+       "Quick deploy: đang tìm hàm xếp đội hình trong bộ nhớ game (lần đầu sau khi mở game mất khoảng 30 giây, bot vẫn đang chạy)..."
+      ],
+      [
+       "INFO",
+       "Quick deploy: AutoLineup chỉ có 56 lệnh, đặt code vào hàm khác (90 lệnh)."
+      ],
+      [
+       "INFO",
+       "Quick deploy: đã tìm thấy hàm xếp đội hình (N giây)."
+      ],
+      [
+       "INFO",
+       "Quick deploy: đã ghi đội hình vào game, bấm Triển Khai Nhanh."
+      ],
+      [
+       "INFO",
+       "Quick deploy of 3 units in N s, counter 3."
+      ]
+     ],
+     "writes": [
+      {
+       "addr": 75584,
+       "hex": "20300100000000004400000000000000"
+      },
+      {
+       "addr": 75568,
+       "hex": "60300100000000004400000000000000"
+      },
+      {
+       "addr": 76816,
+       "hex": "148200014402020194800005c40002021301000052000000930100005200000001020280110138040102028091013804010200801101130401020080910113040102018011012a040102018091012a04810200803403010081030080ca820600"
+      },
+      {
+       "addr": 76912,
+       "hex": "8c0401080e0509158c05020ac2050000b80300800e060014800600000007090080070b000c08030a870800000509000044060701c902070047000000"
+      },
+      {
+       "addr": 75836,
+       "hex": "01001400"
+      },
+      {
+       "addr": 75888,
+       "hex": "102c010000000000"
+      },
+      {
+       "addr": 75888,
+       "hex": "5027010000000000"
+      },
+      {
+       "addr": 75836,
+       "hex": "01000500"
+      },
+      {
+       "addr": 76816,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009"
+      },
+      {
+       "addr": 76912,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009"
+      },
+      {
+       "addr": 77008,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009"
+      },
+      {
+       "addr": 77104,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc8000003800008003810100"
+      },
+      {
+       "addr": 75584,
+       "hex": "c0250100000000004400000000000000"
+      },
+      {
+       "addr": 75568,
+       "hex": "80250100000000004400000000000000"
+      }
+     ],
+     "installed": {
+      "code": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b03000247000000",
+      "k": "00000000000000000000000000000000b0220100000000004400000000000000e0220100000000004400000000000000102301000000000044000000000000004023010000000000440000000000000080230100000000004400000000000000b0230100000000004400000000000000e02301000000000044000000000000001024010000000000440000000000000030240100000000004400000000000000502401000000000044000000000000007024010000000000440000000000000090240100000000004400000000000000b0240100000000004400000000000000d0240100000000004400000000000000f02401000000000044000000000000001025010000000000440000000000000040250100000000004400000000000000d0240100000000004400000000000000602501000000000044000000000000006030010000000000440000000000000020300100000000004400000000000000",
+      "proto": "0000000000000000000000000100140000000000160000003800000000000000000000000000000000000000000000000000000000000000f025010000000000102c0100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "running": "148200014402020194800005c40002021301000052000000930100005200000001020280110138040102028091013804010200801101130401020080910113040102018011012a040102018091012a04810200803403010081030080ca8206008c0401080e0509158c05020ac2050000b80300800e060014800600000007090080070b000c08030a870800000509000044060701c9020700470000008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc8000003800008003810100"
+     }
+    }
+   ],
+   "final_diff": []
+  },
+  {
+   "id": "hosted_no_function_long_enough",
+   "image": "quick_formation/v053_no_host.bin",
+   "fake": {
+    "dumpsys": "    versionName=0.52.1\n",
+    "listing": "CombineLpakCatalog.afkarena_v0.53.1.188201.bin\n"
+   },
+   "steps": [
+    {
+     "units": [
+      {
+       "row": 1,
+       "col": 5,
+       "tatari_id": "water-12"
+      },
+      {
+       "row": 5,
+       "col": 1,
+       "tatari_id": "rock-4"
+      },
+      {
+       "row": 3,
+       "col": 3,
+       "tatari_id": "fire-9"
+      }
+     ],
+     "layout": "battle",
+     "counter": 3,
+     "pid": "4242",
+     "new_deployer": false,
+     "outcome": null,
+     "error": {
+      "class": "UnsupportedBuild",
+      "message": "game phiên bản 0.53.1 (APK 0.52.1, bản tài nguyên 188201) chưa được Quick deploy hỗ trợ (AutoLineup của game quá ngắn (56 < 87 lệnh) và không có hàm nào khác đủ dài để chứa code); các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1"
+     },
+     "commands": [
+      "pidof com.farlightgames.pgame.gp.vn",
+      "su -c \"cat /proc/4242/maps\"",
+      "su -c \"dumpsys package com.farlightgames.pgame.gp.vn | grep versionName\"",
+      "su -c \"ls /data/data/com.farlightgames.pgame.gp.vn/files\"",
+      "pidof com.farlightgames.pgame.gp.vn",
+      "su -c \"echo @10000; dd if=/proc/4242/mem bs=4096 skip=16 count=4 2>/dev/null | od -An -v -tx1\""
+     ],
+     "logs": [
+      [
+       "INFO",
+       "Quick deploy: game phiên bản 0.53.1 (APK 0.52.1, bản tài nguyên 188201) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1)."
+      ],
+      [
+       "INFO",
+       "Quick deploy: chuẩn bị xếp 3 quân vào sân."
+      ],
+      [
+       "INFO",
+       "Quick deploy: đang tìm hàm xếp đội hình trong bộ nhớ game (lần đầu sau khi mở game mất khoảng 30 giây, bot vẫn đang chạy)..."
+      ]
+     ],
+     "writes": [],
+     "installed": null
+    },
+    {
+     "units": [
+      {
+       "row": 1,
+       "col": 5,
+       "tatari_id": "water-12"
+      },
+      {
+       "row": 5,
+       "col": 1,
+       "tatari_id": "rock-4"
+      },
+      {
+       "row": 3,
+       "col": 3,
+       "tatari_id": "fire-9"
+      }
+     ],
+     "layout": "battle",
+     "counter": 3,
+     "pid": "4242",
+     "new_deployer": false,
+     "outcome": null,
+     "error": {
+      "class": "UnsupportedBuild",
+      "message": "game phiên bản 0.53.1 (APK 0.52.1, bản tài nguyên 188201) chưa được Quick deploy hỗ trợ (AutoLineup của game quá ngắn (56 < 87 lệnh) và không có hàm nào khác đủ dài để chứa code); các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1"
+     },
+     "commands": [
+      "pidof com.farlightgames.pgame.gp.vn"
+     ],
+     "logs": [],
+     "writes": [],
+     "installed": null
+    }
+   ],
+   "final_diff": []
+  },
+  {
+   "id": "hosted_already_patched_without_state",
+   "image": "quick_formation/v053_already_patched.bin",
+   "fake": {
+    "dumpsys": "    versionName=0.52.1\n",
+    "listing": "CombineLpakCatalog.afkarena_v0.53.1.188201.bin\n"
+   },
+   "steps": [
+    {
+     "units": [
+      {
+       "row": 1,
+       "col": 5,
+       "tatari_id": "water-12"
+      },
+      {
+       "row": 5,
+       "col": 1,
+       "tatari_id": "rock-4"
+      },
+      {
+       "row": 3,
+       "col": 3,
+       "tatari_id": "fire-9"
+      }
+     ],
+     "layout": "battle",
+     "counter": 3,
+     "pid": "4242",
+     "new_deployer": false,
+     "outcome": {
+      "count": 3,
+      "needed": 3,
+      "verified": true,
+      "complete": true
+     },
+     "error": null,
+     "commands": [
+      "pidof com.farlightgames.pgame.gp.vn",
+      "su -c \"cat /proc/4242/maps\"",
+      "su -c \"dumpsys package com.farlightgames.pgame.gp.vn | grep versionName\"",
+      "su -c \"ls /data/data/com.farlightgames.pgame.gp.vn/files\"",
+      "pidof com.farlightgames.pgame.gp.vn",
+      "su -c \"echo @10000; dd if=/proc/4242/mem bs=4096 skip=16 count=4 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo cC4BAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18896 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1; echo @14000; dd if=/proc/4242/mem bs=4096 skip=20 count=2 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo sC4BAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18892 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo FIIAAUQCAgGUgAAFxAACAhMBAABSAAAAkwEAAFIAAAABAgKAEQE4BAECAoCRATgEAQIAgBEBEwQBAgCAkQETBAECAYARASoEAQIBgJEBKgSBAgCANAMBAIEDAIDKggYA | base64 -d | dd of=/proc/4242/mem bs=4 seek=19028 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo jAQBCA4FCRWMBQIKwgUAALgDAIAOBgAUgAYAAAAHCQCABwsADAgDCocIAAAFCQAARAYHAckCBwBHAAAA | base64 -d | dd of=/proc/4242/mem bs=4 seek=19052 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo AQAUAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18959 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo UCkBAAAAAAA= | base64 -d | dd of=/proc/4242/mem bs=4 seek=18972 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "pidof com.farlightgames.pgame.gp.vn"
+     ],
+     "logs": [
+      [
+       "INFO",
+       "Quick deploy: game phiên bản 0.53.1 (APK 0.52.1, bản tài nguyên 188201) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1)."
+      ],
+      [
+       "INFO",
+       "Quick deploy: chuẩn bị xếp 3 quân vào sân."
+      ],
+      [
+       "INFO",
+       "Quick deploy: đang tìm hàm xếp đội hình trong bộ nhớ game (lần đầu sau khi mở game mất khoảng 30 giây, bot vẫn đang chạy)..."
+      ],
+      [
+       "INFO",
+       "Quick deploy: AutoLineup chỉ có 56 lệnh, đặt code vào hàm khác (129 lệnh)."
+      ],
+      [
+       "INFO",
+       "Quick deploy: đã tìm thấy hàm xếp đội hình (N giây)."
+      ],
+      [
+       "INFO",
+       "Quick deploy: đã ghi đội hình vào game, bấm Triển Khai Nhanh."
+      ],
+      [
+       "INFO",
+       "Quick deploy of 3 units in N s, counter 3."
+      ]
+     ],
+     "writes": [
+      {
+       "addr": 75584,
+       "hex": "702e0100000000004400000000000000"
+      },
+      {
+       "addr": 75568,
+       "hex": "b02e0100000000004400000000000000"
+      },
+      {
+       "addr": 76112,
+       "hex": "148200014402020194800005c40002021301000052000000930100005200000001020280110138040102028091013804010200801101130401020080910113040102018011012a040102018091012a04810200803403010081030080ca820600"
+      },
+      {
+       "addr": 76208,
+       "hex": "8c0401080e0509158c05020ac2050000b80300800e060014800600000007090080070b000c08030a870800000509000044060701c902070047000000"
+      },
+      {
+       "addr": 75836,
+       "hex": "01001400"
+      },
+      {
+       "addr": 75888,
+       "hex": "5029010000000000"
+      }
+     ],
+     "installed": {
+      "code": "148200014402020194800005c40002021301000052000000930100005200000001020280110138040102028091013804010200801101130401020080910113040102018011012a040102018091012a04810200803403010081030080ca8206008c0401080e0509158c05020ac2050000b80300800e060014800600000007090080070b000c08030a870800000509000044060701c9020700470000008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b03000244020201",
+      "k": "00000000000000000000000000000000b0220100000000004400000000000000e0220100000000004400000000000000102301000000000044000000000000004023010000000000440000000000000080230100000000004400000000000000b0230100000000004400000000000000e02301000000000044000000000000001024010000000000440000000000000030240100000000004400000000000000502401000000000044000000000000007024010000000000440000000000000090240100000000004400000000000000b0240100000000004400000000000000d0240100000000004400000000000000f02401000000000044000000000000001025010000000000440000000000000040250100000000004400000000000000d024010000000000440000000000000060250100000000004400000000000000b02e0100000000004400000000000000702e0100000000004400000000000000",
+      "proto": "0000000000000000000000000100140000000000160000003800000000000000000000000000000000000000000000000000000000000000f02501000000000050290100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "running": "148200014402020194800005c40002021301000052000000930100005200000001020280110138040102028091013804010200801101130401020080910113040102018011012a040102018091012a04810200803403010081030080ca8206008c0401080e0509158c05020ac2050000b80300800e060014800600000007090080070b000c08030a870800000509000044060701c9020700470000008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc8000003800008003810100"
+     }
+    }
+   ],
+   "final_diff": [
+    {
+     "addr": 75568,
+     "hex": "b02e"
+    },
+    {
+     "addr": 75584,
+     "hex": "702e"
+    },
+    {
+     "addr": 76146,
+     "hex": "02"
+    },
+    {
+     "addr": 76150,
+     "hex": "38"
+    },
+    {
+     "addr": 76154,
+     "hex": "02"
+    },
+    {
+     "addr": 76158,
+     "hex": "38"
+    },
+    {
+     "addr": 76160,
+     "hex": "01"
+    },
+    {
+     "addr": 76164,
+     "hex": "110113040102"
+    },
+    {
+     "addr": 76172,
+     "hex": "910113040102"
+    },
+    {
+     "addr": 76179,
+     "hex": "8011012a040102018091012a048102"
+    },
+    {
+     "addr": 76196,
+     "hex": "340301008103"
+    },
+    {
+     "addr": 76203,
+     "hex": "80ca8206"
+    },
+    {
+     "addr": 76208,
+     "hex": "8c0401080e0509158c05020ac205"
+    },
+    {
+     "addr": 76224,
+     "hex": "b80300800e0600148006"
+    },
+    {
+     "addr": 76236,
+     "hex": "0007090080070b"
+    },
+    {
+     "addr": 76244,
+     "hex": "0c08030a870800"
+    },
+    {
+     "addr": 76252,
+     "hex": "0509"
+    },
+    {
+     "addr": 76255,
+     "hex": "0044060701c9020700470000"
+    }
+   ]
+  },
+  {
+   "id": "hosted_write_does_not_stick",
+   "image": "quick_formation/v053.bin",
+   "fake": {
+    "dumpsys": "    versionName=0.52.1\n",
+    "listing": "CombineLpakCatalog.afkarena_v0.53.1.188201.bin\n",
+    "writable": false
+   },
+   "steps": [
+    {
+     "units": [
+      {
+       "row": 1,
+       "col": 5,
+       "tatari_id": "water-12"
+      },
+      {
+       "row": 5,
+       "col": 1,
+       "tatari_id": "rock-4"
+      },
+      {
+       "row": 3,
+       "col": 3,
+       "tatari_id": "fire-9"
+      }
+     ],
+     "layout": "battle",
+     "counter": 3,
+     "pid": "4242",
+     "new_deployer": false,
+     "outcome": null,
+     "error": {
+      "class": "QuickDeployError",
+      "message": "the game memory could not be read or written (RuntimeError('memory write at 0x12740 did not stick'))"
+     },
+     "commands": [
+      "pidof com.farlightgames.pgame.gp.vn",
+      "su -c \"cat /proc/4242/maps\"",
+      "su -c \"dumpsys package com.farlightgames.pgame.gp.vn | grep versionName\"",
+      "su -c \"ls /data/data/com.farlightgames.pgame.gp.vn/files\"",
+      "pidof com.farlightgames.pgame.gp.vn",
+      "su -c \"echo @10000; dd if=/proc/4242/mem bs=4096 skip=16 count=4 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo @14000; dd if=/proc/4242/mem bs=4096 skip=20 count=4 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo MDkBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18896 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "pidof com.farlightgames.pgame.gp.vn",
+      "su -c \"echo UCcBAAAAAAA= | base64 -d | dd of=/proc/4242/mem bs=4 seek=18972 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo AQAFAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18959 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJ | base64 -d | dd of=/proc/4242/mem bs=4 seek=19208 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJ | base64 -d | dd of=/proc/4242/mem bs=4 seek=19232 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJ | base64 -d | dd of=/proc/4242/mem bs=4 seek=19256 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo vIAAADgAAIADgQEAjgEABRSCAAGBAv5/CwMAAkQCAgF/AAAAuP3/f4OAMQCUAwAJvIAAADgAAIADgQEA | base64 -d | dd of=/proc/4242/mem bs=4 seek=19280 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo wCUBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18896 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\"",
+      "su -c \"echo gCUBAAAAAABEAAAAAAAAAA== | base64 -d | dd of=/proc/4242/mem bs=4 seek=18892 conv=notrunc 2>/dev/null\"",
+      "su -c \"echo @12000; dd if=/proc/4242/mem bs=4096 skip=18 count=1 2>/dev/null | od -An -v -tx1\""
+     ],
+     "logs": [
+      [
+       "INFO",
+       "Quick deploy: game phiên bản 0.53.1 (APK 0.52.1, bản tài nguyên 188201) đã được kiểm chứng (các bản đã kiểm chứng: 0.51.1, 0.52.1, 0.53.1)."
+      ],
+      [
+       "INFO",
+       "Quick deploy: chuẩn bị xếp 3 quân vào sân."
+      ],
+      [
+       "INFO",
+       "Quick deploy: đang tìm hàm xếp đội hình trong bộ nhớ game (lần đầu sau khi mở game mất khoảng 30 giây, bot vẫn đang chạy)..."
+      ],
+      [
+       "INFO",
+       "Quick deploy: AutoLineup chỉ có 56 lệnh, đặt code vào hàm khác (129 lệnh)."
+      ],
+      [
+       "INFO",
+       "Quick deploy: đã tìm thấy hàm xếp đội hình (N giây)."
+      ]
+     ],
+     "writes": [
+      {
+       "addr": 75584,
+       "hex": "30390100000000004400000000000000"
+      },
+      {
+       "addr": 75888,
+       "hex": "5027010000000000"
+      },
+      {
+       "addr": 75836,
+       "hex": "01000500"
+      },
+      {
+       "addr": 76832,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009"
+      },
+      {
+       "addr": 76928,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009"
+      },
+      {
+       "addr": 77024,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009"
+      },
+      {
+       "addr": 77120,
+       "hex": "bc80000038000080038101008e010005148200018102fe7f0b030002440202017f000000b8fdff7f8380310094030009bc8000003800008003810100"
+      },
+      {
+       "addr": 75584,
+       "hex": "c0250100000000004400000000000000"
+      },
+      {
+       "addr": 75568,
+       "hex": "80250100000000004400000000000000"
+      }
+     ],
+     "installed": null
     }
    ],
    "final_diff": []
@@ -7591,7 +10845,7 @@
     "output": null,
     "error": {
      "class": "UnsupportedBuild",
-     "message": "AutoLineup của game quá ngắn (50 < 87 lệnh)"
+     "message": "AutoLineup của game quá ngắn (50 < 87 lệnh) và không có hàm nào khác đủ dài để chứa code"
     }
    },
    {
@@ -7647,6 +10901,128 @@
     "error": null
    }
   ],
+  "make_plan_hosted": [
+   {
+    "id": "short_with_long_host",
+    "auto": {
+     "address": 1,
+     "code_address": 2,
+     "code_size": 56
+    },
+    "host": {
+     "address": 9,
+     "code_address": 10,
+     "code_size": 120
+    },
+    "output": [
+     1,
+     5,
+     21,
+     20,
+     10,
+     120,
+     true
+    ],
+    "error": null
+   },
+   {
+    "id": "long_keeps_its_code",
+    "auto": {
+     "address": 1,
+     "code_address": 2,
+     "code_size": 177
+    },
+    "host": {
+     "address": 9,
+     "code_address": 10,
+     "code_size": 500
+    },
+    "output": [
+     1,
+     5,
+     21,
+     20,
+     0,
+     0,
+     false
+    ],
+    "error": null
+   },
+   {
+    "id": "short_without_host",
+    "auto": {
+     "address": 1,
+     "code_address": 2,
+     "code_size": 56
+    },
+    "host": null,
+    "output": null,
+    "error": {
+     "class": "UnsupportedBuild",
+     "message": "AutoLineup của game quá ngắn (56 < 87 lệnh) và không có hàm nào khác đủ dài để chứa code"
+    }
+   },
+   {
+    "id": "short_host",
+    "auto": {
+     "address": 1,
+     "code_address": 2,
+     "code_size": 56
+    },
+    "host": {
+     "address": 9,
+     "code_address": 10,
+     "code_size": 60
+    },
+    "output": null,
+    "error": {
+     "class": "UnsupportedBuild",
+     "message": "AutoLineup của game quá ngắn (56 < 87 lệnh) và không có hàm nào khác đủ dài để chứa code"
+    }
+   },
+   {
+    "id": "host_is_itself",
+    "auto": {
+     "address": 1,
+     "code_address": 2,
+     "code_size": 56
+    },
+    "host": {
+     "address": 1,
+     "code_address": 2,
+     "code_size": 56
+    },
+    "output": null,
+    "error": {
+     "class": "UnsupportedBuild",
+     "message": "AutoLineup của game quá ngắn (56 < 87 lệnh) và không có hàm nào khác đủ dài để chứa code"
+    }
+   },
+   {
+    "id": "host_exactly_long_enough",
+    "auto": {
+     "address": 1,
+     "code_address": 2,
+     "code_size": 56
+    },
+    "host": {
+     "address": 9,
+     "code_address": 10,
+     "code_size": 87
+    },
+    "output": [
+     1,
+     5,
+     21,
+     20,
+     10,
+     87,
+     true
+    ],
+    "error": null
+   }
+  ],
+  "max_code_size": 87,
   "looks_patched": [
    {
     "words": [],
@@ -7849,7 +11225,8 @@
   ],
   "verified_versions": [
    "0.51.1",
-   "0.52.1"
+   "0.52.1",
+   "0.53.1"
   ],
   "mapping": {
    "items": {

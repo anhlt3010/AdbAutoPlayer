@@ -9,7 +9,8 @@ use tracing::info;
 
 use super::luabc as bc;
 use super::luastate::{
-    closure_proto, code, find_function, proto_at, value, LuaState, LuaTable, LuaValue, Proto,
+    closure_proto, find_function, proto_at, value, LuaState, LuaTable, LuaValue, Proto,
+    LUA_TAG_MASK, LUA_VLCL,
 };
 use super::memory::{checked_add, from_hex, to_hex, DeviceMemory};
 use super::{Fault, PyClass, QuickDeployError};
@@ -29,6 +30,16 @@ const K_PETS: i64 = 5;
 const K_TID: i64 = 15;
 const K_ADD: i64 = 16;
 const MAX_TID: i64 = 255;
+const BUSY_WORDS: [&str; 14] = [
+    "Touch", "Click", "Drag", "Refresh", "Show", "Update", "Step", "Select", "Filter", "Unit",
+    "Pet", "Grid", "Icon", "Battle",
+];
+const STACK_WORD: u64 = 12;
+const STACK_BYTE: usize = 2;
+const CODE_POINTER: u64 = 64;
+const MIN_STACK: u8 = 20;
+const POINTER: usize = 8;
+const STACK_LEN: usize = 4;
 
 pub fn build_code(
     cells: &[(i64, i64, i64)],
@@ -114,15 +125,26 @@ pub struct Plan {
     pub k_pets: i64,
     pub slot_tid: i64,
     pub slot_add: i64,
+    pub host_code: u64,
+    pub host_size: i64,
 }
 
 impl Plan {
     pub fn slots(&self) -> [i64; 2] {
         [self.slot_tid, self.slot_add]
     }
+
+    pub fn hosted(&self) -> bool {
+        self.host_code != 0
+    }
 }
 
-pub fn make_plan(auto: &Proto) -> Result<Plan, QuickDeployError> {
+pub fn max_code_size() -> usize {
+    let full: Vec<(i64, i64, i64)> = (0..MAX_CELLS as i64).map(|i| (i + 1, 1, 1)).collect();
+    build_default_code(&full).map_or(0, |c| c.len())
+}
+
+pub fn make_plan(auto: &Proto, host: Option<&Proto>) -> Result<Plan, QuickDeployError> {
     let missing: Vec<&str> = [CLEAR, PETS]
         .into_iter()
         .filter(|name| auto.index_of(name).is_none())
@@ -144,20 +166,91 @@ pub fn make_plan(auto: &Proto) -> Result<Plan, QuickDeployError> {
             "AutoLineup của game có quá ít hằng số".to_string(),
         ));
     }
-    let full: Vec<(i64, i64, i64)> = (0..MAX_CELLS as i64).map(|i| (i + 1, 1, 1)).collect();
-    let needed = build_default_code(&full).map_or(0, |c| c.len()) as i64;
-    if auto.code_size < needed {
-        return Err(QuickDeployError::UnsupportedBuild(format!(
-            "AutoLineup của game quá ngắn ({} < {needed} lệnh)",
-            auto.code_size
-        )));
-    }
-    Ok(Plan {
+    let needed = max_code_size() as i64;
+    let plan = Plan {
         k_clear,
         k_pets,
         slot_tid: free[0],
         slot_add: free[1],
-    })
+        host_code: 0,
+        host_size: 0,
+    };
+    if auto.code_size >= needed {
+        return Ok(plan);
+    }
+    match host {
+        Some(host) if host.code_size >= needed && host.address != auto.address => Ok(Plan {
+            host_code: host.code_address,
+            host_size: host.code_size,
+            ..plan
+        }),
+        _ => Err(QuickDeployError::UnsupportedBuild(format!(
+            "AutoLineup của game quá ngắn ({} < {needed} lệnh) và không có hàm nào khác đủ dài \
+             để chứa code",
+            auto.code_size
+        ))),
+    }
+}
+
+pub fn find_host(
+    mem: &mut DeviceMemory<'_>,
+    module: &LuaTable,
+    auto: &Proto,
+) -> Result<Option<Proto>, Fault> {
+    let needed = max_code_size() as i64;
+    let mut seen: Vec<u64> = vec![auto.address];
+    for name in DONORS {
+        let Some(function) = find_function(mem, module, name)? else {
+            continue;
+        };
+        let proto = closure_proto(mem, function.address().unwrap_or_default())?;
+        if !seen.contains(&proto.address) && proto.code_size >= needed {
+            return Ok(Some(proto));
+        }
+        seen.push(proto.address);
+    }
+    let mut safe: Option<Proto> = None;
+    let mut busy: Option<Proto> = None;
+    for (key, item) in &module.entries {
+        let LuaValue::Str(name) = key else {
+            continue;
+        };
+        let LuaValue::Ref { tag, address, .. } = item else {
+            continue;
+        };
+        if tag & LUA_TAG_MASK != LUA_VLCL {
+            continue;
+        }
+        let proto = match closure_proto(mem, *address) {
+            Ok(proto) => proto,
+            Err(fault)
+                if fault.is_class(&[
+                    PyClass::RuntimeError,
+                    PyClass::ValueError,
+                    PyClass::StructError,
+                ]) =>
+            {
+                continue
+            }
+            Err(fault) => return Err(fault),
+        };
+        if seen.contains(&proto.address) || proto.code_size < needed {
+            continue;
+        }
+        seen.push(proto.address);
+        let slot = if BUSY_WORDS.iter().any(|word| name.contains(word)) {
+            &mut busy
+        } else {
+            &mut safe
+        };
+        if slot
+            .as_ref()
+            .is_none_or(|current| proto.code_size < current.code_size)
+        {
+            *slot = Some(proto);
+        }
+    }
+    Ok(safe.or(busy))
 }
 
 fn pack(words: &[u64]) -> Result<Vec<u8>, Fault> {
@@ -236,9 +329,19 @@ impl<'de> Deserialize<'de> for OrderedHex {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+pub struct PristineHost {
+    pub address: u64,
+    pub code: String,
+    pub pointer: String,
+    pub stack: String,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
 pub struct Pristine {
     pub code: String,
     pub k: OrderedHex,
+    #[serde(default)]
+    pub host: Option<PristineHost>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -247,6 +350,8 @@ pub struct PatchState {
     pub pid: Option<Value>,
     #[serde(default)]
     pub auto: Option<u64>,
+    #[serde(default)]
+    pub host: Option<u64>,
     #[serde(default)]
     pub donors: Option<OrderedHex>,
     #[serde(default)]
@@ -281,12 +386,24 @@ impl PatchState {
         if let Some(auto) = self.auto {
             parts.push(format!("\"auto\": {auto}"));
         }
+        if let Some(host) = self.host {
+            parts.push(format!("\"host\": {host}"));
+        }
         if let Some(donors) = &self.donors {
             parts.push(format!("\"donors\": {}", json_object(&donors.0)));
         }
         if let Some(pristine) = &self.pristine {
+            let host = pristine.host.as_ref().map_or_else(String::new, |host| {
+                format!(
+                    ", \"host\": {{\"address\": {}, \"code\": {}, \"pointer\": {}, \"stack\": {}}}",
+                    host.address,
+                    json_string(&host.code),
+                    json_string(&host.pointer),
+                    json_string(&host.stack)
+                )
+            });
             parts.push(format!(
-                "\"pristine\": {{\"code\": {}, \"k\": {}}}",
+                "\"pristine\": {{\"code\": {}, \"k\": {}{host}}}",
                 json_string(&pristine.code),
                 json_object(&pristine.k.0)
             ));
@@ -386,7 +503,11 @@ impl<'a> FormationPatcher<'a> {
         let attempt = (|| -> Result<Option<Remembered>, Fault> {
             let auto_addr = state.auto.ok_or_else(|| Fault::key("auto"))?;
             let auto = proto_at(&mut self.mem, auto_addr)?;
-            let plan = make_plan(&auto)?;
+            let host = match state.host.filter(|h| *h != 0) {
+                Some(at) => Some(proto_at(&mut self.mem, at)?),
+                None => None,
+            };
+            let plan = make_plan(&auto, host.as_ref())?;
             let mut donors = Vec::new();
             for (name, text) in &state.donors.as_ref().ok_or_else(|| Fault::key("donors"))?.0 {
                 donors.push((name.clone(), from_hex(text)?));
@@ -424,9 +545,24 @@ impl<'a> FormationPatcher<'a> {
             ));
         };
         let auto = closure_proto(&mut self.mem, function.address().unwrap_or_default())?;
-        let plan = make_plan(&auto)?;
+        let host = if auto.code_size < max_code_size() as i64 {
+            find_host(&mut self.mem, &module, &auto)?
+        } else {
+            None
+        };
+        let plan = make_plan(&auto, host.as_ref())?;
         let donors = find_donors(&mut self.mem, &module)?;
         state.auto = Some(auto.address);
+        state.host = Some(match &host {
+            Some(host) if plan.hosted() => host.address,
+            _ => 0,
+        });
+        if plan.hosted() {
+            info!(
+                "Quick deploy: AutoLineup chỉ có {} lệnh, đặt code vào hàm khác ({} lệnh).",
+                auto.code_size, plan.host_size
+            );
+        }
         state.donors = Some(OrderedHex(
             donors.iter().map(|(n, t)| (n.clone(), to_hex(t))).collect(),
         ));
@@ -460,7 +596,18 @@ impl<'a> FormationPatcher<'a> {
         let (Some(auto), Some(plan)) = (self.auto.clone(), self.plan) else {
             return Err(Fault::runtime("AutoLineup was not resolved"));
         };
-        let words = code(&mut self.mem, &auto)?;
+        self.record_pristine(&auto, plan, &mut state)?;
+        self.save_state(&state)?;
+        Ok((auto, plan))
+    }
+
+    fn record_pristine(
+        &mut self,
+        auto: &Proto,
+        plan: Plan,
+        state: &mut PatchState,
+    ) -> Result<(), Fault> {
+        let words = self.current_code(auto)?;
         if !looks_patched(&words) {
             let packed: Vec<u8> = words.iter().flat_map(|w| w.to_le_bytes()).collect();
             let mut k = Vec::new();
@@ -468,14 +615,46 @@ impl<'a> FormationPatcher<'a> {
                 let at = checked_add(auto.k_address, slot as u64 * TVALUE)?;
                 k.push((slot.to_string(), to_hex(&self.mem.read(at, TVALUE as i64)?)));
             }
+            let mut host = None;
+            if plan.hosted() {
+                let code = self
+                    .mem
+                    .read(plan.host_code, (max_code_size() * 4) as i64)?;
+                let pointer = self
+                    .mem
+                    .read(checked_add(auto.address, CODE_POINTER)?, POINTER as i64)?;
+                let stack = self
+                    .mem
+                    .read(checked_add(auto.address, STACK_WORD)?, STACK_LEN as i64)?;
+                host = Some(PristineHost {
+                    address: plan.host_code,
+                    code: to_hex(&code),
+                    pointer: to_hex(&pointer),
+                    stack: to_hex(&stack),
+                });
+            }
             state.pristine = Some(Pristine {
                 code: to_hex(&packed),
                 k: OrderedHex(k),
+                host,
             });
         }
         self.pristine = state.pristine.clone();
-        self.save_state(&state)?;
-        Ok((auto, plan))
+        Ok(())
+    }
+
+    fn current_code(&mut self, auto: &Proto) -> Result<Vec<u32>, Fault> {
+        let pointer = self.mem.u64(checked_add(auto.address, CODE_POINTER)?)?;
+        let raw = self.mem.read(pointer, auto.code_size.saturating_mul(4))?;
+        if auto.code_size < 0 {
+            return Err(Fault::structure("bad char in struct format"));
+        }
+        Ok(raw
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|c| u32::from_le_bytes(*c))
+            .collect())
     }
 
     fn donor(&self, name: &str) -> Result<Vec<u8>, Fault> {
@@ -498,7 +677,12 @@ impl<'a> FormationPatcher<'a> {
             plan.slot_tid,
             plan.slot_add,
         )?;
-        if words.len() as i64 > auto.code_size {
+        let room = if plan.hosted() {
+            plan.host_size
+        } else {
+            auto.code_size
+        };
+        if words.len() as i64 > room {
             return Err(Fault::unsupported(
                 "the formation does not fit in AutoLineup",
             ));
@@ -510,16 +694,52 @@ impl<'a> FormationPatcher<'a> {
         let add_at = checked_add(auto.k_address, plan.slot_add as u64 * TVALUE)?;
         self.mem.write(tid_at, &tid)?;
         self.mem.write(add_at, &add)?;
-        self.mem.write(auto.code_address, &packed)?;
+        if !plan.hosted() {
+            self.mem.write(auto.code_address, &packed)?;
+            return Ok(words.len());
+        }
+        self.mem.write(plan.host_code, &packed)?;
+        let stack_at = checked_add(auto.address, STACK_WORD)?;
+        let mut stack = self.mem.read(stack_at, STACK_LEN as i64)?;
+        stack[STACK_BYTE] = stack[STACK_BYTE].max(MIN_STACK);
+        self.mem.write(stack_at, &stack)?;
+        self.mem.write(
+            checked_add(auto.address, CODE_POINTER)?,
+            &plan.host_code.to_le_bytes(),
+        )?;
         Ok(words.len())
     }
 
     pub fn restore(&mut self) -> Result<bool, Fault> {
-        let (auto, _) = self.resolve()?;
+        let (auto, plan) = self.resolve()?;
         let Some(pristine) = self.pristine.clone() else {
             return Ok(false);
         };
-        let code_bytes = from_hex(&pristine.code)?;
+        let hosted = match &pristine.host {
+            Some(host) => {
+                let pointer = from_hex(&host.pointer)?;
+                let stack = from_hex(&host.stack)?;
+                let code = from_hex(&host.code)?;
+                let room = u64::try_from(plan.host_size).unwrap_or(0) * 4;
+                if pointer.len() != POINTER
+                    || stack.len() != STACK_LEN
+                    || !plan.hosted()
+                    || host.address != plan.host_code
+                    || code.len() as u64 > room
+                {
+                    return Err(Fault::value(
+                        "the remembered host function does not fit the current plan",
+                    ));
+                }
+                Some((pointer, stack, code, host.address))
+            }
+            None => None,
+        };
+        let code_bytes = if hosted.is_none() {
+            from_hex(&pristine.code)?
+        } else {
+            Vec::new()
+        };
         let code_limit = u64::try_from(auto.code_size).unwrap_or(0) * 4;
         if code_bytes.len() as u64 > code_limit {
             return Err(Fault::value(
@@ -542,7 +762,16 @@ impl<'a> FormationPatcher<'a> {
             }
             slots.push((checked_add(auto.k_address, index as u64 * TVALUE)?, tvalue));
         }
-        self.mem.write(auto.code_address, &code_bytes)?;
+        match hosted {
+            Some((pointer, stack, code, address)) => {
+                self.mem
+                    .write(checked_add(auto.address, CODE_POINTER)?, &pointer)?;
+                self.mem
+                    .write(checked_add(auto.address, STACK_WORD)?, &stack)?;
+                self.mem.write(address, &code)?;
+            }
+            None => self.mem.write(auto.code_address, &code_bytes)?,
+        }
         for (at, tvalue) in slots {
             self.mem.write(at, &tvalue)?;
         }
@@ -551,6 +780,6 @@ impl<'a> FormationPatcher<'a> {
 
     pub fn is_original(&mut self) -> Result<bool, Fault> {
         let (auto, _) = self.resolve()?;
-        Ok(!looks_patched(&code(&mut self.mem, &auto)?))
+        Ok(!looks_patched(&self.current_code(&auto)?))
     }
 }

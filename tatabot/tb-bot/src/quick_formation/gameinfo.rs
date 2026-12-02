@@ -6,7 +6,7 @@ use super::memory::{is_py_space, DeviceMemory};
 
 type VersionTexts = (Option<String>, Option<(String, String)>);
 
-pub const VERIFIED_VERSIONS: [&str; 2] = ["0.51.1", "0.52.1"];
+pub const VERIFIED_VERSIONS: [&str; 3] = ["0.51.1", "0.52.1", "0.53.1"];
 const UNKNOWN: &str = "không rõ";
 const APK_KEY: &str = "versionName=";
 const CATALOG: &str = "CombineLpakCatalog.";

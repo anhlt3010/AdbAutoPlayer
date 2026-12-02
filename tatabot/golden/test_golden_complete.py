@@ -243,7 +243,10 @@ def quick() -> dict:
 
 def test_quick_deploy_cases_reference_their_images(quick: dict) -> None:
     """Every quick deploy image exists and has the recorded size."""
-    paths = {case["image"] for case in quick["scenarios"] + quick["structures"]}
+    paths = {
+        case["image"]
+        for case in quick["scenarios"] + quick["hosted_scenarios"] + quick["structures"]
+    }
     for path in paths:
         assert (DATA / path).stat().st_size == quick["image_size"], path
     on_disk = {
@@ -269,4 +272,15 @@ def test_quick_deploy_cases_cover_every_outcome(quick: dict) -> None:
         for step in steps
         if step["error"] and step["error"]["class"] == "UnsupportedBuild"
     )
-    assert quick["pure"]["verified_versions"] == ["0.51.1", "0.52.1"]
+    assert quick["pure"]["verified_versions"] == ["0.51.1", "0.52.1", "0.53.1"]
+
+
+def test_quick_deploy_hosted_cases_cover_the_0_53_1_paths(quick: dict) -> None:
+    """The host path, its refusal and its restore are recorded."""
+    cases = {case["id"]: case for case in quick["hosted_scenarios"]}
+    assert cases["hosted_0_53_1"]["final_diff"] == []
+    assert all(step["writes"] for step in cases["hosted_0_53_1"]["steps"])
+    refused = cases["hosted_no_function_long_enough"]["steps"]
+    assert all(not step["writes"] for step in refused)
+    assert all(step["error"]["class"] == "UnsupportedBuild" for step in refused)
+    assert cases["hosted_already_patched_without_state"]["final_diff"]
