@@ -50,6 +50,29 @@ fn adb_and_streaming_errors_carry_their_message() {
 }
 
 #[test]
+fn timeout_error_is_exactly_its_message() {
+    let text = "Could not find Template: 'ok_button.png' after 10 seconds";
+    assert_eq!(TbError::Timeout(text.into()).to_string(), text);
+}
+
+#[test]
+fn cancelled_error_says_cancelled() {
+    assert!(TbError::Cancelled.to_string().contains("cancelled"));
+}
+
+#[test]
+fn game_lifecycle_errors_are_exactly_their_message() {
+    assert_eq!(
+        TbError::GameNotRunning("Game was closed".into()).to_string(),
+        "Game was closed"
+    );
+    assert_eq!(
+        TbError::GameStart("Game cannot be started".into()).to_string(),
+        "Game cannot be started"
+    );
+}
+
+#[test]
 fn box_region_geometry() {
     let region = BoxRegion::new(Point::new(10, 20), 30, 40);
     assert_eq!(region.top_left, Point { x: 10, y: 20 });

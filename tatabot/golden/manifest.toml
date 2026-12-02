@@ -15,6 +15,9 @@ templates = [
   "retry_button.png",
   "victory_title.png",
   "continue_button.png",
+  "open_all_button.png",
+  "ok_button.png",
+  "more_group_button.png",
 ]
 screens = [
   "camp_screen.png",

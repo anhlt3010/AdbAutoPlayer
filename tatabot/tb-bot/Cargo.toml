@@ -4,5 +4,19 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[dependencies]
+tb-core = { path = "../tb-core" }
+tb-vision = { path = "../tb-vision" }
+tb-ocr = { path = "../tb-ocr" }
+tb-adb = { path = "../tb-adb" }
+tb-settings = { path = "../tb-settings" }
+tracing = "0.1"
+
+[dev-dependencies]
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
 [lints]
 workspace = true

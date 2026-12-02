@@ -30,6 +30,14 @@ pub enum TbError {
         expected_width: u32,
         expected_height: u32,
     },
+    #[error("{0}")]
+    Timeout(String),
+    #[error("task was cancelled")]
+    Cancelled,
+    #[error("{0}")]
+    GameNotRunning(String),
+    #[error("{0}")]
+    GameStart(String),
 }
 
 pub type Result<T> = std::result::Result<T, TbError>;

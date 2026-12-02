@@ -106,6 +106,14 @@ impl AdbScreen {
         self.stream.is_some()
     }
 
+    pub fn start_streaming(&mut self) -> bool {
+        if self.stream.is_none() {
+            self.on_screencap = false;
+            self.stream = self.start_stream();
+        }
+        self.stream.is_some()
+    }
+
     pub fn capture(&mut self) -> Result<Image> {
         if let Some(stream) = &self.stream {
             let frame = stream.latest_frame();

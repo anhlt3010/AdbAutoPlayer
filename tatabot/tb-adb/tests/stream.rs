@@ -372,6 +372,21 @@ fn streaming_off_uses_screencap_and_display_target() {
 }
 
 #[test]
+fn streaming_can_be_started_later_and_stopped() {
+    let source = source_image();
+    let (_adb, device) = device_with_stream(Reply::Hold(encode(&source, 2)));
+    let mut options = screen_options(Duration::from_secs(5));
+    options.streaming = false;
+    let mut screen = AdbScreen::new(device, options);
+    assert!(!screen.is_streaming());
+    assert!(screen.start_streaming());
+    assert!(screen.is_streaming());
+    assert!(screen.start_streaming());
+    screen.stop();
+    assert!(!screen.is_streaming());
+}
+
+#[test]
 fn screen_capture_with_wrong_aspect_ratio_is_err() {
     let adb = FakeAdb::start().with_device(SERIAL, "device");
     adb.reply("screencap", Reply::Bytes(small_png(720, 1600)));

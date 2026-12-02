@@ -653,6 +653,18 @@ version = "0.1.0"
 [[package]]
 name = "tb-bot"
 version = "0.1.0"
+dependencies = [
+ "image",
+ "serde",
+ "serde_json",
+ "tb-adb",
+ "tb-core",
+ "tb-ocr",
+ "tb-settings",
+ "tb-vision",
+ "tracing",
+ "tracing-subscriber",
+]
 
 [[package]]
 name = "tb-core"
