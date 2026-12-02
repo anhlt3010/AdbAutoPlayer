@@ -61,3 +61,22 @@ pub fn bgr_to_hsv(image: &Image) -> Raster<u8> {
         data,
     }
 }
+
+pub fn in_range_hsv(image: &Image, lower: [u8; 3], upper: [u8; 3]) -> Raster<u8> {
+    let data = image
+        .data
+        .as_chunks::<3>()
+        .0
+        .iter()
+        .map(|p| {
+            let hsv = hsv_of(p[0], p[1], p[2]);
+            u8::from((0..3).all(|c| lower[c] <= hsv[c] && hsv[c] <= upper[c]))
+        })
+        .collect();
+    Raster {
+        width: image.width as usize,
+        height: image.height as usize,
+        channels: 1,
+        data,
+    }
+}

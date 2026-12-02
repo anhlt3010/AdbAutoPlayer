@@ -12,6 +12,7 @@ mod formation_view;
 mod ocr;
 mod pyval;
 pub mod quick_formation;
+mod rally;
 mod screen;
 mod session;
 pub mod tatari_api;
@@ -67,6 +68,19 @@ pub use formation_view::{
 pub use ocr::OcrHandle;
 pub use quick_formation::{
     FallbackNotices, QuickDeployError, QuickDeployOutcome, QuickDeployer, QuickLayout, RootShell,
+};
+pub use rally::{
+    confirm_button_shown, find_card_titles, more_group_reveal_shown, open_pinball_screen,
+    pick_candidate, run_auto_rally, spiral_moves, tap_is_safe, AutoRally, CardStatus, CropMargins,
+    RallyCard, RallyFlow, RallyIo, RallyOutcome, RallySessionIo, RejoinGate, BACK_ATTEMPTS,
+    CAMP_TAB, HOME_SCREENS, HUNT_TAB_POINT, MAP_LOOK, MAP_LOOK_POLL, MAX_CARD_TRIES,
+    MAX_LIST_JOINS, MAX_STARTUP_CLEARS, PINBALL_TAB, PINBALL_TAB_TIMEOUT, RALLY_BACK_POINT,
+    RALLY_CONFIRM_BUTTON, RALLY_CONFIRM_POINT, RALLY_CONFIRM_THRESHOLD, RALLY_HUD_BOXES,
+    RALLY_JOIN_BUTTON, RALLY_LIST_JOIN_BUTTON, RALLY_LIST_TITLE, RALLY_MAP_CLOSE,
+    RALLY_MAP_CLOSE_POINT, RALLY_MEGAPHONE, RALLY_PENDING_BUTTON, RALLY_SCROLL_SETTLE,
+    RALLY_STATUS_FULL, RALLY_STATUS_JOINED, RALLY_STATUS_WAITING, RALLY_SWIPE_AREA,
+    RALLY_SWIPE_CENTRE, RALLY_SWIPE_DURATION, RALLY_SWIPE_DX, RALLY_SWIPE_DY, RECOVER_TIMEOUTS,
+    REVEAL_BUTTON_POINT, SAME_CARD_PIXELS, SETTLE, STARTUP_MISSES,
 };
 pub use screen::{GameApp, Screen};
 pub use session::{
