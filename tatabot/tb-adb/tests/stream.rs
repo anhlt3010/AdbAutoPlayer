@@ -37,6 +37,10 @@ fn source_image() -> Image {
 }
 
 fn encode(image: &Image, frames: usize) -> Vec<u8> {
+    encode_frames(image, frames).concat()
+}
+
+fn encode_frames(image: &Image, frames: usize) -> Vec<Vec<u8>> {
     let config = EncoderConfig::new()
         .bitrate(BitRate::from_bps(20_000_000))
         .qp(QpRange::new(0, 18));
@@ -52,11 +56,9 @@ fn encode(image: &Image, frames: usize) -> Vec<u8> {
         &rgb,
         (image.width as usize, image.height as usize),
     ));
-    let mut out = Vec::new();
-    for _ in 0..frames {
-        out.extend(encoder.encode(&yuv).unwrap().to_vec());
-    }
-    out
+    (0..frames)
+        .map(|_| encoder.encode(&yuv).unwrap().to_vec())
+        .collect()
 }
 
 fn device_with_stream(stream: Reply) -> (FakeAdb, tb_adb::Device) {
@@ -263,6 +265,62 @@ fn stalled_stream_falls_back_to_screencap() {
         "{text}"
     );
     screen.stop();
+}
+
+fn screencap_count(adb: &FakeAdb) -> usize {
+    adb.services()
+        .iter()
+        .filter(|s| s.as_str() == "shell:screencap -p")
+        .count()
+}
+
+fn fallback_lines(text: &str, level: &str) -> usize {
+    text.lines()
+        .filter(|l| l.contains(level) && l.contains("falling back to screencap"))
+        .count()
+}
+
+#[test]
+fn fallback_warns_once_per_screen_across_stall_episodes() {
+    let (logs, _guard) = capture_logs();
+    let source = source_image();
+    let frames = encode_frames(&source, 4);
+    let (adb, device) = device_with_stream(Reply::Paced(vec![
+        (Duration::ZERO, frames[..2].concat()),
+        (Duration::from_millis(1500), frames[2..].concat()),
+    ]));
+    adb.reply("screencap", Reply::Bytes(small_png(540, 960)));
+    let mut screen = AdbScreen::new(device, screen_options(Duration::from_millis(400)));
+    screen.capture().unwrap();
+    assert_eq!(screencap_count(&adb), 0);
+
+    thread::sleep(Duration::from_millis(600));
+    screen.capture().unwrap();
+    assert_eq!(screencap_count(&adb), 1);
+
+    let started = Instant::now();
+    loop {
+        let before = screencap_count(&adb);
+        screen.capture().unwrap();
+        if screencap_count(&adb) == before {
+            break;
+        }
+        assert!(
+            started.elapsed() < Duration::from_secs(5),
+            "stream never recovered"
+        );
+        thread::sleep(Duration::from_millis(50));
+    }
+
+    thread::sleep(Duration::from_millis(600));
+    let before = screencap_count(&adb);
+    screen.capture().unwrap();
+    assert_eq!(screencap_count(&adb), before + 1);
+    screen.stop();
+
+    let text = logs.text();
+    assert_eq!(fallback_lines(&text, "WARN"), 1, "{text}");
+    assert!(fallback_lines(&text, "DEBUG") >= 1, "{text}");
 }
 
 #[test]

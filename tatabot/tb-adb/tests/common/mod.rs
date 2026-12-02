@@ -17,6 +17,7 @@ pub enum Reply {
     Garbage,
     Silent,
     CloseImmediately,
+    Paced(Vec<(Duration, Vec<u8>)>),
 }
 
 #[derive(Default)]
@@ -192,6 +193,22 @@ fn serve_service(mut conn: TcpStream, state: &Arc<Mutex<State>>) {
             let _ = conn.write_all(b"OKAY");
             let _ = conn.write_all(&bytes);
             let _ = conn.shutdown(Shutdown::Both);
+        }
+        Reply::Paced(chunks) => {
+            let _ = conn.write_all(b"OKAY");
+            for (delay, bytes) in chunks {
+                thread::sleep(delay);
+                if conn.write_all(&bytes).is_err() {
+                    return;
+                }
+            }
+            let mut sink = [0u8; 64];
+            loop {
+                match conn.read(&mut sink) {
+                    Ok(0) | Err(_) => break,
+                    Ok(_) => {}
+                }
+            }
         }
         Reply::Hold(bytes) => {
             let _ = conn.write_all(b"OKAY");

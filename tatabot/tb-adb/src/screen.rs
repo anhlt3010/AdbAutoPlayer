@@ -48,6 +48,7 @@ pub struct AdbScreen {
     options: AdbScreenOptions,
     stream: Option<DeviceStream>,
     on_screencap: bool,
+    fallback_logged: bool,
 }
 
 impl AdbScreen {
@@ -58,6 +59,7 @@ impl AdbScreen {
             options,
             stream: None,
             on_screencap: false,
+            fallback_logged: false,
         };
         if screen.options.streaming {
             screen.stream = screen.start_stream();
@@ -116,10 +118,17 @@ impl AdbScreen {
             }
             if !self.on_screencap {
                 self.on_screencap = true;
-                tracing::warn!(
-                    "Device Stream has no frame newer than {:.1}s, falling back to screencap",
-                    self.options.stall_after.as_secs_f64()
-                );
+                let stall = self.options.stall_after.as_secs_f64();
+                if self.fallback_logged {
+                    tracing::debug!(
+                        "Device Stream has no frame newer than {stall:.1}s, falling back to screencap"
+                    );
+                } else {
+                    self.fallback_logged = true;
+                    tracing::warn!(
+                        "Device Stream has no frame newer than {stall:.1}s, falling back to screencap"
+                    );
+                }
             }
         }
         fit_to_base_resolution(self.screencap()?)
