@@ -222,3 +222,51 @@ def test_card_cases_cover_every_outcome(cards: dict) -> None:
     assert any(c["element_arg"] for c in cases)
     scores = [c["score"] for c in cards["art_match"]]
     assert min(scores) < SAME_CARD_SCORE <= max(scores)
+
+
+QUICK_SCENARIOS = {
+    "battle_0_52_through_parent",
+    "dojo_0_51_apk_version",
+    "unsupported_build_then_restart",
+    "no_su",
+    "su_fallback_syntax",
+    "write_does_not_stick",
+    "state_file_reused",
+}
+
+
+@pytest.fixture(scope="module")
+def quick() -> dict:
+    """Quick deploy cases."""
+    return _load("quick_formation.json")
+
+
+def test_quick_deploy_cases_reference_their_images(quick: dict) -> None:
+    """Every quick deploy image exists and has the recorded size."""
+    paths = {case["image"] for case in quick["scenarios"] + quick["structures"]}
+    for path in paths:
+        assert (DATA / path).stat().st_size == quick["image_size"], path
+    on_disk = {
+        f"quick_formation/{p.name}" for p in (DATA / "quick_formation").iterdir()
+    }
+    assert on_disk == paths
+
+
+def test_quick_deploy_cases_cover_every_outcome(quick: dict) -> None:
+    """Writes, refusals and the version paths are all recorded."""
+    ids = {case["id"] for case in quick["scenarios"]}
+    assert QUICK_SCENARIOS <= ids
+    steps = [step for case in quick["scenarios"] for step in case["steps"]]
+    assert any(step["writes"] for step in steps)
+    assert any(
+        step["error"] and step["error"]["class"] == "UnsupportedBuild" for step in steps
+    )
+    assert any(
+        step["error"] and step["error"]["class"] == "RootUnavailable" for step in steps
+    )
+    assert all(
+        not step["writes"]
+        for step in steps
+        if step["error"] and step["error"]["class"] == "UnsupportedBuild"
+    )
+    assert quick["pure"]["verified_versions"] == ["0.51.1", "0.52.1"]

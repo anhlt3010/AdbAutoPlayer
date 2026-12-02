@@ -7,6 +7,7 @@ mod events;
 mod formation;
 mod ocr;
 mod pyval;
+pub mod quick_formation;
 mod screen;
 mod session;
 pub mod tatari_api;
@@ -36,6 +37,9 @@ pub use formation::{
     is_boss_stage, load_dojo_formations, load_formations, Formation, FormationSource, StageId, Unit,
 };
 pub use ocr::OcrHandle;
+pub use quick_formation::{
+    FallbackNotices, QuickDeployError, QuickDeployOutcome, QuickDeployer, QuickLayout, RootShell,
+};
 pub use screen::{GameApp, Screen};
 pub use session::{
     apply_vertical_offset, FindOptions, Session, BASE_RESOLUTION, COMMON_BUTTONS,
