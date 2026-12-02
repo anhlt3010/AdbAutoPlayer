@@ -534,3 +534,96 @@ fn default_event_sink_drops_events() {
         viewer_mode: "battle".into(),
     });
 }
+
+#[test]
+fn wait_for_any_rechecks_once_and_keeps_the_template_order() {
+    let both = with_templates(&[(OK_BUTTON, 50, 60), (OPEN_ALL_BUTTON, 300, 900)]);
+    let mut r = rig(vec![both]);
+    let (name, hit) = r
+        .session
+        .wait_for_any(&[OPEN_ALL_BUTTON, OK_BUTTON], Duration::from_secs(5), None)
+        .unwrap();
+    assert_eq!(name, OPEN_ALL_BUTTON);
+    assert_eq!(hit.region.top_left, Point::new(300, 900));
+    assert_eq!(r.screen.captures(), 2);
+    assert_eq!(r.clock.sleeps(), vec![Duration::from_millis(500)]);
+}
+
+#[test]
+fn wait_for_any_recheck_prefers_an_earlier_template_that_appeared() {
+    let only_ok = with_templates(&[(OK_BUTTON, 50, 60)]);
+    let both = with_templates(&[(OK_BUTTON, 50, 60), (OPEN_ALL_BUTTON, 300, 900)]);
+    let mut r = rig(vec![only_ok, both]);
+    let (name, _) = r
+        .session
+        .wait_for_any(&[OPEN_ALL_BUTTON, OK_BUTTON], Duration::from_secs(5), None)
+        .unwrap();
+    assert_eq!(name, OPEN_ALL_BUTTON);
+}
+
+#[test]
+fn wait_for_any_polls_until_one_shows() {
+    let blank = solid(400, 300, [0, 0, 0]);
+    let mut shown = blank.clone();
+    paste(&mut shown, &template(OK_BUTTON), 50, 60);
+    let mut r = rig(vec![blank.clone(), blank, shown]);
+    let (name, hit) = r
+        .session
+        .wait_for_any(&[OPEN_ALL_BUTTON, OK_BUTTON], Duration::from_secs(10), None)
+        .unwrap();
+    assert_eq!(name, OK_BUTTON);
+    assert_eq!(hit.region.top_left, Point::new(50, 60));
+    assert_eq!(r.screen.captures(), 4);
+    assert_eq!(r.clock.sleeps(), vec![Duration::from_millis(500); 3]);
+}
+
+#[test]
+fn wait_for_any_times_out_with_the_python_message() {
+    let mut r = rig(vec![solid(400, 300, [0, 0, 0])]);
+    let err = r
+        .session
+        .wait_for_any(&[OK_BUTTON, OPEN_ALL_BUTTON], Duration::from_secs(2), None)
+        .unwrap_err();
+    match err {
+        TbError::Timeout(message) => assert_eq!(
+            message,
+            "None of the templates ['ok_button.png', 'open_all_button.png'] were found \
+             after 2 seconds"
+        ),
+        other => panic!("expected a timeout, got {other:?}"),
+    }
+    assert_eq!(r.screen.captures(), 5);
+    assert_eq!(r.clock.sleeps(), vec![Duration::from_millis(500); 4]);
+    assert_eq!(r.clock.elapsed(), Duration::from_secs(2));
+}
+
+#[test]
+fn wait_for_any_custom_message_also_on_a_failed_recheck() {
+    let shown = with_templates(&[(OK_BUTTON, 50, 60)]);
+    let blank = solid(400, 300, [0, 0, 0]);
+    let mut r = rig(vec![shown, blank]);
+    let err = r
+        .session
+        .wait_for_any(
+            &[OK_BUTTON],
+            Duration::from_secs(5),
+            Some("Pinball screen did not open."),
+        )
+        .unwrap_err();
+    assert_eq!(err.to_string(), "Pinball screen did not open.");
+    assert_eq!(r.screen.captures(), 8);
+    assert_eq!(r.clock.sleeps(), vec![Duration::from_millis(500); 7]);
+}
+
+#[test]
+fn wait_for_any_stops_when_cancelled() {
+    let mut r = rig(vec![solid(400, 300, [0, 0, 0])]);
+    r.session.cancel.cancel();
+    assert!(matches!(
+        r.session
+            .wait_for_any(&[OK_BUTTON], Duration::from_secs(5), None),
+        Err(TbError::Cancelled)
+    ));
+    assert!(r.clock.sleeps().is_empty());
+    assert_eq!(r.screen.captures(), 0);
+}

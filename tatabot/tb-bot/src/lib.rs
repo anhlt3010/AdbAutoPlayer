@@ -1,3 +1,4 @@
+mod auto_battle;
 mod battle_layout;
 mod cancel;
 mod card_recognition;
@@ -18,6 +19,14 @@ mod tatari_db;
 mod templates;
 pub mod testing;
 
+pub use auto_battle::{
+    plan_for, run_auto_battle, with_quick_deploy, AutoBattle, AutoBattleOutcome, BattleIo, Flow,
+    SessionIo, Step, StopReason, AUTO_FIGHT_BUTTON, BATTLE_REPORT_RETRY_BUTTON,
+    BATTLE_REPORT_TITLE, CONTINUE_BUTTON, DEFEAT_TITLE, FIGHT_BUTTON, HUB_BATTLE_BUTTON,
+    PINBALL_REWARD_CLOSE, PINBALL_REWARD_CONFIRM, PINBALL_REWARD_GEM, PINBALL_REWARD_UNLOCKED,
+    PINBALL_REWARD_UNLOCKED_TITLE, PREP_REPORT_ICON, QUICK_DEPLOY_BUTTON, RETRY_BUTTON, SCREENS,
+    STAGE_MAP_MARKER, STAGE_MAP_START_POINT, VICTORY_TITLE,
+};
 pub use battle_layout::{
     card_box, card_image, cell_at, cell_center, find_card_lefts, plan_drag, tray_slots, Bounds,
     Layout, ALL_FILTER_POINT, BATTLE_LAYOUT, CARD_ART_BOX, CARD_SIZE, CLEAR_FIELD_POINT,
@@ -63,7 +72,7 @@ pub use screen::{GameApp, Screen};
 pub use session::{
     apply_vertical_offset, FindOptions, Session, BASE_RESOLUTION, COMMON_BUTTONS,
     DEFAULT_THRESHOLD, GAME_PACKAGE, GAME_RUNNING_CHECK_INTERVAL, LAUNCH_SETTLE, MORE_GROUP_BUTTON,
-    OK_BUTTON, OPEN_ALL_BUTTON, POLL_DELAY,
+    OK_BUTTON, OPEN_ALL_BUTTON, POLL_DELAY, WAIT_ANY_RECHECK,
 };
 pub use tatari_api::{TatariApi, BASE_URL_ENV, CACHE_DIR_NAME, DEFAULT_BASE_URL, MEMO_SECONDS};
 pub use tatari_db::{Sprite, TatariDb, ELEMENTS};

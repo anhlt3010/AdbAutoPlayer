@@ -9,6 +9,7 @@ use tb_vision::{find_template, Image, MatchMode, MatchResult};
 use crate::cancel::{CancelToken, Clock, SystemClock};
 use crate::events::EventSink;
 use crate::ocr::OcrHandle;
+use crate::quick_formation::py_repr_str;
 use crate::screen::{GameApp, Screen};
 use crate::templates::Templates;
 
@@ -18,6 +19,7 @@ pub const DEFAULT_THRESHOLD: Confidence = Confidence(0.9);
 pub const POLL_DELAY: Duration = Duration::from_millis(500);
 pub const GAME_RUNNING_CHECK_INTERVAL: Duration = Duration::from_secs(30);
 pub const LAUNCH_SETTLE: Duration = Duration::from_secs(15);
+pub const WAIT_ANY_RECHECK: Duration = Duration::from_secs(3);
 
 pub const OPEN_ALL_BUTTON: &str = "open_all_button.png";
 pub const OK_BUTTON: &str = "ok_button.png";
@@ -27,7 +29,7 @@ pub const COMMON_BUTTONS: [&str; 3] = [OPEN_ALL_BUTTON, OK_BUTTON, MORE_GROUP_BU
 const PACKAGE_PREFIXES: [&str; 1] = [GAME_PACKAGE];
 const BACK_KEY: u32 = 4;
 
-fn common_button_log(name: &str) -> Option<&'static str> {
+pub(crate) fn common_button_log(name: &str) -> Option<&'static str> {
     match name {
         OPEN_ALL_BUTTON => Some("Mở Tất Cả button shown, pressing it."),
         OK_BUTTON => Some("OK button shown, pressing it."),
@@ -234,6 +236,46 @@ impl Session {
             self.sleep_cancellable(POLL_DELAY)?;
         }
         Err(TbError::Timeout(message))
+    }
+
+    pub fn wait_for_any(
+        &mut self,
+        names: &[&str],
+        timeout: Duration,
+        timeout_message: Option<&str>,
+    ) -> Result<(String, MatchResult)> {
+        let message = timeout_message.map_or_else(
+            || {
+                let listed: Vec<String> = names.iter().map(|n| py_repr_str(n)).collect();
+                format!(
+                    "None of the templates [{}] were found after {} seconds",
+                    listed.join(", "),
+                    seconds(timeout)
+                )
+            },
+            str::to_string,
+        );
+        self.poll_any(names, timeout, &message)?;
+        self.sleep_cancellable(POLL_DELAY)?;
+        self.poll_any(names, WAIT_ANY_RECHECK, &message)
+    }
+
+    fn poll_any(
+        &mut self,
+        names: &[&str],
+        timeout: Duration,
+        message: &str,
+    ) -> Result<(String, MatchResult)> {
+        let end = self.clock.now() + timeout;
+        loop {
+            if let Some(found) = self.find_any(names)? {
+                return Ok(found);
+            }
+            if self.clock.now() >= end {
+                return Err(TbError::Timeout(message.to_string()));
+            }
+            self.sleep_cancellable(POLL_DELAY)?;
+        }
     }
 
     fn offset(&self, point: Point) -> Point {

@@ -318,3 +318,44 @@ def test_deploy_cases_cover_every_path(deploy_cases: dict) -> None:
     elements = {case["element"] for case in deploy_cases["tray_element"]}
     assert None in elements
     assert len(elements) > 1
+
+
+AUTO_BATTLE_STOPS = (
+    "Still on the same screen (",
+    "No known screen for a long time, stopping.",
+    "Unreadable stage was lost ",
+    "was lost with every prepared formation.",
+    "không còn đội hình khác, dừng.",
+    "không đội hình nào xếp đủ quân",
+    "No tatari could be deployed, stopping.",
+)
+
+
+@pytest.fixture(scope="module")
+def auto_battle_cases() -> dict:
+    """Auto battle cases."""
+    return _load("auto_battle.json")
+
+
+def test_auto_battle_cases_cover_every_stop(auto_battle_cases: dict) -> None:
+    """Every way the loop stops is recorded, and every run ends with the stop line."""
+    runs = auto_battle_cases["scripted"] + auto_battle_cases["golden"]
+    for run in runs:
+        assert run["logs"][-1] == ["INFO", "Auto battle stopped."], run["name"]
+        assert run["steps"] >= 1, run["name"]
+    texts = [line[1] for run in runs for line in run["logs"]]
+    for stop in AUTO_BATTLE_STOPS:
+        assert any(stop in text for text in texts), stop
+    names = {run["name"] for run in runs}
+    assert len(names) == len(runs)
+
+
+def test_auto_battle_screens_exist(auto_battle_cases: dict) -> None:
+    """The golden runs and lookups use screens of the screens folder."""
+    screens = {s for run in auto_battle_cases["golden"] for s in run["screens"]}
+    screens |= {case["screen"] for case in auto_battle_cases["lookups"]}
+    for screen in screens:
+        assert (DATA / "screens" / screen).is_file(), screen
+    ids = [case["id"] for case in auto_battle_cases["lookups"]]
+    assert len(ids) == len(set(ids))
+    assert any(case["found"] for case in auto_battle_cases["lookups"])
