@@ -1,3 +1,5 @@
+mod support;
+
 use std::io::{self, Write};
 use std::sync::{Arc, Mutex};
 
@@ -7,7 +9,6 @@ use tb_app::protocol::{
     WorkerMessage, OPEN_CARDS_EVENT,
 };
 use tb_bot::{CancelToken, TaskEvent};
-use tracing_subscriber::layer::SubscriberExt;
 
 #[derive(Clone, Default)]
 struct Buffer(Arc<Mutex<Vec<u8>>>);
@@ -48,8 +49,7 @@ impl Write for Broken {
 fn capture(home: Option<&str>, f: impl FnOnce()) -> Vec<Value> {
     let buffer = Buffer::default();
     let layer = JsonLayer::new(LineOutput::new(buffer.clone()), home.map(str::to_string));
-    let subscriber = tracing_subscriber::registry().with(layer);
-    tracing::subscriber::with_default(subscriber, f);
+    support::with_layer(layer, f);
     buffer
         .lines()
         .iter()
@@ -77,9 +77,8 @@ fn every_record_is_one_json_line_with_the_message_text() {
 fn quotes_newlines_and_unicode_are_escaped_on_one_line() {
     let buffer = Buffer::default();
     let layer = JsonLayer::new(LineOutput::new(buffer.clone()), None);
-    let subscriber = tracing_subscriber::registry().with(layer);
     let text = "say \"hi\"\nsecond line\ttab \\ back 🦊 Võ Đường";
-    tracing::subscriber::with_default(subscriber, || tracing::warn!("{text}"));
+    support::with_layer(layer, || tracing::warn!("{text}"));
     let raw = buffer.lines();
     assert_eq!(raw.len(), 1);
     let value: Value = serde_json::from_str(&raw[0]).unwrap();

@@ -469,3 +469,73 @@ fn panicking_task_is_reported_as_failed() {
         .iter()
         .any(|l| l.level == LogLevel::Error && l.message == "panic: selftest panic"));
 }
+
+fn closed_port() -> u16 {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    listener.local_addr().unwrap().port()
+}
+
+#[test]
+fn adb_failure_ends_only_that_profile() {
+    let port = closed_port();
+    let mut r = rig_with(Duration::from_millis(1000), |config| {
+        let dir = config.join("0");
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join("ADB.toml"),
+            format!(
+                "[device]
+id = \"127.0.0.1:16416\"
+
+[advanced]
+adb_port = {port}
+"
+            ),
+        )
+        .unwrap();
+    });
+    r.runner.start(1, "selftest-sleep").unwrap();
+    r.log_containing(1, "selftest sleeping");
+    r.runner.start(0, "auto_rally").unwrap();
+    let (ok, error) = r.completed(0);
+    assert!(!ok);
+    let error = error.unwrap();
+    assert!(error.contains(&format!("127.0.0.1:{port}")), "{error}");
+    assert!(r
+        .logs(0)
+        .iter()
+        .any(|l| l.level == LogLevel::Error && l.message == error));
+    assert!(r.runner.is_running(1));
+    assert_eq!(r.runner.running(), vec![1]);
+    assert!(r.runner.stop(1));
+    assert!(!r.completed(1).0);
+}
+
+#[test]
+fn malformed_adb_settings_fail_the_task_without_choosing_a_device() {
+    let mut r = rig_with(Duration::from_millis(1000), |config| {
+        let dir = config.join("2");
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join("ADB.toml"),
+            "[device
+id = 
+",
+        )
+        .unwrap();
+    });
+    r.runner.start(2, "auto_battle").unwrap();
+    let (ok, error) = r.completed(2);
+    assert!(!ok);
+    let error = error.unwrap();
+    assert!(
+        error.contains("ADB settings of this profile cannot be read"),
+        "{error}"
+    );
+    assert!(!error.contains("adb server"), "{error}");
+    let logs = r.logs(2);
+    assert!(logs
+        .iter()
+        .any(|l| l.level == LogLevel::Warning && l.message.contains("ADB.toml")));
+    assert!(!logs.iter().any(|l| l.message.contains("using device")));
+}

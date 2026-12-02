@@ -1,12 +1,16 @@
+mod support;
+
 use std::fs;
-use std::io::Read;
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use tb_adb::DeviceInfo;
 use tb_app::protocol::{parse_line, WorkerMessage};
-use tb_app::worker::{choose_serial, TASKS};
+use tb_app::protocol::{JsonLayer, LineOutput, LogLevel};
+use tb_app::worker::{check_adb_settings, choose_serial, fallback_allowed, load_settings, TASKS};
 use tb_app::RuntimePaths;
 use tb_settings::AdbSettings;
 
@@ -239,15 +243,115 @@ fn configured_device_wins_when_it_is_online() {
 }
 
 #[test]
-fn missing_device_without_auto_resolve_names_the_available_ones() {
-    let devices = [device("emulator-5554", "device")];
+fn missing_device_without_auto_resolve_names_the_online_ones() {
+    let devices = [
+        device("emulator-5554", "device"),
+        device("127.0.0.1:5557", "offline"),
+    ];
     let err = choose_serial(&adb("127.0.0.1:16416", false), &devices).unwrap_err();
-    assert_eq!(
-        err.to_string(),
-        "adb error: Device '127.0.0.1:16416' not found.\nAvailable devices: emulator-5554. "
+    let text = err.to_string();
+    assert!(
+        text.contains("Device '127.0.0.1:16416' not found."),
+        "{text}"
     );
-    let err = choose_serial(&adb("127.0.0.1:16416", false), &[]).unwrap_err();
-    assert!(err.to_string().contains("Available devices: None."));
+    assert!(text.contains("Online devices: emulator-5554."), "{text}");
+    let err = choose_serial(&adb("127.0.0.1:5555", false), &[]).unwrap_err();
+    assert!(err.to_string().contains("Online devices: None."));
+}
+
+#[test]
+fn absent_non_default_id_never_rebinds_to_another_emulator() {
+    let devices = [
+        device("127.0.0.1:5555", "device"),
+        device("127.0.0.1:7555", "device"),
+    ];
+    let err = choose_serial(&adb("127.0.0.1:16416", true), &devices).unwrap_err();
+    let text = err.to_string();
+    assert!(text.contains("'127.0.0.1:16416'"), "{text}");
+    assert!(
+        text.contains("Online devices: 127.0.0.1:5555, 127.0.0.1:7555."),
+        "{text}"
+    );
+    let one = [device("127.0.0.1:16384", "device")];
+    assert!(choose_serial(&adb("127.0.0.1:16416", true), &one).is_err());
+    assert!(!fallback_allowed(&adb("127.0.0.1:16416", true)));
+    assert!(fallback_allowed(&adb("127.0.0.1:5555", true)));
+    assert!(fallback_allowed(&adb("", true)));
+    assert!(!fallback_allowed(&adb("", false)));
+}
+
+fn capture_warnings(f: impl FnOnce()) -> Vec<(LogLevel, String)> {
+    #[derive(Clone, Default)]
+    struct Buffer(Arc<Mutex<Vec<u8>>>);
+    impl Write for Buffer {
+        fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+            self.0.lock().unwrap().extend_from_slice(buf);
+            Ok(buf.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    let buffer = Buffer::default();
+    let layer = JsonLayer::new(LineOutput::new(buffer.clone()), None);
+    support::with_layer(layer, f);
+    let text = String::from_utf8(buffer.0.lock().unwrap().clone()).unwrap();
+    text.lines()
+        .filter_map(|l| match parse_line(l).unwrap() {
+            WorkerMessage::Log(line) => Some((line.level, line.message)),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn default_or_empty_id_falls_back_with_a_warning_naming_both_ids() {
+    let only = [device("127.0.0.1:16384", "device")];
+    for id in ["", "127.0.0.1:5555"] {
+        let mut chosen = None;
+        let logs = capture_warnings(|| chosen = Some(choose_serial(&adb(id, true), &only)));
+        assert_eq!(chosen.unwrap().unwrap(), "127.0.0.1:16384");
+        assert_eq!(
+            logs,
+            vec![(
+                LogLevel::Warning,
+                format!("Device '{id}' not found, using device '127.0.0.1:16384' instead.")
+            )]
+        );
+    }
+    let present = [
+        device("127.0.0.1:5555", "device"),
+        device("127.0.0.1:16384", "device"),
+    ];
+    let mut chosen = None;
+    let logs =
+        capture_warnings(|| chosen = Some(choose_serial(&adb("127.0.0.1:5555", true), &present)));
+    assert_eq!(chosen.unwrap().unwrap(), "127.0.0.1:5555");
+    assert!(logs.is_empty());
+}
+
+#[test]
+fn broken_adb_settings_refuse_to_choose_a_device() {
+    assert!(check_adb_settings(None).is_ok());
+    let err = check_adb_settings(Some("cannot parse settings")).unwrap_err();
+    assert!(err
+        .to_string()
+        .contains("ADB settings of this profile cannot be read"));
+    let dir = tempfile::tempdir().unwrap();
+    let profile = dir.path().join("0");
+    fs::create_dir_all(&profile).unwrap();
+    fs::write(
+        profile.join("ADB.toml"),
+        "[device
+id = 
+",
+    )
+    .unwrap();
+    let loaded = load_settings(dir.path(), 0);
+    assert!(loaded.adb_error.is_some());
+    assert_eq!(loaded.settings.adb, AdbSettings::default());
+    let ok = tempfile::tempdir().unwrap();
+    assert_eq!(load_settings(ok.path(), 0).adb_error, None);
 }
 
 #[test]

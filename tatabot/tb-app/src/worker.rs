@@ -1,4 +1,3 @@
-use std::fmt::Display;
 use std::io::{self, BufRead};
 use std::panic::{self, AssertUnwindSafe};
 use std::path::Path;
@@ -11,14 +10,18 @@ use tb_bot::{
     TatariApi, Templates, GAME_PACKAGE,
 };
 use tb_core::{Result, TbError};
-use tb_settings::{AdbSettings, CocSettings, ProfileSettings, ProfileStore, ADB_FILE, COC_FILE};
+use tb_settings::{
+    AdbSettings, CocSettings, DeviceSettings, ProfileSettings, ProfileStore, ADB_FILE, COC_FILE,
+};
 use tracing::level_filters::LevelFilter;
 use tracing_subscriber::filter::Targets;
 use tracing_subscriber::layer::SubscriberExt;
 use tracing_subscriber::Layer;
 
 use crate::paths::RuntimePaths;
-use crate::protocol::{home_dir, is_stop_command, JsonLayer, LineOutput, WorkerMessage};
+use crate::protocol::{
+    home_dir, is_stop_command, sanitize_path, JsonLayer, LineOutput, WorkerMessage,
+};
 
 pub const TASKS: [&str; 2] = ["auto_battle", "auto_rally"];
 pub const STOPPED: &str = "stopped";
@@ -52,6 +55,7 @@ pub(crate) struct TaskContext {
     pub(crate) profile: u32,
     pub(crate) paths: RuntimePaths,
     pub(crate) settings: ProfileSettings,
+    pub(crate) adb_error: Option<String>,
     pub(crate) cancel: CancelToken,
     pub(crate) events: EventSink,
     #[cfg_attr(not(feature = "selftest"), allow(dead_code))]
@@ -86,32 +90,64 @@ fn load_part<T: Default>(
     dir: &Path,
     file: &str,
     parse: impl Fn(&str) -> std::result::Result<T, tb_settings::SettingsError>,
-) -> T {
+) -> (T, Option<String>) {
     let path = dir.join(file);
     let parsed = std::fs::read_to_string(&path)
         .map_err(|e| e.to_string())
         .and_then(|text| parse(&text).map_err(|e| e.to_string()));
-    parsed.unwrap_or_else(|error| {
-        warn_default(file, error);
-        T::default()
-    })
+    match parsed {
+        Ok(value) => (value, None),
+        Err(error) => {
+            tracing::warn!("Error reading Settings ({file}): {error} - using default");
+            (T::default(), Some(error))
+        }
+    }
 }
 
-fn warn_default(file: &str, error: impl Display) {
-    tracing::warn!("Error reading Settings ({file}): {error} - using default");
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct LoadedSettings {
+    pub settings: ProfileSettings,
+    pub adb_error: Option<String>,
 }
 
-pub fn load_settings(config_dir: &Path, profile: u32) -> ProfileSettings {
+pub fn load_settings(config_dir: &Path, profile: u32) -> LoadedSettings {
     let store = ProfileStore::new(config_dir);
     match store.load(profile) {
-        Ok(settings) => settings,
+        Ok(settings) => LoadedSettings {
+            settings,
+            adb_error: None,
+        },
         Err(_) => {
             let dir = config_dir.join(profile.to_string());
-            ProfileSettings {
-                coc: load_part(&dir, COC_FILE, CocSettings::from_toml_str),
-                adb: load_part(&dir, ADB_FILE, AdbSettings::from_toml_str),
+            let (coc, _) = load_part(&dir, COC_FILE, CocSettings::from_toml_str);
+            let (adb, adb_error) = load_part(&dir, ADB_FILE, AdbSettings::from_toml_str);
+            LoadedSettings {
+                settings: ProfileSettings { coc, adb },
+                adb_error,
             }
         }
+    }
+}
+
+pub fn default_device_id() -> String {
+    DeviceSettings::default().id
+}
+
+pub fn fallback_allowed(adb: &AdbSettings) -> bool {
+    let id = adb.device.id.trim();
+    adb.advanced.auto_resolve_device && (id.is_empty() || id == default_device_id())
+}
+
+fn online_list(devices: &[DeviceInfo]) -> String {
+    let online: Vec<&str> = devices
+        .iter()
+        .filter(|d| d.state == "device")
+        .map(|d| d.serial.as_str())
+        .collect();
+    if online.is_empty() {
+        "None".to_string()
+    } else {
+        online.join(", ")
     }
 }
 
@@ -121,52 +157,57 @@ pub fn choose_serial(adb: &AdbSettings, devices: &[DeviceInfo]) -> Result<String
             .iter()
             .any(|d| d.serial == serial && d.state == "device")
     };
-    let id = adb.device.id.as_str();
-    if online(id) {
+    let id = adb.device.id.trim();
+    if !id.is_empty() && online(id) {
         return Ok(id.to_string());
     }
-    if !adb.advanced.auto_resolve_device {
-        let available = if devices.is_empty() {
-            "None".to_string()
-        } else {
-            devices
-                .iter()
-                .map(|d| d.serial.as_str())
-                .collect::<Vec<_>>()
-                .join(", ")
-        };
+    if !fallback_allowed(adb) {
         return Err(TbError::Adb(format!(
-            "Device '{id}' not found.\nAvailable devices: {available}. "
+            "Device '{id}' not found.
+Online devices: {}. This profile only uses its configured Device ID; start that emulator or change the Device ID in the ADB Settings.",
+            online_list(devices)
         )));
     }
-    if let [only] = devices {
-        if only.state == "device" {
-            tracing::debug!(
-                "Device '{id}' not found. Only one device connected: '{}'. Trying to use it.",
-                only.serial
-            );
-            return Ok(only.serial.clone());
+    let online_devices: Vec<&DeviceInfo> = devices.iter().filter(|d| d.state == "device").collect();
+    let fallback = match online_devices.as_slice() {
+        [only] => Some(only.serial.clone()),
+        _ => COMMON_DEVICE_IDS
+            .iter()
+            .find(|c| **c != id && online(c))
+            .map(|c| (*c).to_string()),
+    };
+    match fallback {
+        Some(serial) => {
+            tracing::warn!("Device '{id}' not found, using device '{serial}' instead.");
+            Ok(serial)
         }
+        None => Err(TbError::Adb(format!(
+            "Unable to resolve ADB device. Device ID '{id}' not found. Make sure the device is connected, ADB is enabled and check the `Show Debug info` button."
+        ))),
     }
-    if let Some(found) = COMMON_DEVICE_IDS.iter().find(|c| **c != id && online(c)) {
-        return Ok((*found).to_string());
+}
+
+pub fn check_adb_settings(adb_error: Option<&str>) -> Result<()> {
+    match adb_error {
+        Some(error) => Err(TbError::Adb(format!(
+            "ADB settings of this profile cannot be read ({error}); not choosing a device. Fix the ADB Settings of this profile."
+        ))),
+        None => Ok(()),
     }
-    Err(TbError::Adb(format!(
-        "Unable to resolve ADB device. Device ID '{id}' not found. Make sure the device is \
-         connected, ADB is enabled and check the `Show Debug info` button."
-    )))
 }
 
 fn connect_device(paths: &RuntimePaths, adb: &AdbSettings) -> Result<Device> {
     let mut config = AdbConfig::from_host_port(&adb.advanced.adb_host, adb.advanced.adb_port);
     config.bin_dir = paths.adb_bin_dir.clone();
     let client = AdbClient::connect_with(config)?;
-    if let Err(e) = client.connect_device(&adb.device.id) {
-        tracing::debug!("adb connect {}: {e}", adb.device.id);
+    if !adb.device.id.trim().is_empty() {
+        if let Err(e) = client.connect_device(adb.device.id.trim()) {
+            tracing::debug!("adb connect {}: {e}", adb.device.id);
+        }
     }
     let mut devices = client.devices()?;
     let mut chosen = choose_serial(adb, &devices);
-    if chosen.is_err() && adb.advanced.auto_resolve_device {
+    if chosen.is_err() && fallback_allowed(adb) {
         tracing::debug!(
             "Device '{}' not found. Attempting to resolve using common device IDs...",
             adb.device.id
@@ -177,13 +218,8 @@ fn connect_device(paths: &RuntimePaths, adb: &AdbSettings) -> Result<Device> {
         devices = client.devices()?;
         chosen = choose_serial(adb, &devices);
     }
-    if chosen.is_err() {
-        if devices.is_empty() {
-            tracing::warn!("No devices found");
-        } else {
-            let list: Vec<&str> = devices.iter().map(|d| d.serial.as_str()).collect();
-            tracing::warn!("Devices: {}", list.join(", "));
-        }
+    if chosen.is_err() && devices.is_empty() {
+        tracing::warn!("No devices found");
     }
     let serial = chosen?;
     tracing::debug!("Connected to Device: {serial}");
@@ -197,6 +233,7 @@ enum DeviceTask {
 }
 
 fn run_device_task(ctx: TaskContext, task: DeviceTask) -> Result<()> {
+    check_adb_settings(ctx.adb_error.as_deref())?;
     let device = connect_device(&ctx.paths, &ctx.settings.adb)?;
     let display = device.resolve_display_target(&[GAME_PACKAGE])?;
     let screen = AdbScreen::new(
@@ -261,7 +298,7 @@ pub fn run_worker(args: WorkerArgs) -> i32 {
         args.profile,
         args.task
     );
-    let settings = load_settings(&args.paths.config_dir, args.profile);
+    let loaded = load_settings(&args.paths.config_dir, args.profile);
     let (events, receiver) = EventSink::channel();
     let forward = output.clone();
     let forwarder = thread::spawn(move || {
@@ -272,7 +309,8 @@ pub fn run_worker(args: WorkerArgs) -> i32 {
     let ctx = TaskContext {
         profile: args.profile,
         paths: args.paths,
-        settings,
+        settings: loaded.settings,
+        adb_error: loaded.adb_error,
         cancel,
         events,
         output: output.clone(),
@@ -290,7 +328,7 @@ pub fn run_worker(args: WorkerArgs) -> i32 {
         Some(None) => (false, Some(STOPPED.to_string())),
         Some(Some(text)) => {
             tracing::error!("{text}");
-            (false, Some(text))
+            (false, Some(sanitize_path(&text, home_dir().as_deref())))
         }
     };
     output.send(&WorkerMessage::Completed { ok, error });
