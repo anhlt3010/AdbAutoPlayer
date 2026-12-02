@@ -4,5 +4,16 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[dependencies]
+tb-core = { path = "../tb-core" }
+tb-vision = { path = "../tb-vision" }
+tb-settings = { path = "../tb-settings" }
+openh264 = { version = "0.9", default-features = false, features = ["source"] }
+tracing = "0.1"
+
+[dev-dependencies]
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+
 [lints]
 workspace = true

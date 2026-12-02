@@ -32,6 +32,37 @@ impl Image {
         })
     }
 
+    pub fn from_bgra(width: u32, height: u32, raw: &[u8]) -> Result<Self> {
+        Self::from_four_channel(width, height, raw, [0, 1, 2], "BGRA")
+    }
+
+    pub fn from_rgba(width: u32, height: u32, raw: &[u8]) -> Result<Self> {
+        Self::from_four_channel(width, height, raw, [2, 1, 0], "RGBA")
+    }
+
+    fn from_four_channel(
+        width: u32,
+        height: u32,
+        raw: &[u8],
+        order: [usize; 3],
+        name: &str,
+    ) -> Result<Self> {
+        let expected = width as usize * height as usize * 4;
+        if width == 0 || height == 0 || raw.len() != expected {
+            return Err(TbError::Image(format!(
+                "{name} buffer of {width}x{height} needs {expected} bytes, got {}",
+                raw.len()
+            )));
+        }
+        let data = raw
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .flat_map(|p| [p[order[0]], p[order[1]], p[order[2]]])
+            .collect();
+        Self::new(width, height, data)
+    }
+
     pub fn from_png(bytes: &[u8]) -> Result<Self> {
         let decoded = ::image::load_from_memory_with_format(bytes, ::image::ImageFormat::Png)
             .map_err(|e| TbError::Image(format!("cannot decode PNG: {e}")))?;

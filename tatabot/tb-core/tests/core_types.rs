@@ -27,6 +27,29 @@ fn confidence_rejects_bad_input() {
 }
 
 #[test]
+fn resolution_error_names_actual_and_expected_sizes() {
+    let err = TbError::Resolution {
+        width: 720,
+        height: 1600,
+        expected_width: 1080,
+        expected_height: 1920,
+    };
+    let text = err.to_string();
+    assert!(text.contains("720x1600"), "{text}");
+    assert!(text.contains("1080x1920"), "{text}");
+}
+
+#[test]
+fn adb_and_streaming_errors_carry_their_message() {
+    assert!(TbError::Adb("device offline".into())
+        .to_string()
+        .contains("device offline"));
+    assert!(TbError::StreamingNotSupported("no decoder".into())
+        .to_string()
+        .contains("no decoder"));
+}
+
+#[test]
 fn box_region_geometry() {
     let region = BoxRegion::new(Point::new(10, 20), 30, 40);
     assert_eq!(region.top_left, Point { x: 10, y: 20 });

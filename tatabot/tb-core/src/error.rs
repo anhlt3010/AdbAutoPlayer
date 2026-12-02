@@ -16,6 +16,20 @@ pub enum TbError {
         template_width: u32,
         template_height: u32,
     },
+    #[error("adb error: {0}")]
+    Adb(String),
+    #[error("device streaming is not supported: {0}")]
+    StreamingNotSupported(String),
+    #[error(
+        "capture is {width}x{height}, expected {expected_width}x{expected_height} \
+         or the same aspect ratio"
+    )]
+    Resolution {
+        width: u32,
+        height: u32,
+        expected_width: u32,
+        expected_height: u32,
+    },
 }
 
 pub type Result<T> = std::result::Result<T, TbError>;

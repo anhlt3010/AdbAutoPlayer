@@ -4,3 +4,6 @@ __pycache__/
 # OCR models and ONNX Runtime (copied by scripts/fetch_ocr_models.py, ~49 MB)
 tb-ocr/models/*.onnx
 tb-ocr/models/*onnxruntime*
+
+# adb binaries (copied by scripts/fetch_adb.py)
+tb-adb/bin/
