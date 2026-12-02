@@ -38,7 +38,7 @@ from pathlib import Path
 
 from . import luabc as bc
 from .errors import UnsupportedBuild
-from .luastate import LuaMemory, LuaState, Proto
+from .luastate import LUA_TAG_MASK, LUA_VLCL, LuaMemory, LuaState, Proto
 from .memory import DeviceMemory
 
 MODULE = "Src.UI.Battle.View.StageBattlePrepareView"
@@ -49,7 +49,32 @@ _TID, _ADD = "tid", "AddUnitToGrid"
 # Functions whose constants hold the strings ``tid`` and ``AddUnitToGrid``. The first
 # one has both in the game 0.52.1; the others have them in the game 0.51.1.
 _DONORS = ("PresetLineup", "BuildAutoLineupGSDict", "AutoLineupAddUnit")
+# A function whose name has one of these words may run while the Quick Deploy button is
+# pressed (touch handlers, refreshes, the tray, the grid), so it is the last choice for
+# a host. Setup functions (``InitUIRef``) run once when the screen is built.
+_BUSY_WORDS = (
+    "Touch",
+    "Click",
+    "Drag",
+    "Refresh",
+    "Show",
+    "Update",
+    "Step",
+    "Select",
+    "Filter",
+    "Unit",
+    "Pet",
+    "Grid",
+    "Icon",
+    "Battle",
+)
 _TVALUE = 16  # size of one constant (a Lua TValue) in bytes
+# Fields of a Lua 5.4 Proto in the game's memory (same layout ``luastate`` reads).
+_STACK_WORD = 12  # numparams, is_vararg, maxstacksize, padding (one 4-byte word)
+_STACK_BYTE = 2  # index of maxstacksize inside that word
+_CODE_POINTER = 64  # Proto.code (8 bytes)
+# Registers the replacement code uses (R0..R18) plus room for the call.
+_MIN_STACK = 20
 # Defaults of the constant indices of the game 0.51.1 (used by the unit tests).
 _K_CLEAR, _K_PETS, _K_TID, _K_ADD = 1, 5, 15, 16
 
@@ -138,6 +163,11 @@ def looks_patched(words: list[int]) -> bool:
     )
 
 
+def max_code_size() -> int:
+    """Instruction count of the replacement code for a full formation."""
+    return len(build_code([(i + 1, 1, 1) for i in range(MAX_CELLS)]))
+
+
 @dataclass(frozen=True)
 class Plan:
     """Which constants of ``AutoLineup`` the replacement code uses.
@@ -147,24 +177,37 @@ class Plan:
         k_pets: Index of ``GetAutoPetList`` (already in the function).
         slot_tid: Index of a constant the replacement overwrites with ``tid``.
         slot_add: Index of a constant the replacement overwrites with ``AddUnitToGrid``.
+        host_code: Address of the code of another function that holds the replacement
+            when ``AutoLineup`` itself is too short (0: the code goes into ``AutoLineup``).
+        host_size: Instructions of that host function.
     """
 
     k_clear: int
     k_pets: int
     slot_tid: int
     slot_add: int
+    host_code: int = 0
+    host_size: int = 0
 
     @property
     def slots(self) -> tuple[int, int]:
         """The two overwritten constant slots."""
         return self.slot_tid, self.slot_add
 
+    @property
+    def hosted(self) -> bool:
+        """True when the replacement lives in another function's code array."""
+        return bool(self.host_code)
 
-def make_plan(auto: Proto) -> Plan:
+
+def make_plan(auto: Proto, host: Proto | None = None) -> Plan:
     """Decide how to patch an ``AutoLineup`` prototype.
 
     Args:
         auto: The prototype found in the game.
+        host: A longer function whose code array may hold the replacement when
+            ``auto`` is too short (the game 0.53.1 shortened ``AutoLineup`` to 56
+            instructions); ``auto``'s code pointer is then redirected to it.
 
     Returns:
         The constant indices to use.
@@ -181,12 +224,15 @@ def make_plan(auto: Proto) -> Plan:
     free = [i for i in range(auto.k_size - 1, 0, -1) if i not in (k_clear, k_pets)]
     if len(free) < 2:
         raise UnsupportedBuild("AutoLineup của game có quá ít hằng số")
-    needed = len(build_code([(i + 1, 1, 1) for i in range(MAX_CELLS)]))
-    if auto.code_size < needed:
+    needed = max_code_size()
+    if auto.code_size >= needed:
+        return Plan(k_clear, k_pets, free[0], free[1])
+    if host is None or host.code_size < needed or host.address == auto.address:
         raise UnsupportedBuild(
-            f"AutoLineup của game quá ngắn ({auto.code_size} < {needed} lệnh)"
+            f"AutoLineup của game quá ngắn ({auto.code_size} < {needed} lệnh) "
+            "và không có hàm nào khác đủ dài để chứa code"
         )
-    return Plan(k_clear, k_pets, free[0], free[1])
+    return Plan(k_clear, k_pets, free[0], free[1], host.code_address, host.code_size)
 
 
 class FormationPatcher:
@@ -239,7 +285,8 @@ class FormationPatcher:
         """Try the addresses remembered for this game process."""
         try:
             auto = self._lm.proto_at(state["auto"])
-            plan = make_plan(auto)
+            host = self._lm.proto_at(state["host"]) if state.get("host") else None
+            plan = make_plan(auto, host)
             donors = {n: bytes.fromhex(h) for n, h in state["donors"].items()}
             if not self._donors_ok(donors):
                 return False
@@ -271,6 +318,46 @@ class FormationPatcher:
             f"không tìm thấy hằng số {missing} trong màn xếp đội hình"
         )
 
+    def _find_host(self, lua: LuaState, module: dict, auto: Proto) -> Proto | None:
+        """Find a function of the screen long enough to hold the replacement code.
+
+        The functions the game has used to borrow constants from come first (they are
+        not called while the Quick Deploy button is pressed); then the shortest other
+        function of the module that is long enough.
+        """
+        needed = max_code_size()
+        seen = {auto.address}
+        for name in _DONORS:
+            function = lua.find_function(module, name)
+            if function is None:
+                continue
+            proto = lua.closure_proto(function["address"])
+            if proto.address not in seen and proto.code_size >= needed:
+                return proto
+            seen.add(proto.address)
+        safe: Proto | None = None
+        busy: Proto | None = None
+        for name, value in module.items():
+            if not (
+                isinstance(name, str)
+                and isinstance(value, dict)
+                and (value.get("tag", 0) & LUA_TAG_MASK) == LUA_VLCL
+            ):
+                continue
+            try:
+                proto = lua.closure_proto(value["address"])
+            except (RuntimeError, ValueError, struct.error):
+                continue
+            if proto.address in seen or proto.code_size < needed:
+                continue
+            seen.add(proto.address)
+            if any(word in name for word in _BUSY_WORDS):
+                if busy is None or proto.code_size < busy.code_size:
+                    busy = proto
+            elif safe is None or proto.code_size < safe.code_size:
+                safe = proto
+        return safe or busy
+
     def _search(self, state: dict) -> None:
         """Find AutoLineup and the donor constants in the game's memory (slow)."""
         logging.info(
@@ -284,10 +371,21 @@ class FormationPatcher:
         if function is None:
             raise UnsupportedBuild("game không còn hàm AutoLineup ở màn xếp đội hình")
         auto = lua.closure_proto(function["address"])
-        plan = make_plan(auto)
+        host = (
+            self._find_host(lua, module, auto)
+            if auto.code_size < max_code_size()
+            else None
+        )
+        plan = make_plan(auto, host)
         donors = self._find_donors(lua, module)
         self._auto, self._plan, self._donors = auto, plan, donors
         state["auto"] = auto.address
+        state["host"] = host.address if host and plan.hosted else 0
+        if plan.hosted:
+            logging.info(
+                f"Quick deploy: AutoLineup chỉ có {auto.code_size} lệnh, đặt code "
+                f"vào hàm khác ({plan.host_size} lệnh)."
+            )
         state["donors"] = {name: tvalue.hex() for name, tvalue in donors.items()}
         logging.info(
             f"Quick deploy: đã tìm thấy hàm xếp đội hình "
@@ -302,11 +400,16 @@ class FormationPatcher:
         state = self._load_state()
         if not (state.get("auto") and state.get("donors") and self._reuse(state)):
             self._search(state)
+        self._record_pristine(state)
+        self._save_state(state)
+
+    def _record_pristine(self, state: dict) -> None:
+        """Remember the original code (and, when hosted, what the host held)."""
         assert self._auto
         assert self._plan
-        words = self._lm.code(self._auto)
+        words = self._current_code()
         if not looks_patched(words):  # the function still has its original code
-            state["pristine"] = {
+            pristine: dict = {
                 "code": struct.pack(f"<{len(words)}I", *words).hex(),
                 "k": {
                     str(slot): self.mem.read(
@@ -315,8 +418,26 @@ class FormationPatcher:
                     for slot in self._plan.slots
                 },
             }
+            if self._plan.hosted:
+                pristine["host"] = {
+                    "address": self._plan.host_code,
+                    "code": self.mem.read(
+                        self._plan.host_code, max_code_size() * 4
+                    ).hex(),
+                    "pointer": self.mem.read(
+                        self._auto.address + _CODE_POINTER, 8
+                    ).hex(),
+                    "stack": self.mem.read(self._auto.address + _STACK_WORD, 4).hex(),
+                }
+            state["pristine"] = pristine
         self._pristine = state.get("pristine")
-        self._save_state(state)
+
+    def _current_code(self) -> list[int]:
+        """The code ``AutoLineup`` runs now (follows its code pointer)."""
+        assert self._auto
+        pointer = self.mem.u64(self._auto.address + _CODE_POINTER)
+        size = self._auto.code_size
+        return list(struct.unpack(f"<{size}I", self.mem.read(pointer, size * 4)))
 
     # -- public API ----------------------------------------------------------------
     def install(self, cells: list[tuple[int, int, int]]) -> int:
@@ -328,11 +449,23 @@ class FormationPatcher:
         assert self._plan
         plan, auto = self._plan, self._auto
         words = build_code(cells, plan.k_clear, plan.k_pets, *plan.slots)
-        if len(words) > auto.code_size:
+        room = plan.host_size if plan.hosted else auto.code_size
+        if len(words) > room:
             raise UnsupportedBuild("the formation does not fit in AutoLineup")
         self.mem.write(auto.k_address + plan.slot_tid * _TVALUE, self._donors[_TID])
         self.mem.write(auto.k_address + plan.slot_add * _TVALUE, self._donors[_ADD])
-        self.mem.write(auto.code_address, struct.pack(f"<{len(words)}I", *words))
+        packed = struct.pack(f"<{len(words)}I", *words)
+        if not plan.hosted:
+            self.mem.write(auto.code_address, packed)
+            return len(words)
+        # AutoLineup is too short: the code goes into another function's array and
+        # AutoLineup's code pointer is redirected to it (the pointer is written last,
+        # so the function never runs half written code).
+        self.mem.write(plan.host_code, packed)
+        stack = bytearray(self.mem.read(auto.address + _STACK_WORD, 4))
+        stack[_STACK_BYTE] = max(stack[_STACK_BYTE], _MIN_STACK)
+        self.mem.write(auto.address + _STACK_WORD, bytes(stack))
+        self.mem.write(auto.address + _CODE_POINTER, struct.pack("<Q", plan.host_code))
         return len(words)
 
     def restore(self) -> bool:
@@ -342,7 +475,17 @@ class FormationPatcher:
         if not self._pristine or not isinstance(self._pristine.get("k"), dict):
             return False
         auto = self._auto
-        self.mem.write(auto.code_address, bytes.fromhex(self._pristine["code"]))
+        hosted = self._pristine.get("host")
+        if (
+            hosted
+        ):  # point AutoLineup back at its own code, then give the host its code back
+            self.mem.write(
+                auto.address + _CODE_POINTER, bytes.fromhex(hosted["pointer"])
+            )
+            self.mem.write(auto.address + _STACK_WORD, bytes.fromhex(hosted["stack"]))
+            self.mem.write(hosted["address"], bytes.fromhex(hosted["code"]))
+        else:
+            self.mem.write(auto.code_address, bytes.fromhex(self._pristine["code"]))
         for slot, tvalue in self._pristine["k"].items():
             self.mem.write(auto.k_address + int(slot) * _TVALUE, bytes.fromhex(tvalue))
         return True
@@ -351,4 +494,4 @@ class FormationPatcher:
         """True when ``AutoLineup`` currently has its original code."""
         self._resolve()
         assert self._auto
-        return not looks_patched(self._lm.code(self._auto))
+        return not looks_patched(self._current_code())

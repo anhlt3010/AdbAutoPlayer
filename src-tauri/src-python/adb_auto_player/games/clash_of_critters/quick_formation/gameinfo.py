@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from .memory import DeviceMemory
 
 # Versions on which the Quick Deploy was run and confirmed by the "Đã triển khai" counter.
-VERIFIED_VERSIONS = ("0.51.1", "0.52.1")
+VERIFIED_VERSIONS = ("0.51.1", "0.52.1", "0.53.1")
 
 _APK_VERSION = re.compile(r"versionName=(\S+)")
 _RESOURCE_CATALOG = re.compile(r"CombineLpakCatalog\.\w+?_v(\d+(?:\.\d+)*)\.(\d+)\.bin")

@@ -17,6 +17,8 @@ _LUA_TTABLE = 5
 _LUA_TSTRING = 4
 _LUA_TNUMBER = 3
 _LUA_TFUNCTION = 6
+LUA_VLCL = 6  # variant tag of a Lua closure (a C function has another variant)
+LUA_TAG_MASK = 0x3F  # a tag without its "collectable" bit (0x40)
 # Keys through which a class table reaches its parent classes (``self:Method()`` finds
 # a method of a parent class through them; the game moves methods between classes
 # when it updates).
@@ -34,6 +36,7 @@ class Proto:
     k_address: int
     k_size: int
     consts: tuple  # decoded constants (str/int/float/bool/None/'<tN>')
+    max_stack: int = 0  # registers the function may use (Proto.maxstacksize)
 
 
 # -- finding the Lua state ------------------------------------------------------------
@@ -242,7 +245,7 @@ class LuaMemory:
                 except (RuntimeError, ValueError):
                     pass
             consts.append(f"<t{tag & 15}>")
-        return Proto(proto_addr, code_addr, ncode, k_addr, nk, tuple(consts))
+        return Proto(proto_addr, code_addr, ncode, k_addr, nk, tuple(consts), head[12])
 
     def closure_proto(self, closure_address: int) -> Proto:
         """Prototype (code, constants) of a Lua closure."""

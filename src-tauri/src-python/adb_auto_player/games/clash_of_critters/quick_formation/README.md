@@ -26,7 +26,7 @@ mất khi game khởi động lại.
 
 * MuMu (hoặc giả lập) **đã bật root**, lệnh `su -c "..."` chạy được. Nếu root dùng cú pháp khác,
   truyền `su="su 0 sh -c"` (hoặc tương tự) cho `QuickDeployer`.
-* Đã kiểm chứng với game **0.51.1** và **0.52.1** (gói `com.farlightgames.pgame.gp.vn`) trên **màn chuẩn bị
+* Đã kiểm chứng với game **0.51.1**, **0.52.1** và **0.53.1** (gói `com.farlightgames.pgame.gp.vn`) trên **màn chuẩn bị
   trận thường** (sân 5x5); danh sách nằm ở `VERIFIED_VERSIONS` trong `gameinfo.py`. Phiên bản game
   tính theo bản tài nguyên mới nhất (`CombineLpakCatalog.afkarena_v<ver>.<build>.bin` trong
   `/data/data/<gói>/files`), nếu không có thì theo `versionName` của APK (game cập nhật script Lua
@@ -34,7 +34,11 @@ mất khi game khởi động lại.
 * **Game cập nhật thì vẫn được thử.** Patcher không ghi cứng chỉ số hằng số nào: nó tìm hàm
   `AutoLineup` theo tên (kể cả trong lớp cha, nơi game chuyển hàm đi khi cập nhật), tìm các hằng
   `OnClickClearAllUnit`, `GetAutoPetList` trong hàm đó, và mượn chuỗi `tid`, `AddUnitToGrid` từ
-  `PresetLineup` (0.52.1) hoặc `BuildAutoLineupGSDict`/`AutoLineupAddUnit` (0.51.1). Thiếu thứ gì
+  `PresetLineup` (0.52.1) hoặc `BuildAutoLineupGSDict`/`AutoLineupAddUnit` (0.51.1). Khi game
+  rút ngắn `AutoLineup` (0.53.1: chỉ còn 56 lệnh, code mới cần 87) thì code được đặt vào mảng
+  code của một hàm dài hơn cùng màn hình (ưu tiên hàm khởi tạo như `InitUIRef`, tránh hàm chạm/kéo/làm
+  mới), con trỏ code và số thanh ghi của `AutoLineup` được trỏ sang đó, và tất cả được trả lại như
+  cũ sau khi deploy (đã kiểm chứng live trên 25-14, bộ đếm 15/15). Thiếu thứ gì
   thì ném `UnsupportedBuild` và **không ghi gì**; bot log mức info (phiên bản game, lý do, các bản
   đã kiểm chứng) rồi xếp bằng kéo thả, và không tìm lại cho đến khi game khởi động lại. Nếu bản
   chưa kiểm chứng chạy được (bộ đếm khác 0) bot cũng log info một lần.
