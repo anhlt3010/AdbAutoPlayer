@@ -294,6 +294,12 @@ impl OcrEngine {
     ///
     /// [`TbError::Ocr`] when a model cannot be loaded or run.
     pub fn extract_text(&self, image: &Image) -> Result<String> {
+        if image.width == 0 || image.height == 0 {
+            return Err(TbError::InvalidInput(format!(
+                "cannot OCR an empty {}x{} image",
+                image.width, image.height
+            )));
+        }
         let lines = self.read_lines(image)?;
         Ok(py_strip(&lines.join(" ")).to_string())
     }
@@ -391,6 +397,9 @@ impl OcrEngine {
     ///
     /// [`TbError::Ocr`] when the recognition model cannot be loaded.
     pub fn recognize_line(&self, image: &Image) -> Result<String> {
+        if image.width == 0 || image.height == 0 {
+            return Ok(String::new());
+        }
         self.rec()?;
         let img = bound_size(image);
         match self.recognize(std::slice::from_ref(&img)) {

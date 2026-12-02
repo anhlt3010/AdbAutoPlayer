@@ -4,6 +4,7 @@
 use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
+use tb_core::TbError;
 use tb_ocr::OcrEngine;
 use tb_vision::Image;
 
@@ -104,4 +105,22 @@ fn missing_models_dir_is_an_error() {
 fn engine_is_send() {
     fn assert_send<T: Send>() {}
     assert_send::<OcrEngine>();
+}
+
+#[test]
+fn empty_images_are_rejected_without_poisoning_the_engine() {
+    let engine = OcrEngine::new(&models_dir()).unwrap();
+    for (w, h) in [(0, 40), (40, 0), (0, 0)] {
+        let empty = Image {
+            width: w,
+            height: h,
+            data: Vec::new(),
+        };
+        let err = engine.extract_text(&empty).unwrap_err();
+        assert!(matches!(err, TbError::InvalidInput(_)), "{w}x{h}: {err}");
+        assert_eq!(engine.recognize_line(&empty).unwrap(), "", "{w}x{h}");
+    }
+    let image = load("crops/stage_label__prep_screen_cleared.png");
+    assert_eq!(engine.recognize_line(&image).unwrap(), "15-50");
+    assert_eq!(engine.extract_text(&image).unwrap(), "15-50");
 }

@@ -140,3 +140,37 @@ fn rotate_crop_matches_get_rotate_crop_image() {
         assert_eq!(diffs, 0, "{quad:?}: {diffs} bytes differ");
     }
 }
+
+#[derive(Deserialize)]
+struct PolyCase {
+    quad: [[f32; 2]; 4],
+    pred: Vec<f32>,
+    w: usize,
+    h: usize,
+    poly: Vec<[i32; 2]>,
+    mask_w: usize,
+    mask_h: usize,
+    mask: Vec<u8>,
+    score: f64,
+}
+
+#[derive(Deserialize)]
+struct PolyFixture {
+    polys: Vec<PolyCase>,
+}
+
+#[test]
+fn fill_poly_and_box_score_match_opencv() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/cv.json");
+    let fx: PolyFixture = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    assert!(fx.polys.len() > 40);
+    for (i, case) in fx.polys.iter().enumerate() {
+        let mut mask = vec![0u8; case.mask_w * case.mask_h];
+        let poly: Vec<IPoint> = case.poly.iter().map(|p| (p[0], p[1])).collect();
+        cv::fill_poly(&mut mask, case.mask_w, case.mask_h, &poly);
+        assert_eq!(mask, case.mask, "case {i}: fillPoly of {poly:?}");
+        let quad: [FPoint; 4] = std::array::from_fn(|k| (case.quad[k][0], case.quad[k][1]));
+        let score = cv::box_score_fast(&case.pred, case.w, case.h, &quad);
+        assert_eq!(score, case.score, "case {i}: box score of {quad:?}");
+    }
+}

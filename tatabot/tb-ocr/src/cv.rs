@@ -566,94 +566,266 @@ pub fn box_points(rect: &RotatedRect) -> [FPoint; 4] {
 // ---------------------------------------------------------------------------------
 
 const XY_SHIFT: u32 = 16;
+const XY_ONE: i64 = 1 << XY_SHIFT;
+const NIL: usize = usize::MAX;
 
-/// `cv2.fillPoly(mask, [polygon], 1)` (8-connected outline, shift 0) on a
-/// `width x height` mask.
-pub fn fill_poly(mask: &mut [u8], width: usize, height: usize, polygon: &[IPoint]) {
-    struct Edge {
-        y0: i64,
-        y1: i64,
-        x: i64,
-        dx: i64,
+fn clip_line(width: i64, height: i64, p1: &mut (i64, i64), p2: &mut (i64, i64)) -> bool {
+    let (right, bottom) = (width - 1, height - 1);
+    if width <= 0 || height <= 0 {
+        return false;
     }
-    let n = polygon.len();
-    if n == 0 {
-        return;
-    }
-    let mut edges: Vec<Edge> = Vec::new();
-    let mut pt0 = polygon[n - 1];
-    for &pt1 in polygon {
-        draw_line(mask, width, height, pt0, pt1);
-        let (x0, y0) = (i64::from(pt0.0) << XY_SHIFT, i64::from(pt0.1));
-        let (x1, y1) = (i64::from(pt1.0) << XY_SHIFT, i64::from(pt1.1));
-        if y0 != y1 {
-            let (ey0, ey1, ex) = if y0 < y1 { (y0, y1, x0) } else { (y1, y0, x1) };
-            edges.push(Edge {
-                y0: ey0,
-                y1: ey1,
-                x: ex,
-                dx: (x1 - x0) / (y1 - y0),
-            });
+    let code = |p: (i64, i64)| {
+        i32::from(p.0 < 0)
+            + i32::from(p.0 > right) * 2
+            + i32::from(p.1 < 0) * 4
+            + i32::from(p.1 > bottom) * 8
+    };
+    let (mut c1, mut c2) = (code(*p1), code(*p2));
+    if (c1 & c2) == 0 && (c1 | c2) != 0 {
+        if c1 & 12 != 0 {
+            let a = if c1 < 8 { 0 } else { bottom };
+            p1.0 += ((a - p1.1) as f64 * (p2.0 - p1.0) as f64 / (p2.1 - p1.1) as f64) as i64;
+            p1.1 = a;
+            c1 = i32::from(p1.0 < 0) + i32::from(p1.0 > right) * 2;
         }
-        pt0 = pt1;
-    }
-    if edges.len() < 2 {
-        return;
-    }
-    // Scanline fill: at each row, pair the active edges sorted by x (the polygons
-    // here are convex quadrilaterals, so this equals OpenCV's edge-list walk).
-    let y_min = edges.iter().map(|e| e.y0).min().unwrap_or(0);
-    let y_max = edges
-        .iter()
-        .map(|e| e.y1)
-        .max()
-        .unwrap_or(0)
-        .min(height as i64);
-    for y in y_min.max(0)..y_max {
-        let mut xs: Vec<i64> = edges
-            .iter()
-            .filter(|e| e.y0 <= y && y < e.y1)
-            .map(|e| e.x + (y - e.y0) * e.dx)
-            .collect();
-        xs.sort_unstable();
-        for pair in xs.as_chunks::<2>().0 {
-            let x1 = (pair[0] >> XY_SHIFT).max(0);
-            let x2 = (pair[1] >> XY_SHIFT).min(width as i64 - 1);
-            if x1 < width as i64 && x2 >= 0 {
-                for x in x1..=x2 {
-                    mask[y as usize * width + x as usize] = 1;
-                }
+        if c2 & 12 != 0 {
+            let a = if c2 < 8 { 0 } else { bottom };
+            p2.0 += ((a - p2.1) as f64 * (p2.0 - p1.0) as f64 / (p2.1 - p1.1) as f64) as i64;
+            p2.1 = a;
+            c2 = i32::from(p2.0 < 0) + i32::from(p2.0 > right) * 2;
+        }
+        if (c1 & c2) == 0 && (c1 | c2) != 0 {
+            if c1 != 0 {
+                let a = if c1 == 1 { 0 } else { right };
+                p1.1 += ((a - p1.0) as f64 * (p2.1 - p1.1) as f64 / (p2.0 - p1.0) as f64) as i64;
+                p1.0 = a;
+                c1 = 0;
+            }
+            if c2 != 0 {
+                let a = if c2 == 1 { 0 } else { right };
+                p2.1 += ((a - p2.0) as f64 * (p2.1 - p1.1) as f64 / (p2.0 - p1.0) as f64) as i64;
+                p2.0 = a;
+                c2 = 0;
             }
         }
     }
+    (c1 | c2) == 0
 }
 
-/// 8-connected Bresenham line of OpenCV's `LineIterator` (pixels outside skipped).
 fn draw_line(mask: &mut [u8], width: usize, height: usize, p1: IPoint, p2: IPoint) {
-    // `Line()` iterates left to right.
-    let (p1, p2) = if p1.0 > p2.0 { (p2, p1) } else { (p1, p2) };
-    let (mut dx, mut dy) = (p2.0 - p1.0, p2.1 - p1.1);
-    let mut step_x = (if dx < 0 { -1 } else { 1 }, 0);
-    let mut step_y = (0, if dy < 0 { -1 } else { 1 });
-    dx = dx.abs();
-    dy = dy.abs();
-    if dy > dx {
-        std::mem::swap(&mut dx, &mut dy);
-        std::mem::swap(&mut step_x, &mut step_y);
+    let (w, h) = (width as i64, height as i64);
+    let mut a = (i64::from(p1.0), i64::from(p1.1));
+    let mut b = (i64::from(p2.0), i64::from(p2.1));
+    let outside = |p: (i64, i64)| p.0 < 0 || p.0 >= w || p.1 < 0 || p.1 >= h;
+    if (outside(a) || outside(b)) && !clip_line(w, h, &mut a, &mut b) {
+        return;
     }
-    // step_x moves along the major axis (minusStep), step_y along the minor one.
+    let (mut x, mut y) = a;
+    let (mut dx, mut dy) = (b.0 - a.0, b.1 - a.1);
+    let (mut delta_x, mut delta_y) = (1i64, 1i64);
+    if dx < 0 {
+        dx = -dx;
+        dy = -dy;
+        (x, y) = b;
+    }
+    if dy < 0 {
+        dy = -dy;
+        delta_y = -1;
+    }
+    let vert = dy > dx;
+    if vert {
+        std::mem::swap(&mut dx, &mut dy);
+        std::mem::swap(&mut delta_x, &mut delta_y);
+    }
     let mut err = dx - (dy + dy);
     let plus_delta = dx + dx;
     let minus_delta = -(dy + dy);
-    let (mut x, mut y) = p1;
+    let (mut minus_shift, mut plus_shift, mut minus_step, mut plus_step) = (delta_x, 0, 0, delta_y);
+    if vert {
+        std::mem::swap(&mut plus_step, &mut plus_shift);
+        std::mem::swap(&mut minus_step, &mut minus_shift);
+    }
     for _ in 0..=dx {
-        if x >= 0 && y >= 0 && (x as usize) < width && (y as usize) < height {
+        if x >= 0 && y >= 0 && x < w && y < h {
             mask[y as usize * width + x as usize] = 1;
         }
         let neg = err < 0;
         err += minus_delta + if neg { plus_delta } else { 0 };
-        x += step_x.0 + if neg { step_y.0 } else { 0 };
-        y += step_x.1 + if neg { step_y.1 } else { 0 };
+        x += minus_shift + if neg { plus_shift } else { 0 };
+        y += minus_step + if neg { plus_step } else { 0 };
+    }
+}
+
+#[derive(Clone, Copy)]
+struct PolyEdge {
+    y0: i64,
+    y1: i64,
+    x: i64,
+    dx: i64,
+    next: usize,
+}
+
+pub fn fill_poly(mask: &mut [u8], width: usize, height: usize, polygon: &[IPoint]) {
+    let n = polygon.len();
+    if n == 0 {
+        return;
+    }
+    let (w, h) = (width as i64, height as i64);
+    let out = |p: (i64, i64)| p.0 < 0 || p.0 >= w || p.1 < 0 || p.1 >= h;
+    let fixed = |p: IPoint| (i64::from(p.0) << XY_SHIFT, i64::from(p.1));
+    let mut edges: Vec<PolyEdge> = Vec::with_capacity(n + 2);
+    let mut pt0 = fixed(polygon[n - 1]);
+    for &v in polygon {
+        let pt1 = fixed(v);
+        let mut t0 = ((pt0.0 + (XY_ONE >> 1)) >> XY_SHIFT, pt0.1);
+        let mut t1 = ((pt1.0 + (XY_ONE >> 1)) >> XY_SHIFT, pt1.1);
+        draw_line(
+            mask,
+            width,
+            height,
+            (t0.0 as i32, t0.1 as i32),
+            (t1.0 as i32, t1.1 as i32),
+        );
+        let (mut c0, mut c1) = (pt0, pt1);
+        if out(t0) || out(t1) {
+            clip_line(w, h, &mut t0, &mut t1);
+            if t0.1 != t1.1 {
+                c0.1 = t0.1;
+                c1.1 = t1.1;
+            }
+        }
+        c0.0 = t0.0 << XY_SHIFT;
+        c1.0 = t1.0 << XY_SHIFT;
+        if pt0.1 != pt1.1 {
+            let dx = (c1.0 - c0.0) / (c1.1 - c0.1);
+            edges.push(if pt0.1 < pt1.1 {
+                PolyEdge {
+                    y0: pt0.1,
+                    y1: pt1.1,
+                    x: c0.0 + (pt0.1 - c0.1) * dx,
+                    dx,
+                    next: NIL,
+                }
+            } else {
+                PolyEdge {
+                    y0: pt1.1,
+                    y1: pt0.1,
+                    x: c1.0 + (pt1.1 - c1.1) * dx,
+                    dx,
+                    next: NIL,
+                }
+            });
+        }
+        pt0 = pt1;
+    }
+    fill_edge_collection(mask, width, height, edges);
+}
+
+fn fill_edge_collection(mask: &mut [u8], width: usize, height: usize, mut edges: Vec<PolyEdge>) {
+    let total = edges.len();
+    if total < 2 {
+        return;
+    }
+    let delta = XY_ONE - 1;
+    let (mut y_min, mut y_max) = (i64::MAX, i64::MIN);
+    let (mut x_min, mut x_max) = (i64::MAX, -1i64);
+    for e in &edges {
+        let x1 = e.x + (e.y1 - e.y0) * e.dx;
+        y_min = y_min.min(e.y0);
+        y_max = y_max.max(e.y1);
+        x_min = x_min.min(e.x).min(x1);
+        x_max = x_max.max(e.x).max(x1);
+    }
+    if y_max < 0 || y_min >= height as i64 || x_max < 0 || x_min >= (width as i64) << XY_SHIFT {
+        return;
+    }
+    edges.sort_by(|a, b| a.y0.cmp(&b.y0).then(a.x.cmp(&b.x)).then(a.dx.cmp(&b.dx)));
+    let sentinel = PolyEdge {
+        y0: i64::from(i32::MAX),
+        y1: 0,
+        x: 0,
+        dx: 0,
+        next: NIL,
+    };
+    edges.push(sentinel);
+    let tmp = edges.len();
+    edges.push(sentinel);
+    let mut i = 0usize;
+    let y_max = y_max.min(height as i64);
+    let mut y = edges[0].y0;
+    while y < y_max {
+        let mut draw = false;
+        let clipline = y < 0;
+        let mut prelast = tmp;
+        let mut last = edges[tmp].next;
+        while last != NIL || edges[i].y0 == y {
+            if last != NIL && edges[last].y1 == y {
+                edges[prelast].next = edges[last].next;
+                last = edges[last].next;
+                continue;
+            }
+            let keep_prelast = prelast;
+            if last != NIL && (edges[i].y0 > y || edges[last].x < edges[i].x) {
+                prelast = last;
+                last = edges[last].next;
+            } else if i < total {
+                edges[prelast].next = i;
+                edges[i].next = last;
+                prelast = i;
+                i += 1;
+            } else {
+                break;
+            }
+            if draw {
+                if !clipline {
+                    let (kx, px) = (edges[keep_prelast].x, edges[prelast].x);
+                    let (mut x1, mut x2) = if kx > px {
+                        ((px + delta) >> XY_SHIFT, kx >> XY_SHIFT)
+                    } else {
+                        ((kx + delta) >> XY_SHIFT, px >> XY_SHIFT)
+                    };
+                    if x1 < width as i64 && x2 >= 0 {
+                        x1 = x1.max(0);
+                        x2 = x2.min(width as i64 - 1);
+                        for x in x1..=x2 {
+                            mask[y as usize * width + x as usize] = 1;
+                        }
+                    }
+                }
+                let d = edges[keep_prelast].dx;
+                edges[keep_prelast].x += d;
+                let d = edges[prelast].dx;
+                edges[prelast].x += d;
+            }
+            draw = !draw;
+        }
+        let mut keep_prelast = NIL;
+        loop {
+            let mut prelast = tmp;
+            let mut last = edges[tmp].next;
+            let mut last_exchange = NIL;
+            while last != keep_prelast && last != NIL && edges[last].next != NIL {
+                let te = edges[last].next;
+                if edges[last].x > edges[te].x {
+                    edges[prelast].next = te;
+                    edges[last].next = edges[te].next;
+                    edges[te].next = last;
+                    prelast = te;
+                    last_exchange = prelast;
+                } else {
+                    prelast = last;
+                    last = te;
+                }
+            }
+            if last_exchange == NIL {
+                break;
+            }
+            keep_prelast = last_exchange;
+            if keep_prelast == edges[tmp].next || keep_prelast == tmp {
+                break;
+            }
+        }
+        y += 1;
     }
 }
 
@@ -1049,5 +1221,39 @@ fn rot90(image: &Image) -> Image {
         width: image.height,
         height: image.width,
         data,
+    }
+}
+
+pub fn box_score_fast(pred: &[f32], w: usize, h: usize, quad: &[FPoint; 4]) -> f64 {
+    let clip = |v: f32, hi: usize| (v as i64).clamp(0, hi as i64 - 1);
+    let min_x = quad.iter().map(|p| p.0).fold(f32::INFINITY, f32::min);
+    let max_x = quad.iter().map(|p| p.0).fold(f32::NEG_INFINITY, f32::max);
+    let min_y = quad.iter().map(|p| p.1).fold(f32::INFINITY, f32::min);
+    let max_y = quad.iter().map(|p| p.1).fold(f32::NEG_INFINITY, f32::max);
+    let xmin = clip(min_x.floor(), w);
+    let xmax = clip(max_x.ceil(), w);
+    let ymin = clip(min_y.floor(), h);
+    let ymax = clip(max_y.ceil(), h);
+    let mw = (xmax - xmin + 1) as usize;
+    let mh = (ymax - ymin + 1) as usize;
+    let mut mask = vec![0u8; mw * mh];
+    let poly: Vec<IPoint> = quad
+        .iter()
+        .map(|p| ((p.0 - xmin as f32) as i32, (p.1 - ymin as f32) as i32))
+        .collect();
+    fill_poly(&mut mask, mw, mh, &poly);
+    let (mut sum, mut count) = (0f64, 0usize);
+    for y in 0..mh {
+        for x in 0..mw {
+            if mask[y * mw + x] != 0 {
+                sum += f64::from(pred[(ymin as usize + y) * w + xmin as usize + x]);
+                count += 1;
+            }
+        }
+    }
+    if count == 0 {
+        0.0
+    } else {
+        sum * (1.0 / count as f64)
     }
 }

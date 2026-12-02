@@ -43,6 +43,50 @@ def blob_mask(rng: np.random.Generator, w: int, h: int) -> np.ndarray:
     return mask
 
 
+def poly_cases() -> list[dict]:
+    """``box_score_fast`` as rapidocr runs it: fillPoly mask and masked mean."""
+    rng = np.random.default_rng(7)
+    cases = []
+    quads = [
+        [[0.4, 0.2], [9.7, 0.9], [9.1, 2.6], [-0.3, 1.8]],
+        [[2.0, 2.0], [3.0, 2.0], [3.0, 3.0], [2.0, 3.0]],
+        [[1.5, 1.5], [1.5, 1.5], [1.5, 1.5], [1.5, 1.5]],
+    ]
+    for _ in range(40):
+        cx, cy = rng.uniform(-2, 30), rng.uniform(-2, 20)
+        w, h = rng.uniform(0.5, 25), rng.uniform(0.5, 8)
+        rect = ((cx, cy), (w, h), rng.uniform(-90, 0))
+        quads.append(cv2.boxPoints(rect).tolist())
+    for q in quads:
+        box = np.array(q, np.float32)
+        h, w = 22, 34
+        pred = rng.random((h, w)).astype(np.float32)
+        b = box.copy()
+        xmin = np.clip(np.floor(b[:, 0].min()).astype(np.int32), 0, w - 1)
+        xmax = np.clip(np.ceil(b[:, 0].max()).astype(np.int32), 0, w - 1)
+        ymin = np.clip(np.floor(b[:, 1].min()).astype(np.int32), 0, h - 1)
+        ymax = np.clip(np.ceil(b[:, 1].max()).astype(np.int32), 0, h - 1)
+        mask = np.zeros((ymax - ymin + 1, xmax - xmin + 1), dtype=np.uint8)
+        b[:, 0] = b[:, 0] - xmin
+        b[:, 1] = b[:, 1] - ymin
+        cv2.fillPoly(mask, b.reshape(1, -1, 2).astype(np.int32), 1)
+        score = DBPostProcess.box_score_fast(pred, box)
+        cases.append(
+            {
+                "quad": box.tolist(),
+                "pred": pred.reshape(-1).tolist(),
+                "w": w,
+                "h": h,
+                "poly": b.astype(np.int32).tolist(),
+                "mask_w": int(mask.shape[1]),
+                "mask_h": int(mask.shape[0]),
+                "mask": mask.reshape(-1).tolist(),
+                "score": float(score),
+            }
+        )
+    return cases
+
+
 def main() -> None:
     """Write the fixture."""
     rng = np.random.default_rng(20261202)
@@ -105,7 +149,12 @@ def main() -> None:
                 "data": out.reshape(-1).tolist(),
             }
         )
-    out = {"opencv": cv2.__version__, "masks": masks, "crops": crops}
+    out = {
+        "opencv": cv2.__version__,
+        "masks": masks,
+        "crops": crops,
+        "polys": poly_cases(),
+    }
     (HERE / "cv.json").write_text(json.dumps(out) + "\n", encoding="utf-8")
     print(
         len(masks),

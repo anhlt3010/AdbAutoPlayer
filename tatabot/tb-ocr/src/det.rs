@@ -65,41 +65,6 @@ pub fn preprocess(image: &Image, width: u32, height: u32) -> Vec<f32> {
 /// in the coordinates of the detector's source image.
 pub type Quad = [FPoint; 4];
 
-/// `box_score_fast`: mean prediction inside the box polygon.
-fn box_score_fast(pred: &[f32], w: usize, h: usize, quad: &[FPoint; 4]) -> f64 {
-    let clip = |v: f32, hi: usize| (v as i64).clamp(0, hi as i64 - 1);
-    let min_x = quad.iter().map(|p| p.0).fold(f32::INFINITY, f32::min);
-    let max_x = quad.iter().map(|p| p.0).fold(f32::NEG_INFINITY, f32::max);
-    let min_y = quad.iter().map(|p| p.1).fold(f32::INFINITY, f32::min);
-    let max_y = quad.iter().map(|p| p.1).fold(f32::NEG_INFINITY, f32::max);
-    let xmin = clip(min_x.floor(), w);
-    let xmax = clip(max_x.ceil(), w);
-    let ymin = clip(min_y.floor(), h);
-    let ymax = clip(max_y.ceil(), h);
-    let mw = (xmax - xmin + 1) as usize;
-    let mh = (ymax - ymin + 1) as usize;
-    let mut mask = vec![0u8; mw * mh];
-    let poly: Vec<IPoint> = quad
-        .iter()
-        .map(|p| ((p.0 - xmin as f32) as i32, (p.1 - ymin as f32) as i32))
-        .collect();
-    cv::fill_poly(&mut mask, mw, mh, &poly);
-    let (mut sum, mut count) = (0f64, 0usize);
-    for y in 0..mh {
-        for x in 0..mw {
-            if mask[y * mw + x] != 0 {
-                sum += f64::from(pred[(ymin as usize + y) * w + xmin as usize + x]);
-                count += 1;
-            }
-        }
-    }
-    if count == 0 {
-        0.0
-    } else {
-        sum / count as f64
-    }
-}
-
 /// `DBPostProcess` + `filter_det_res` + `sorted_boxes`: text boxes in the source
 /// image (`src_w x src_h`) from the probability map (`map_w x map_h`).
 pub fn postprocess(pred: &[f32], map_w: usize, map_h: usize, src_w: u32, src_h: u32) -> Vec<Quad> {
@@ -129,7 +94,7 @@ pub fn postprocess(pred: &[f32], map_w: usize, map_h: usize, src_w: u32, src_h: 
         if sside < MIN_SIZE {
             continue;
         }
-        let score = box_score_fast(pred, map_w, map_h, &points);
+        let score = cv::box_score_fast(pred, map_w, map_h, &points);
         if BOX_THRESH > score {
             continue;
         }
