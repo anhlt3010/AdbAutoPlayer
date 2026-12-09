@@ -1,12 +1,17 @@
 """Offline tests of the quick formation deploy (no device needed)."""
 
 import base64
+import logging
+import queue
 import re
 import tempfile
+import threading
+import time
 import unittest
 import unittest.mock
 from pathlib import Path
 
+import pytest
 from adb_auto_player.games.clash_of_critters.quick_formation import (
     DeployResult,
     QuickDeployer,
@@ -20,6 +25,10 @@ from adb_auto_player.games.clash_of_critters.quick_formation import (
 from adb_auto_player.games.clash_of_critters.quick_formation import luabc as bc
 from adb_auto_player.games.clash_of_critters.quick_formation.memory import DeviceMemory
 from adb_auto_player.games.clash_of_critters.quick_formation.patcher import build_code
+from adb_auto_player.games.clash_of_critters.quick_formation.rootshell import (
+    PersistentRootShell,
+    make_shell,
+)
 
 
 class FakeDevice:
@@ -234,6 +243,314 @@ class NoRootTests(unittest.TestCase):
         with self.assertRaises(QuickDeployError):
             deployer.deploy(self._UNITS)
         deployer._patcher.restore.assert_called_once_with()
+
+
+# -- known runs and prefetch_known ------------------------------------------------
+PAGE = 4096
+BASE = 0x10000
+KNOWN_CAP = 4096
+CAP_EXTRA = 10
+
+
+def _attached() -> tuple[FakeDevice, DeviceMemory]:
+    device = FakeDevice()
+    mem = DeviceMemory(device)
+    mem.attach()
+    return device, mem
+
+
+def test_memory_records_runs_and_exposes_them_after_clear_cache():
+    _, mem = _attached()
+    assert mem.known_runs == ()
+    mem.read(BASE + 5, 4)
+    mem.read(BASE + 5, 4)  # de-duplicated
+    mem.prefetch([(BASE + PAGE * 3, 8), (BASE + 5, 4)])
+    assert mem.known_runs == ()  # only after clear_cache
+    mem.clear_cache()
+    assert mem.known_runs == ((BASE + 5, 4), (BASE + PAGE * 3, 8))
+    mem.clear_cache()
+    assert mem.known_runs == ()  # nothing was read in between
+    for i in range(KNOWN_CAP + CAP_EXTRA):
+        mem.prefetch([(BASE + (i % 8) * PAGE + i % PAGE, 1)])
+    mem.clear_cache()
+    assert len(mem.known_runs) == KNOWN_CAP
+
+
+def test_prefetch_known_fetches_all_runs_in_one_adb_call():
+    device, mem = _attached()
+    runs = [(BASE + PAGE * i + 7, 8) for i in (0, 2, 5)]
+    before = len(device.commands)
+    mem.prefetch_known(runs)
+    assert len(device.commands) == before + 1
+    for addr, size in runs:
+        mem.read(addr, size)
+    assert len(device.commands) == before + 1  # served from the cache
+    mem.clear_cache()
+    assert mem.known_runs == tuple(runs)  # fetched runs count as touched
+
+
+# -- PersistentRootShell ---------------------------------------------------------
+class _Stdin:
+    def __init__(self, proc):
+        self.proc = proc
+
+    def write(self, data: bytes) -> None:
+        self.proc.on_write(data.decode())
+
+    def flush(self) -> None:
+        pass
+
+    def close(self) -> None:
+        pass
+
+
+class _Stdout:
+    def __init__(self, proc):
+        self.proc = proc
+
+    def read1(self, _size: int) -> bytes:
+        return self.proc.out.get()
+
+    def close(self) -> None:
+        pass
+
+
+class FakeProc:
+    """A fake ``adb shell`` process: runs the handler per command, marks the end."""
+
+    def __init__(self, handler, *, broken=False, silent=False):
+        self.handler = handler
+        self.broken = broken
+        self.silent = silent
+        self.out = queue.Queue()
+        self.commands = []
+        self.su_lines = 0
+        self.killed = False
+        self.stdin = _Stdin(self)
+        self.stdout = _Stdout(self)
+
+    def on_write(self, text: str) -> None:
+        if self.broken:
+            raise BrokenPipeError("pipe")
+        if text == "su\n":
+            self.su_lines += 1
+            return
+        command, marker_line, _ = text.split("\n")
+        marker = re.search(r"echo (@@END\S+?:)\$__rc", marker_line).group(1)
+        self.commands.append(command)
+        if self.silent:
+            return
+        reply = self.handler(command) + b"\n" + marker.encode() + b"0\n"
+        middle = len(reply) - 3  # split inside the marker line
+        self.out.put(reply[:middle])
+        self.out.put(reply[middle:])
+
+    def poll(self):
+        return 0 if self.killed else None
+
+    def kill(self) -> None:
+        self.killed = True
+        self.out.put(b"")
+
+    def wait(self, _timeout=None) -> int:
+        return 0
+
+
+class Spawner:
+    def __init__(self, handler, **flags):
+        self.handler = handler
+        self.flags = flags
+        self.procs = []
+        self.argvs = []
+
+    def __call__(self, argv):
+        self.argvs.append(argv)
+        index = len(self.procs)
+        broken = self.flags.get("broken_first", 0) > index
+        proc = FakeProc(
+            self.handler,
+            broken=broken or self.flags.get("always_broken", False),
+            silent=self.flags.get("silent", False),
+        )
+        self.procs.append(proc)
+        return proc
+
+
+def _echo_handler(command: str) -> bytes:
+    return f"out:{command}".encode()
+
+
+def test_persistent_shell_runs_many_commands_in_one_process():
+    spawner = Spawner(_echo_handler)
+    shell = PersistentRootShell("adb", "emu:1", spawn=spawner)
+    outs = [shell("one"), shell("two"), shell("three")]
+    assert outs == [b"out:one", b"out:two", b"out:three"]
+    assert len(spawner.procs) == 1
+    assert spawner.argvs[0] == ["adb", "-s", "emu:1", "shell"]
+    assert spawner.procs[0].su_lines == 1
+    assert spawner.procs[0].commands == ["one", "two", "three"]
+
+
+def test_persistent_shell_strips_the_su_wrapper_and_does_not_double_wrap():
+    spawner = Spawner(_echo_handler)
+    shell = PersistentRootShell("adb", "s", spawn=spawner)
+    assert shell('su -c "cat /proc/1/maps"') == b"out:cat /proc/1/maps"
+    assert shell('su 0 sh -c "id"') == b"out:id"
+    assert shell("pidof com.x") == b"out:pidof com.x"
+    assert spawner.procs[0].commands == ["cat /proc/1/maps", "id", "pidof com.x"]
+
+
+def test_persistent_shell_returns_binary_safe_output_and_survives_blank_lines():
+    payload = {
+        "bin": bytes(range(256)),
+        "blank": b"\n\nx\n\n",
+        "nonl": b"no newline",
+        "empty": b"",
+    }
+    spawner = Spawner(lambda command: payload[command])
+    shell = PersistentRootShell("adb", "s", spawn=spawner)
+    for name, data in payload.items():
+        assert shell(name) == data
+
+
+def test_persistent_shell_restarts_once_after_a_broken_pipe():
+    spawner = Spawner(_echo_handler, broken_first=1)
+    shell = PersistentRootShell("adb", "s", spawn=spawner)
+    assert shell("x") == b"out:x"
+    assert len(spawner.procs) == 2
+    assert spawner.procs[0].killed
+
+    failing = Spawner(_echo_handler, always_broken=True)
+    shell = PersistentRootShell("adb", "s", spawn=failing)
+    with pytest.raises(RuntimeError):
+        shell("x")
+    assert len(failing.procs) == 2
+
+
+def test_persistent_shell_times_out_and_kills_the_process():
+    spawner = Spawner(_echo_handler, silent=True)
+    shell = PersistentRootShell("adb", "s", spawn=spawner, timeout=0.05)
+    with pytest.raises(RuntimeError, match="no answer"):
+        shell("x")
+    assert all(proc.killed for proc in spawner.procs)
+
+
+def test_persistent_shell_close_is_idempotent():
+    spawner = Spawner(_echo_handler)
+    PersistentRootShell("adb", "s", spawn=spawner).close()  # never started
+    assert spawner.procs == []
+    shell = PersistentRootShell("adb", "s", spawn=spawner)
+    shell("x")
+    shell.close()
+    shell.close()
+    assert spawner.procs[0].killed
+    with PersistentRootShell("adb", "s", spawn=spawner) as other:
+        other("y")
+    assert spawner.procs[1].killed
+
+
+def test_make_shell_falls_back_to_the_per_call_shell_when_the_session_fails(caplog):
+    caplog.set_level(logging.WARNING)
+    spawner = Spawner(_echo_handler, always_broken=True)
+
+    def per_call(command: str) -> bytes:
+        return b"plain"
+
+    shell = make_shell("adb", "s", fallback=per_call, spawn=spawner)
+    assert shell is per_call
+    assert shell("x") == b"plain"
+    warnings = [r for r in caplog.records if r.levelno == logging.WARNING]
+    assert len(warnings) == 1
+
+
+def test_make_shell_returns_the_session_when_it_is_root():
+    answers = {"echo ok": b"ok", "id -u": b"0\n"}
+    shell = make_shell("adb", "s", spawn=Spawner(lambda c: answers[c]))
+    assert isinstance(shell, PersistentRootShell)
+    shell.close()
+
+
+def test_make_shell_falls_back_when_the_session_is_not_root():
+    answers = {"echo ok": b"ok", "id -u": b"2000\n"}
+
+    def per_call(command: str) -> bytes:
+        return b"plain"
+
+    shell = make_shell(
+        "adb", "s", fallback=per_call, spawn=Spawner(lambda c: answers[c])
+    )
+    assert shell is per_call
+
+
+def test_close_does_not_wait_for_a_running_command():
+    spawner = Spawner(_echo_handler, silent=True)
+    shell = PersistentRootShell("adb", "s", spawn=spawner, timeout=5)
+    errors: list[Exception] = []
+    worker = threading.Thread(target=lambda: _swallow(shell, "x", errors), daemon=True)
+    worker.start()
+    deadline = time.monotonic() + 2
+    while not spawner.procs or not spawner.procs[0].commands:
+        assert time.monotonic() < deadline, "the command never started"
+        time.sleep(0.01)
+
+    started = time.monotonic()
+    shell.close()
+    assert time.monotonic() - started < 1
+    worker.join(2)
+
+    assert not worker.is_alive()
+    assert spawner.procs[0].killed
+    assert len(spawner.procs) == 1  # no process was started after the close
+    assert len(errors) == 1
+    assert isinstance(errors[0], RuntimeError)
+    with pytest.raises(RuntimeError, match="closed"):
+        shell("y")
+    assert len(spawner.procs) == 1
+
+
+def test_close_while_a_process_is_starting_kills_it():
+    shell_holder = []
+    procs = []
+
+    def spawn(argv):
+        proc = FakeProc(_echo_handler)
+        procs.append(proc)
+        shell_holder[0].close()  # close() lands between spawn and registration
+        return proc
+
+    shell = PersistentRootShell("adb", "s", spawn=spawn)
+    shell_holder.append(shell)
+    with pytest.raises(RuntimeError, match="closed"):
+        shell("x")
+    assert len(procs) == 1
+    assert procs[0].killed
+
+
+def _swallow(shell, command: str, errors: list) -> None:
+    try:
+        shell(command)
+    except RuntimeError as error:
+        errors.append(error)
+
+
+def test_retry_also_handles_value_error():
+    class _ClosedStdin(_Stdin):
+        def write(self, data: bytes) -> None:
+            raise ValueError("I/O operation on closed file")
+
+    made = []
+
+    def spawn(argv):
+        proc = FakeProc(_echo_handler)
+        if not made:
+            proc.stdin = _ClosedStdin(proc)
+        made.append(proc)
+        return proc
+
+    shell = PersistentRootShell("adb", "s", spawn=spawn)
+    assert shell("x") == b"out:x"
+    assert len(made) == 2
+    assert made[0].killed
 
 
 if __name__ == "__main__":

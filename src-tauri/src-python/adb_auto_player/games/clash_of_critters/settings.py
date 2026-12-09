@@ -17,6 +17,13 @@ TapLeadSeconds = Annotated[float, Field(ge=0.0, le=0.5)]
 RejoinCooldownSeconds = Annotated[int, Field(ge=0, le=3600)]
 ScreenTimeoutSeconds = Annotated[int, Field(ge=5, le=120)]
 ScrollSteps = Annotated[int, Field(ge=0, le=30)]
+RoomReadyTimeoutSeconds = Annotated[float, Field(ge=1, le=60)]
+MaxStateAgeSeconds = Annotated[float, Field(ge=2, le=60)]
+HoldSeconds = Annotated[float, Field(ge=0.5, le=5)]
+MaxShotsPerRoom = Annotated[int, Field(ge=1, le=1000)]
+UnitSettleSeconds = Annotated[float, Field(ge=0.5, le=10)]
+BossWaitMaxSeconds = Annotated[float, Field(ge=2, le=30)]
+WaitForLockEnd = Annotated[bool, Field()]
 
 
 class AutoBattleSettings(BaseModel):
@@ -151,6 +158,68 @@ class RallySettings(BaseModel):
     )
 
 
+class ZoboHuntSettings(BaseModel):
+    """Settings for the Săn Bắn Zobo task."""
+
+    room_ready_timeout_seconds: RoomReadyTimeoutSeconds = Field(
+        default=8,
+        title="Room Ready Timeout (seconds)",
+        description=(
+            "After entering a room, how long to wait for the bot to read a "
+            "usable room state from the game before it counts as unreadable. "
+            "Raise it on a slow emulator."
+        ),
+    )
+    max_state_age_seconds: MaxStateAgeSeconds = Field(
+        default=8,
+        title="Max State Age (seconds)",
+        description=(
+            "A room state read longer ago than this is not trusted, and the "
+            "bot waits for a fresh read before it acts."
+        ),
+    )
+    hold_seconds: HoldSeconds = Field(
+        default=1,
+        title="Hold Time (seconds)",
+        description="How long the fire point is held for each burst of shots.",
+    )
+    max_shots_per_room: MaxShotsPerRoom = Field(
+        default=6,
+        title="Số phát bắn tối đa mỗi phòng",
+        description=(
+            "Sau ngần này phát bắn mà boss lớn nhất vẫn còn, bot rời phòng và "
+            "vào phòng mới. Số phát tính từ số đạn trong game nên có thể vượt "
+            "vài phát (mỗi lần quét phòng mất khoảng 2,5 giây)."
+        ),
+    )
+    unit_settle_seconds: UnitSettleSeconds = Field(
+        default=2.0,
+        title="Chờ danh sách quái ổn định (giây)",
+        description=(
+            "Khi vào phòng, danh sách quái được game nạp dần. Bot chỉ kết luận "
+            "'không có boss lớn nhất' sau khi danh sách không đổi trong ngần này "
+            "giây. Thấy boss lớn nhất là bot đánh ngay."
+        ),
+    )
+    boss_wait_max_seconds: BossWaitMaxSeconds = Field(
+        default=10.0,
+        title="Chờ boss tối đa (giây)",
+        description=(
+            "Dù danh sách quái vẫn đổi, sau ngần này giây kể từ lần đọc đầu "
+            "tiên của phòng bot kết luận 'không có boss' và rời phòng."
+        ),
+    )
+    wait_for_lock_end: WaitForLockEnd = Field(
+        default=True,
+        title="Chờ hết buff Khóa Mục Tiêu trước khi vào phòng mới",
+        description=(
+            "Buff Khóa Mục Tiêu còn chạy sẽ tiếp tục bắn sang phòng kế tiếp và "
+            "tiêu đạn ở đấu trường mới. Bật: bot chờ buff kết thúc (tối đa 20 "
+            "giây) rồi mới bấm Bắt Đầu Ngay."
+        ),
+    )
+
+
 class Settings(TomlSettings):
     """Clash of Critters Settings model."""
 
@@ -165,4 +234,7 @@ class Settings(TomlSettings):
     )
     rally: RallySettings = Field(
         default_factory=RallySettings, title="Tự động tham gia Tổng Tấn Công"
+    )
+    zobo_hunt: ZoboHuntSettings = Field(
+        default_factory=ZoboHuntSettings, title="Săn Bắn Zobo"
     )
