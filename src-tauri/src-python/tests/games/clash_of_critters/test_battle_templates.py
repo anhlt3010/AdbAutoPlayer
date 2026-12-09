@@ -12,6 +12,8 @@ from adb_auto_player.games.clash_of_critters.auto_battle import (
     DEFEAT_TITLE,
     FIGHT_BUTTON,
     HUB_BATTLE_BUTTON,
+    MISSING_TATARI_CONFIRM,
+    MISSING_TATARI_TITLE,
     PREP_REPORT_ICON,
     QUICK_DEPLOY_BUTTON,
     RETRY_BUTTON,
@@ -30,6 +32,7 @@ SCREENS = {
     "defeat": "defeat_screen.png",
     "victory": "victory_screen.png",
     "map_after_victory": "map_after_victory.png",
+    "missing_tatari": "missing-tatari-popup.png",
 }
 SHOWN_ON = [
     (HUB_BATTLE_BUTTON, {"camp"}),
@@ -45,6 +48,9 @@ SHOWN_ON = [
     (RETRY_BUTTON, {"defeat"}),
     (VICTORY_TITLE, {"victory"}),
     (CONTINUE_BUTTON, {"victory"}),
+    # Popup after Chiến Đấu with a short field (the tatari count in it changes).
+    (MISSING_TATARI_TITLE, {"missing_tatari"}),
+    (MISSING_TATARI_CONFIRM, {"missing_tatari"}),
 ]
 MATCH = 0.9
 NO_MATCH = 0.6

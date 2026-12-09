@@ -15,6 +15,8 @@ from adb_auto_player.games.clash_of_critters.auto_battle import (
     DEFEAT_TITLE,
     FIGHT_BUTTON,
     HUB_BATTLE_BUTTON,
+    MISSING_TATARI_CONFIRM,
+    MISSING_TATARI_TITLE,
     PINBALL_REWARD_CLOSE,
     PINBALL_REWARD_GEM,
     PINBALL_REWARD_CONFIRM,
@@ -684,6 +686,56 @@ def test_the_unlocked_popup_is_confirmed(bot: MagicMock) -> None:
 def test_the_confirm_button_alone_is_not_tapped(bot: MagicMock) -> None:
     _show(bot, PINBALL_REWARD_CONFIRM)
     bot._auto_battle_step()
+    bot.tap.assert_not_called()
+
+
+def test_the_missing_tatari_templates_exist() -> None:
+    templates = Path(auto_battle.__file__).parent / "templates"
+    assert (templates / MISSING_TATARI_TITLE).is_file()
+    assert (templates / MISSING_TATARI_CONFIRM).is_file()
+
+
+def test_the_missing_tatari_popup_is_confirmed(bot: MagicMock) -> None:
+    _show(bot, MISSING_TATARI_TITLE, MISSING_TATARI_CONFIRM)
+    assert bot._auto_battle_step() is True
+    assert _tapped(bot) == [MISSING_TATARI_CONFIRM]
+
+
+def test_the_missing_tatari_button_alone_is_not_tapped(bot: MagicMock) -> None:
+    _show(bot, MISSING_TATARI_CONFIRM)
+    bot._auto_battle_step()
+    bot.tap.assert_not_called()
+
+
+def test_the_pinball_confirm_is_not_the_missing_tatari_one(bot: MagicMock) -> None:
+    _show(bot, PINBALL_REWARD_CONFIRM)
+    bot._auto_battle_step()
+    bot.tap.assert_not_called()
+
+
+def test_the_missing_tatari_title_without_the_button_taps_nothing(
+    bot: MagicMock,
+) -> None:
+    _show(bot, MISSING_TATARI_TITLE)
+    assert bot._auto_battle_step() is True
+    bot.tap.assert_not_called()
+
+
+def test_the_missing_tatari_popup_is_not_a_stuck_screen(bot: MagicMock) -> None:
+    _show(bot, MISSING_TATARI_TITLE, MISSING_TATARI_CONFIRM)
+    bot._same_screen = QUICK_DEPLOY_BUTTON
+    bot._same_screen_polls = IDLE_LIMIT
+    for _ in range(IDLE_LIMIT):
+        assert bot._auto_battle_step() is True
+    assert bot._same_screen is None
+
+
+def test_a_common_button_comes_before_the_missing_tatari_popup(
+    bot: MagicMock,
+) -> None:
+    _show(bot, MISSING_TATARI_TITLE, MISSING_TATARI_CONFIRM)
+    bot._tap_common_button.return_value = True
+    assert bot._auto_battle_step() is True
     bot.tap.assert_not_called()
 
 

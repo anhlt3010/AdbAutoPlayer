@@ -50,6 +50,11 @@ PINBALL_REWARD_UNLOCKED = "pinball_reward_unlocked.png"
 # The button is only tapped together with the title ("Xác Nhận" shows elsewhere).
 PINBALL_REWARD_UNLOCKED_TITLE = "pinball_reward_unlocked_title.png"
 PINBALL_REWARD_CONFIRM = "pinball_reward_confirm.png"
+# Popup "Bạn có thể triển khai thêm N Tatari. Tiếp tục chứ?" after "Chiến Đấu" with a
+# short field. The title is the line "Tiếp tục chứ?" (the number is on the line above,
+# so it is left out); "Xác Nhận" is only tapped together with it.
+MISSING_TATARI_TITLE = "missing_tatari_title.png"
+MISSING_TATARI_CONFIRM = "missing_tatari_confirm.png"
 # "Báo Cáo Trận Đấu" screen, which can open when "Chiến Đấu" is pressed on the camp or
 # pinball screen. Its yellow "Thử Lại" button is wider than the defeat screen's one,
 # so it has its own template; the X of the bottom bar is not tapped.
@@ -137,7 +142,11 @@ class AutoBattleMixin(DeployMixin):
             sleep(self.settings.auto_battle.startup_wait_seconds)
             return True
 
-        if self._tap_common_button() or self._close_pinball_reward_screen():
+        if (
+            self._tap_common_button()
+            or self._close_pinball_reward_screen()
+            or self._confirm_missing_tatari_popup()
+        ):
             self._idle_since = None
             self._same_screen = None
             return True
@@ -212,6 +221,21 @@ class AutoBattleMixin(DeployMixin):
             return False
         logging.info("Pinball reward upgrade screen shown, closing it.")
         self.tap(close, log=False)
+        return True
+
+    def _confirm_missing_tatari_popup(self) -> bool:
+        """Press "Xác Nhận" on the "you can deploy more tatari" popup.
+
+        Returns:
+            True if the popup was shown and its button was tapped.
+        """
+        if self.find_any_template([MISSING_TATARI_TITLE]) is None:
+            return False
+        confirm = self.find_any_template([MISSING_TATARI_CONFIRM])
+        if confirm is None:
+            return False
+        logging.info("Đội hình thiếu Tatari, xác nhận.")
+        self.tap(confirm, log=False)
         return True
 
     def _is_stuck(self, template: str) -> bool:
