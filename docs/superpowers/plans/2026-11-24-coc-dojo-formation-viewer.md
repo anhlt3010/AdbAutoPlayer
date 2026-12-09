@@ -57,7 +57,9 @@ DOJO_BOX = DOJO_LAYOUT.stage_label_box
 
 
 def test_dojo_prep_screen_reads_its_stage_with_the_dojo_box() -> None:
-    assert read_stage_from_screenshot(_dojo("dojo_prep_cleared.png"), DOJO_BOX) == StageId(4, 2)
+    assert read_stage_from_screenshot(
+        _dojo("dojo_prep_cleared.png"), DOJO_BOX
+    ) == StageId(4, 2)
 
 
 def test_dojo_prep_screen_votes_its_element() -> None:
@@ -70,52 +72,83 @@ def test_screen_without_a_tray_has_no_element() -> None:
 
 
 def test_one_vote_is_not_enough(monkeypatch) -> None:
-    monkeypatch.setattr(formation_view, "classify_element", _votes(["grass", None, None]))
+    monkeypatch.setattr(
+        formation_view, "classify_element", _votes(["grass", None, None])
+    )
     assert read_tray_element(_dojo("dojo_prep_cleared.png")) is None
 
 
 def test_tied_vote_is_unreadable(monkeypatch) -> None:
-    monkeypatch.setattr(formation_view, "classify_element", _votes(["grass", "grass", "fire", "fire"]))
+    monkeypatch.setattr(
+        formation_view, "classify_element", _votes(["grass", "grass", "fire", "fire"])
+    )
     assert read_tray_element(_dojo("dojo_prep_cleared.png")) is None
 
 
 def test_dojo_screen_gives_formations_of_the_detected_element() -> None:
-    response = load_formation_view(None, grab=_dojo_grab("dojo_prep_cleared.png"),
-                                   data_root=REAL_ROOT, mode="dojo")
-    assert (response.status, response.stage, response.element, response.mode) == ("ok", "4-2", "grass", "dojo")
+    response = load_formation_view(
+        None, grab=_dojo_grab("dojo_prep_cleared.png"), data_root=REAL_ROOT, mode="dojo"
+    )
+    assert (response.status, response.stage, response.element, response.mode) == (
+        "ok",
+        "4-2",
+        "grass",
+        "dojo",
+    )
     assert response.formations  # tatari_dojo/grass/4-2.json (shared_with 4-1 - 4-10)
 
 
 def test_dojo_screen_without_element_keeps_the_stage(monkeypatch) -> None:
     monkeypatch.setattr(formation_view, "read_tray_element", lambda *_: None)
-    response = load_formation_view(None, grab=_dojo_grab("dojo_prep_cleared.png"),
-                                   data_root=REAL_ROOT, mode="dojo")
-    assert (response.status, response.stage, response.element) == ("element_unreadable", "4-2", None)
+    response = load_formation_view(
+        None, grab=_dojo_grab("dojo_prep_cleared.png"), data_root=REAL_ROOT, mode="dojo"
+    )
+    assert (response.status, response.stage, response.element) == (
+        "element_unreadable",
+        "4-2",
+        None,
+    )
 
 
 def test_dojo_typed_stage_with_element_skips_the_screenshot() -> None:
-    response = load_formation_view("4-3", grab=_no_grab, data_root=REAL_ROOT, mode="dojo", element="grass")
+    response = load_formation_view(
+        "4-3", grab=_no_grab, data_root=REAL_ROOT, mode="dojo", element="grass"
+    )
     assert (response.status, response.stage, response.element) == ("ok", "4-3", "grass")
 
 
-def test_dojo_typed_stage_without_element_is_unreadable_and_skips_the_screenshot() -> None:
-    response = load_formation_view("4-3", grab=_no_grab, data_root=REAL_ROOT, mode="dojo")
+def test_dojo_typed_stage_without_element_is_unreadable_and_skips_the_screenshot() -> (
+    None
+):
+    response = load_formation_view(
+        "4-3", grab=_no_grab, data_root=REAL_ROOT, mode="dojo"
+    )
     assert (response.status, response.stage) == ("element_unreadable", "4-3")
 
 
 def test_dojo_unknown_element_is_unreadable() -> None:
-    response = load_formation_view("4-3", grab=_no_grab, data_root=REAL_ROOT, mode="dojo", element="wind")
+    response = load_formation_view(
+        "4-3", grab=_no_grab, data_root=REAL_ROOT, mode="dojo", element="wind"
+    )
     assert response.status == "element_unreadable"
 
 
 def test_dojo_screen_without_label_is_stage_unreadable() -> None:
-    response = load_formation_view(None, grab=_grab_of("camp_screen.png"), data_root=REAL_ROOT, mode="dojo")
+    response = load_formation_view(
+        None, grab=_grab_of("camp_screen.png"), data_root=REAL_ROOT, mode="dojo"
+    )
     assert response.status == "stage_unreadable"
 
 
 def test_dojo_typed_stage_without_file_names_the_element() -> None:
-    response = load_formation_view("4-99", grab=_no_grab, data_root=REAL_ROOT, mode="dojo", element="grass")
-    assert (response.status, response.element, response.mode) == ("no_formation", "grass", "dojo")
+    response = load_formation_view(
+        "4-99", grab=_no_grab, data_root=REAL_ROOT, mode="dojo", element="grass"
+    )
+    assert (response.status, response.element, response.mode) == (
+        "no_formation",
+        "grass",
+        "dojo",
+    )
 ```
 
 `_dojo(name)` loads an asset from the specs assets folder (as in `test_badge_dojo_helpers.py`), `_dojo_grab(name)` wraps it in a lambda, `_votes(list)` returns a `classify_element` replacement that yields the list items in call order. Existing battle tests must stay green unchanged.

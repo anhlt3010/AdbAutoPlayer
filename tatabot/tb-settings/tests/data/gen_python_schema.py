@@ -1,4 +1,5 @@
-import json, pathlib
+import json
+import pathlib
 from adb_auto_player.games.clash_of_critters.settings import Settings
 
 out = pathlib.Path(__file__).with_name("coc_schema_python.json")

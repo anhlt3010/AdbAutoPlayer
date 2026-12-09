@@ -57,3 +57,6 @@ vite.config.ts.timestamp-*
 **/data/screenshots/
 /src-tauri/src-python/scratch/
 /scratch/
+
+# Python bytecode
+__pycache__/
