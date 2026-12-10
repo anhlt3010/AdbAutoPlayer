@@ -9,6 +9,7 @@
   import { t } from "#lib/i18n/i18n.ts";
   import FormationGrid from "#lib/components/formation/FormationGrid.svelte";
   import UnrecognizedCards from "#lib/components/formation/UnrecognizedCards.svelte";
+  import RamRegister from "#lib/components/formation/RamRegister.svelte";
   import { stepStage } from "#lib/formation/stage.ts";
   import {
     FORMATION_VIEWER_REFRESH_EVENT,
@@ -29,7 +30,7 @@
   // stage buttons and a typed stage reuse it.
   let element = $state<string | null>(null);
   let elementPickerOpen = $state(false);
-  let tab = $state<"formation" | "cards">("formation");
+  let tab = $state<"formation" | "cards" | "ram">("formation");
   let unrecognizedCount = $state(0);
   // Bumped to make the unrecognized cards tab load its list again.
   let cardsReload = $state(0);
@@ -56,6 +57,12 @@
   const canStepDown = $derived(stepStage(stageInput, -1, maxStage) !== null);
   const canStepUp = $derived(stepStage(stageInput, 1, maxStage) !== null);
   const showElementPicker = $derived(mode === "dojo" && elementPickerOpen);
+
+  $effect(() => {
+    if (mode === "dojo" && tab === "ram") {
+      tab = "formation";
+    }
+  });
 
   const elementLabel = $derived.by(() => {
     const labels: Record<string, string> = {
@@ -363,77 +370,86 @@
         n: String(unrecognizedCount),
       })}</button
     >
+    {#if mode !== "dojo"}
+      <button
+        class="tab"
+        class:active={tab === "ram"}
+        onclick={() => (tab = "ram")}>{$t("Read RAM")}</button
+      >
+    {/if}
   </nav>
 
-  <header class="bar">
-    <div class="stage-box">
+  {#if tab !== "ram"}
+    <header class="bar">
+      <div class="stage-box">
+        <button
+          class="icon-btn"
+          disabled={!canStepDown}
+          onclick={() => step(-1)}
+          aria-label="-">-</button
+        >
+        <input
+          class="stage-input"
+          bind:value={stageInput}
+          oninput={() => (inputDirty = true)}
+          onkeydown={onStageKeydown}
+          placeholder={mode === "dojo" ? "4-2" : "15-50"}
+          aria-label={$t("Stage")}
+        />
+        <button
+          class="icon-btn"
+          disabled={!canStepUp}
+          onclick={() => step(1)}
+          aria-label="+">+</button
+        >
+      </div>
+      {#if mode === "dojo"}
+        <button
+          class="element-badge"
+          onclick={() => (elementPickerOpen = !elementPickerOpen)}
+          title={$t("Element")}
+          aria-label={$t("Element")}
+          >{element ? elementLabel(element) : $t("Element")}</button
+        >
+      {/if}
+      {#if current?.level != null}
+        <span class="level">Lv {current.level}</span>
+      {/if}
+      <div class="spacer"></div>
       <button
         class="icon-btn"
-        disabled={!canStepDown}
-        onclick={() => step(-1)}
-        aria-label="-">-</button
+        disabled={formationIndex <= 0}
+        onclick={() => formationIndex--}
+        title={$t("Previous formation")}
+        aria-label={$t("Previous formation")}>◀</button
       >
-      <input
-        class="stage-input"
-        bind:value={stageInput}
-        oninput={() => (inputDirty = true)}
-        onkeydown={onStageKeydown}
-        placeholder={mode === "dojo" ? "4-2" : "15-50"}
-        aria-label={$t("Stage")}
-      />
       <button
         class="icon-btn"
-        disabled={!canStepUp}
-        onclick={() => step(1)}
-        aria-label="+">+</button
+        disabled={formationIndex >= formations.length - 1}
+        onclick={() => formationIndex++}
+        title={$t("Next formation")}
+        aria-label={$t("Next formation")}>▶</button
       >
-    </div>
-    {#if mode === "dojo"}
-      <button
-        class="element-badge"
-        onclick={() => (elementPickerOpen = !elementPickerOpen)}
-        title={$t("Element")}
-        aria-label={$t("Element")}
-        >{element ? elementLabel(element) : $t("Element")}</button
-      >
-    {/if}
-    {#if current?.level != null}
-      <span class="level">Lv {current.level}</span>
-    {/if}
-    <div class="spacer"></div>
-    <button
-      class="icon-btn"
-      disabled={formationIndex <= 0}
-      onclick={() => formationIndex--}
-      title={$t("Previous formation")}
-      aria-label={$t("Previous formation")}>◀</button
-    >
-    <button
-      class="icon-btn"
-      disabled={formationIndex >= formations.length - 1}
-      onclick={() => formationIndex++}
-      title={$t("Next formation")}
-      aria-label={$t("Next formation")}>▶</button
-    >
-    {#if current}
+      {#if current}
+        <button
+          class="icon-btn"
+          disabled={deploying}
+          onclick={() => void deploy()}
+          title={$t("Quick deploy")}
+          aria-label={$t("Quick deploy")}>⚡</button
+        >
+      {/if}
       <button
         class="icon-btn"
-        disabled={deploying}
-        onclick={() => void deploy()}
-        title={$t("Quick deploy")}
-        aria-label={$t("Quick deploy")}>⚡</button
+        onclick={() => {
+          cardsReload++;
+          void load(null, true);
+        }}
+        title={$t("Refresh (read the screen)")}
+        aria-label={$t("Refresh (read the screen)")}>⟳</button
       >
-    {/if}
-    <button
-      class="icon-btn"
-      onclick={() => {
-        cardsReload++;
-        void load(null, true);
-      }}
-      title={$t("Refresh (read the screen)")}
-      aria-label={$t("Refresh (read the screen)")}>⟳</button
-    >
-  </header>
+    </header>
+  {/if}
 
   {#if showElementPicker && tab === "formation"}
     <div class="elements">
@@ -454,6 +470,11 @@
       reloadToken={cardsReload}
       onCountChange={(count) => (unrecognizedCount = count)}
     />
+  </div>
+
+  <!-- Kept mounted so a read and its register message survive a tab switch. -->
+  <div class="ram-tab" class:hidden={tab !== "ram"}>
+    <RamRegister {profileIndex} />
   </div>
 
   {#if tab === "formation"}

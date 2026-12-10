@@ -161,6 +161,14 @@ quick_deploy_formation: {
 input: QuickDeployBody
 output: QuickDeployResponse
 }
+read_ram_formation: {
+input: ProfileContext
+output: RamFormationResponse
+}
+register_formation: {
+input: RegisterFormationBody
+output: RegisterResponse
+}
 get_unrecognized_cards: {
 input: ProfileContext
 output: WaitingCardsResponse
@@ -298,6 +306,45 @@ status: QuickDeployStatus
 count?: QuickDeployCount
 needed?: QuickDeployNeeded
 message?: QuickDeployMessage
+[k: string]: unknown
+}
+/**
+ * Answer of the RAM read command.
+ */
+export interface RamFormationResponse {
+status: ("ok" | "no_device" | "no_root" | "game_not_running" | "not_on_preparation" | "empty_field" | "unmapped_unit" | "unsupported_stage" | "unsupported" | "error")
+message?: (string | null)
+stage?: (string | null)
+stage_id?: (number | null)
+is_boss?: boolean
+level?: (number | null)
+deploy_limit?: (number | null)
+units?: ViewUnit[]
+sprites?: Sprites
+[k: string]: unknown
+}
+/**
+ * One cell of the formation to register.
+ */
+export interface RegisterUnit {
+row: number
+col: number
+evolution_id: string
+[k: string]: unknown
+}
+export interface RegisterFormationBody {
+profile_index: number
+stage: string
+units: RegisterUnit[]
+level?: (number | null)
+[k: string]: unknown
+}
+/**
+ * Answer of the register command.
+ */
+export interface RegisterResponse {
+status: ("added" | "duplicate" | "no_password" | "wrong_password" | "locked" | "rejected" | "unreachable" | "error")
+message?: (string | null)
 [k: string]: unknown
 }
 export interface TeachCardBody {

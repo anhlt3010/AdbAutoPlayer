@@ -151,6 +151,19 @@ class RallySettings(BaseModel):
     )
 
 
+class FormationServerSettings(BaseModel):
+    """Settings of the formations server (tab "Đọc RAM" of the formation viewer)."""
+
+    password: str = Field(
+        default="",
+        title="Mật khẩu server đội hình",
+        description=(
+            'Mật khẩu dùng cho nút "Đăng ký đội hình" trong cửa sổ Đội hình mẫu. '
+            "Được lưu dạng chữ thường trong cài đặt của profile."
+        ),
+    )
+
+
 class Settings(TomlSettings):
     """Clash of Critters Settings model."""
 
@@ -165,4 +178,7 @@ class Settings(TomlSettings):
     )
     rally: RallySettings = Field(
         default_factory=RallySettings, title="Tự động tham gia Tổng Tấn Công"
+    )
+    formation_server: FormationServerSettings = Field(
+        default_factory=FormationServerSettings, title="Server đội hình"
     )
