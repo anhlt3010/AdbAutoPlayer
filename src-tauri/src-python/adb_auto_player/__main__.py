@@ -73,6 +73,20 @@ from adb_auto_player.games.clash_of_critters.formation_deploy import (
 from adb_auto_player.games.clash_of_critters.formation_deploy import (
     quick_deploy_formation as quick_deploy_formation_impl,
 )
+from adb_auto_player.games.clash_of_critters.formation_ram import (
+    RamFormationResponse,
+)
+from adb_auto_player.games.clash_of_critters.formation_ram import (
+    read_ram_formation as read_ram_formation_impl,
+)
+from adb_auto_player.games.clash_of_critters.formation_register import (
+    RegisterResponse,
+    RegisterUnit,
+    load_server_password,
+)
+from adb_auto_player.games.clash_of_critters.formation_register import (
+    register_formation as register_formation_impl,
+)
 from adb_auto_player.games.clash_of_critters.formation_view import (
     FormationViewResponse,
     ViewMode,
@@ -656,6 +670,54 @@ async def quick_deploy_formation(
         _executor,
         lambda: ctx.run(
             lambda: quick_deploy_formation_impl(body.units, mode=body.mode)
+        ),
+    )
+
+
+@tauri_profile_aware_command
+async def read_ram_formation(
+    app_handle: AppHandle,
+    body: ProfileContext,
+) -> RamFormationResponse:
+    """Clash of Critters: read the stage and the formation of the preparation screen.
+
+    Reads the game's RAM (needs root). Never sends input to the device.
+    """
+    ctx = copy_context()
+    loop = asyncio.get_event_loop()
+    return await loop.run_in_executor(
+        _executor,
+        lambda: ctx.run(read_ram_formation_impl),
+    )
+
+
+class RegisterFormationBody(ProfileContext):
+    stage: str
+    units: list[RegisterUnit]
+    level: int | None = None
+
+
+@tauri_profile_aware_command
+async def register_formation(
+    app_handle: AppHandle,
+    body: RegisterFormationBody,
+) -> RegisterResponse:
+    """Clash of Critters: register a formation on the formations server.
+
+    Sends the formation to the server; the password comes from the profile
+    settings, never from the request.
+    """
+    ctx = copy_context()
+    loop = asyncio.get_event_loop()
+    return await loop.run_in_executor(
+        _executor,
+        lambda: ctx.run(
+            lambda: register_formation_impl(
+                body.stage,
+                body.units,
+                body.level,
+                load_server_password(SettingsLoader.settings_dir()),
+            )
         ),
     )
 

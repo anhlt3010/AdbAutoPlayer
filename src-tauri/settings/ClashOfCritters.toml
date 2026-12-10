@@ -20,3 +20,6 @@ rejoin_cooldown_seconds = 60
 screen_timeout_seconds = 15
 idle_limit_seconds = 300
 max_scroll_steps = 8
+
+[formation_server]
+password = ""

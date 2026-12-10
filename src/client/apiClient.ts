@@ -87,6 +87,31 @@ export async function quickDeployFormation(
 }
 
 /**
+ * Clash of Critters: read the stage and the formation of the preparation screen.
+ *
+ * Reads the game's RAM (needs root). Never sends input to the device.
+ */
+export async function readRamFormation(
+    body: Commands["read_ram_formation"]["input"],
+    options?: InvokeOptions
+): Promise<Commands["read_ram_formation"]["output"]> {
+    return await pyInvoke("read_ram_formation", body, options);
+}
+
+/**
+ * Clash of Critters: register a formation on the formations server.
+ *
+ * Sends the formation to the server; the password comes from the profile
+ * settings, never from the request.
+ */
+export async function registerFormation(
+    body: Commands["register_formation"]["input"],
+    options?: InvokeOptions
+): Promise<Commands["register_formation"]["output"]> {
+    return await pyInvoke("register_formation", body, options);
+}
+
+/**
  * Clash of Critters: the cards the auto battle did not recognize.
  */
 export async function getUnrecognizedCards(
