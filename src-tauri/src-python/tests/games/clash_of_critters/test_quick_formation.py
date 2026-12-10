@@ -97,13 +97,21 @@ class MappingTests(unittest.TestCase):
             with self.assertRaises(UnknownTatari):
                 mapping.tid("fire-99")
 
-    def test_every_element_has_14_species(self):
+    def test_wiki_order_is_not_tid_order_for_rock_1_and_2(self):
+        # Regression: quick deploy put Rockhog (wiki rock-1) where Snoozebo
+        # (rock-2) belonged. Game species: tid 4 Hedgehog, tid 9 Boar.
+        mapping = TatariMap(override_file=Path(tempfile.gettempdir(), "none.json"))
+        self.assertEqual(mapping.tid("rock-1"), 9)  # Mudrump/Rockhog = Boar
+        self.assertEqual(mapping.tid("rock-2"), 4)  # Dozy/Snoozebo = Hedgehog
+        self.assertEqual(mapping.tid("rock-15"), 74)  # Sharpup... = Dachshund
+
+    def test_every_element_has_its_species(self):
         counts = {}
         for key, tid in TatariMap().items().items():
             counts.setdefault(key.split("-")[0], set()).add(tid)
         self.assertEqual(
             {k: len(v) for k, v in counts.items()},
-            {e: 14 for e in ("water", "fire", "grass", "rock", "lightning")},
+            {"water": 14, "fire": 14, "grass": 14, "rock": 15, "lightning": 14},
         )
 
 
