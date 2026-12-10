@@ -28,6 +28,7 @@ _RUNS_PER_CALL = 30  # dd commands joined into one device call
 _PAGES_PER_CALL = (
     32  # pages returned by one device call (40 runs / ~80 pages failed on MuMu)
 )
+_MAX_KNOWN_RUNS = 4096  # (address, size) runs remembered between two scans
 
 
 def _text(out) -> str:
@@ -48,6 +49,8 @@ class DeviceMemory:
         self.pid = 0
         self._maps: list[tuple[int, int, int, str]] = []
         self._pages: dict[int, bytes] = {}
+        self._touched: dict[tuple[int, int], None] = {}
+        self._known_runs: tuple[tuple[int, int], ...] = ()
 
     # -- process -----------------------------------------------------------------
     def _root(self, command: str) -> str:
@@ -146,16 +149,50 @@ class DeviceMemory:
                     if len(part) == _PAGE:
                         self._pages[base + k * _PAGE] = part
 
-    def prefetch(self, ranges: Iterable[tuple[int, int]]) -> None:
-        """Load the pages covering ``(address, size)`` ranges in as few device calls as possible."""
+    def clear_cache(self) -> None:
+        """Forget every cached page, so the next read sees the live memory.
+
+        The ``(address, size)`` runs read or prefetched since the last call move to
+        ``known_runs``.
+        """
+        self._known_runs = tuple(self._touched)
+        self._touched = {}
+        self._pages.clear()
+
+    @property
+    def known_runs(self) -> tuple[tuple[int, int], ...]:
+        """Runs requested between the two last ``clear_cache`` calls."""
+        return self._known_runs
+
+    def _touch(self, addr: int, size: int) -> None:
+        if len(self._touched) < _MAX_KNOWN_RUNS:
+            self._touched[(addr, size)] = None
+
+    def prefetch_known(self, runs: Iterable[tuple[int, int]]) -> None:
+        """Prefetch runs of an earlier scan (they count as touched again)."""
+        runs = list(runs)
+        for addr, size in runs:
+            self._touch(addr, size)
+        self._fetch_pages(self._pages_of(runs))
+
+    @staticmethod
+    def _pages_of(ranges: Iterable[tuple[int, int]]) -> set[int]:
         pages = set()
         for addr, size in ranges:
             for page in range(addr - addr % _PAGE, addr + max(size, 1), _PAGE):
                 pages.add(page)
-        self._fetch_pages(pages)
+        return pages
+
+    def prefetch(self, ranges: Iterable[tuple[int, int]]) -> None:
+        """Load the pages covering ``(address, size)`` ranges in as few device calls as possible."""
+        ranges = list(ranges)
+        for addr, size in ranges:
+            self._touch(addr, size)
+        self._fetch_pages(self._pages_of(ranges))
 
     def read(self, addr: int, size: int) -> bytes:
         """Read ``size`` bytes at ``addr`` (RuntimeError if the memory is unreadable)."""
+        self._touch(addr, size)
         out = bytearray()
         while size > 0:
             page = addr - addr % _PAGE

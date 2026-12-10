@@ -23,3 +23,12 @@ max_scroll_steps = 8
 
 [formation_server]
 password = ""
+
+[zobo_hunt]
+room_ready_timeout_seconds = 8
+max_state_age_seconds = 8
+hold_seconds = 1
+max_shots_per_room = 6
+unit_settle_seconds = 2.0
+boss_wait_max_seconds = 10.0
+wait_for_lock_end = true

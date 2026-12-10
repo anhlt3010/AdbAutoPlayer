@@ -78,7 +78,90 @@ def my_event(self) -> None:
 - `templates/pinball_tab.png` is the crop of the "Pinball" tab (bottom-right of the main screen, icon + label, x 880-1060, y 1745-1900 of 1080x1920). Also required: `camp_tab.png` (crop of the "Camp" tab, x 900-1050, y 1790-1900, on the pinball screen).
 - The whole `templates/` folder is bundled via `src-tauri/tauri.bundle.templates.json`; no per-file registration is needed.
 - `templates/artifact_adventure_icon.png` is the black-cat card on the pinball screen (right side). It is cropped to the ear/eye area (x 930-990, y 725-772) on purpose: the torch count bubble, the number in the middle and the "ends in N days" label are dynamic and must stay out of the crop.
-- `templates/zobo_hunt_icon.png` is the golden-trophy card of the Zobo Hunt event (Săn Bắn Zobo) on the pinball screen, cropped to the Zobo face on the trophy (x 948-1000, y 508-555 of a real 1080x1920 screenshot; a downscaled crop does not match); the coin bubble, the number and the "ends in N days" label are dynamic and excluded. `zobo_hunt_start_button.png` is the "Bắt Đầu Ngay" text (x 430-810, y 1795-1865). `zobo_hunt` opens the event (skipped if the start button is already shown), waits 20s so the user can adjust settings, then presses "Bắt Đầu Ngay". In the arena (`zobo_hunt_arena_close.png`, the bottom "X", x 495-585, y 1805-1890) it loops: press each buff whose label is visible (`zobo_hunt_rage_button.png` "Cuồng Nộ" x 900-1050 y 1460-1502, `zobo_hunt_target_lock_button.png` "Khóa Mục Tiêu" x 898-1050 y 1672-1710; while a buff runs (~20s) its label becomes a countdown, so a visible label means ready), then `hold()` the arena centre for 3s to shoot. Stops when the arena is not seen for 60s. A red speech bubble can cover the Cuồng Nộ label briefly; the next loop retries.
+- `templates/zobo_hunt_icon.png` is the golden-trophy card of the Zobo Hunt event (Săn Bắn Zobo)
+  on the pinball screen, cropped to the Zobo face on the trophy (x 948-1000, y 508-555 of a real
+  1080x1920 screenshot; a downscaled crop does not match); the coin bubble, the number and the
+  "ends in N days" label are dynamic and excluded.
+  `zobo_hunt_start_button.png` is the "Bắt Đầu Ngay" text (x 430-810, y 1795-1865).
+  `zobo_hunt` runs `ZoboHuntMixin._zobo_hunt()` (`zobo_hunt.py`; `ClashOfCritters(BadgeDojoMixin,
+  RallyMixin, ZoboHuntMixin)`; the game supplies `_tap_common_button` and `_open_pinball_screen`).
+  Design and plan: `docs/superpowers/specs/2026-12-05-coc-zobo-hunt-boss-design.md`,
+  `docs/superpowers/plans/2026-12-05-coc-zobo-hunt-boss.md`.
+  The RAM reader (`zobo_room/`: `state`, `decision`, `watcher` use only the standard library,
+  `reader` needs root) is read in a background thread (`RoomWatcher`); it reads the Trap battle
+  room of the game from the Lua heap, read only.
+  The command opens the event (skipped if the start screen or the arena is already shown), then
+  loops: `_choose_zobo_arena()` picks the **Vienzobo arena (arena 8), else the highest arena whose
+  start button shows** (arrows `zobo_hunt_arena_next.png` / `zobo_hunt_arena_prev.png`, title
+  `zobo_hunt_title_vienzobo.png`), presses "Bắt Đầu Ngay" (the first room of a run waits 20 s for
+  the player, later rooms press at once; the first press waits for the watcher's first report),
+  and plays the room.
+  In the room nothing is shot or pressed before the first FIGHT decision: buffs
+  (`zobo_hunt_rage_button.png` "Cuồng Nộ", `zobo_hunt_target_lock_button.png` "Khóa Mục Tiêu"; a
+  visible label means ready) are pressed and the arena centre is held for `zobo_hunt.hold_seconds`
+  only while the top boss of the room (`2000 + min(arena, 8)`) is in the RAM; with no boss the bot
+  **leaves** once the unit list has settled (the game fills `_units` over several seconds, 18 ->
+  42 -> 48: "no top boss" needs the tid set unchanged for `zobo_hunt.unit_settle_seconds`, or
+  `boss_wait_max_seconds` since the first fresh state; a boss in the list is fought at once, "boss
+  gone" while fighting is immediate), and at once on an unreadable, stale or never ready state, by
+  tapping the X (`zobo_hunt_arena_close.png`) up to 5 times, looking for the start button every
+  0.3 s for 2 s after each tap.
+  **Fast scan**: the reader runs through one persistent root shell
+  (`quick_formation/rootshell.py`, `make_shell`, falls back to the per-call shell with one
+  warning; the bot closes it in the `finally`) and prefetches the runs of its previous scan in
+  batched calls (`DeviceMemory.known_runs` / `prefetch_known`), so a warm scan is a fraction of a
+  second instead of ~2 s; `RoomState.completed_at` is the scan end and staleness while fighting is
+  measured from it (`read_at` stays the scan start); one failed read is retried after 0.3 s and
+  only 3 in a row (`RoomWatcher.error_count`) make a room unreadable.
+  Stops: no arena with a start button, the X not leading back to the start screen (error logs), or
+  3 unreadable rooms in a row (error log with the root how-to of quick deploy and the last reader
+  error: a device without shell root cannot use `zobo_hunt`).
+  One log line per room and a summary (`format_zobo_summary`) at the end.
+  **Shot limit**: the reader also reads the bullet balance (`_G.ed.Mvc.AppFacade` ->
+  `instanceMap['lua_core'].model.proxyMap['ed.PlayerAssetModel'].insideModel.insideMap[110008001].amount`,
+  walked once per game pid, a failure is remembered per pid and leaves `RoomState.bullets` None);
+  a shot costs `ARENA_MAGNI[arena - 1]` bullets (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000), the
+  baseline is the balance of the first state read before the first FIGHT, and in FIGHTING (before
+  any buff or hold of a pass) `shots_fired(...) >= zobo_hunt.max_shots_per_room` ends the room
+  with reason `shot limit` (boss still alive, not unreadable): the loop leaves with the X and
+  enters a new room.
+  It is "at least N shots" because a scan takes up to a few seconds and the bot fires 3 to 6 shots
+  per second, so the limit can be overshot by the shots of one scan.
+  No readable balance = limit off, one warning per run (`bullet balance unreadable: shot limit
+  off`); the per-room log line ends with `, shots N` when known; the status CLI ends with
+  `Bullets: <n>` or `Bullets: unreadable`.
+  Settings: `zobo_hunt.room_ready_timeout_seconds` (8), `max_state_age_seconds` (8),
+  `hold_seconds` (1), `max_shots_per_room` (6, 1-1000), `unit_settle_seconds` (2, 0.5-10),
+  `boss_wait_max_seconds` (10, 2-30); new fields appear in a profile only after its settings are
+  reset.
+  Status CLI (read only, no taps): from `games/clash_of_critters/` run `python -m zobo_room status
+  --adb "<adb path>"`.
+  A red speech bubble can cover the Cuồng Nộ label briefly; the next pass retries.
+  **Speed of the first buff** (another player may kill the boss first): each pass reads
+  `watcher.latest()` and decides first; the arena X screenshot runs at most every
+  `_ARENA_CHECK_SECONDS` (1 s) after the pass and never delays a FIGHT pass; a state is fresh when
+  its scan started after the entry OR it holds a room id other than the previous room's
+  (`decide(previous_room_id=...)`, `RoomOutcome.room_id`; none for the first room of a run); the
+  first FIGHT pass of a room taps `_RAGE_POINT` (975, 1481) and `_TARGET_LOCK_POINT` (974, 1691)
+  at once with no screenshot (the centres of the label templates on `data/zobo-5.png`, pinned by a
+  test) and then holds, later passes use the template-checked press; the room log line ends with
+  `, buffs S.Ss after the boss was read` (`RoomOutcome.buff_delay`, first tap minus
+  `finished_at()` of the state that triggered FIGHT).
+  **Incremental read and lock buff**: the reader keeps a per-pid cache `uid -> (table address,
+  tid)` of `_units` and reads head and node array only for new or moved uids (a scan in a room
+  used to decode 30-50 new tables); `RoomState.lock_shooting` is the controller's
+  `_isLockShooting` and `lock_target_tid` the tid of the unit that `_players[<own
+  uid>]._lockTargetID` aims at.
+  The own uid is `ed.PlayerModel._uid` in the same `proxyMap` as the bullet balance
+  (`resolve_self_uid`, once per pid; a failure leaves `lock_target_tid` None and the bot as
+  before).
+  While fighting with the top boss in the room, `lock_shooting` True and a target tid other than
+  the top boss end the room with reason `lock left the top boss` (a None or 0 target never does).
+  The lock buff keeps firing in the next room, so with `zobo_hunt.wait_for_lock_end` (default on)
+  `_enter_zobo_room` waits (poll 0.3 s, at most `_LOCK_DRAIN_MAX_SECONDS` = 20 s, state not older
+  than `max_state_age_seconds`, unknown never waits) until it ended before pressing "Bắt Đầu
+  Ngay", and the blind first FIGHT pass skips the lock point when `lock_shooting` is already True.
+  The status CLI ends with `Lock: shooting|idle|unknown, target tid N|none`.
 - `templates/fishing_contest_icon.png` is the fish card of the Fishing Contest event (Cuộc Thi Câu Cá) on the pinball screen, cropped to the fish head and eye (x 910-968, y 720-772 of a real 1080x1920 screenshot); the rod count bubble, the number and the "ends in N days" label are dynamic and excluded. `fishing_contest_title.png` is the "Cuộc Thi Câu Cá" title (x 285-800, y 30-105): if it is shown the pinball step is skipped. The round fishing button (centre (540, 1580)) changes its rod picture, rod count and "x1" badge, so `fishing_button_state()` reads its state from the mean HSV colour of the left edge of the circle (x 415-435, y 1560-1600): green = cast (tap), grey = waiting, purple = bite (tap to reel in; it stays purple for a few polls, every tap is fine), anything else = a popup dims it. Popups are searched only while the state is unknown: the "Phần Thưởng!" screen after a catch (`fishing_reward_claim_button.png`, "Nhận Ngay" text only, x 385-700, y 1656-1731; `artifact_adventure_claim_button.png` of the "Bàn Tay Vàng" popup sits lower and matches it only at ~0.63), the reward popup (`artifact_adventure_claim_button.png` "Nhận Ngay") and the catch result screen (`fishing_contest_result.png`, the "người chơi trên" text, x 495-915, y 1322-1378; without "máy" because "Đánh bại 100,00%" on a new server record wraps "máy chủ!" to the next line; the "Kỷ lục cá nhân/máy chủ mới!" banner screens are this same screen), which stays until a tap on the dimmed top area (540, 250); a tap on the fish does not close it. Stops when green stays 10s after a cast (out of rods) or no known state for 60s. Tension bar (after some bites, while the button is purple): a red bobber runs back and forth on its own (~300 px/s, x ~380-800) over a bar (band x 270-850, y 1230-1340) with a yellow zone; tap the button while the bobber is in the zone. Each hit shrinks and moves the zone, so several hits are needed. `read_tension_bar()` returns the bobber x and the yellow extent; the "Ngay! Kéo cần đi!" bite timer bar is yellow too but has no bobber, so it reads as None. `_play_tension_bar()` reads the zone only while the bobber is more than 40 px outside of it (the bobber hides the yellow under it), forgets it after every tap so the shrunk zone is read again, and times every tap to land on the zone centre. The bobber moves on a triangle wave (x 308-806, ~352 px/s, half period ~1.41 s, measured on MuMu; the old values 380-800 and 300 px/s were wrong). The H264 stream is bursty (stalls of ~0.5 s, then catch-up; frames up to ~0.2-0.4 s stale), so a speed measured from frame arrival times is useless (it read 0 to 1800 px/s). `HeadingTracker` gives the direction from runs of steady frames (it restarts at every jump >30 px and at every turn, and gives the direction back to the whole run, also the first, freshest, frame after a jump); `BobberClock` learns the phase of the wave in wall-clock time as a lower envelope over the frames (a fresher frame moves it earlier, it creeps later by 0.02 s per s, a frame >0.5 s off is ignored); `plan_tap()` waits until the model puts the bobber on the zone centre `fishing_contest.tap_lead_seconds` later (default 0.2 s = delay of the freshest frame + delay of the tap, a guess: it can only be measured by real taps, so every tap logs the bobber, the zone, the lead and where the model puts the bobber when the tap lands; each missed tap costs the player game time, so tune it with 2-3 casts at most). After a tap the zone is not read for lead + 0.3 s (the shrunk zone shows only after the tap landed and a possibly stale frame came in), so a held frame cannot tap twice. The first ~0.5 s of a bar may be off until a fresh frame arrives. When a bar ends `_play_tension_bar` logs `Tension bar stats:` (`TensionBarStats`: seconds, taps, stream frames and fps or "screenshots (no stream)", loop passes, longest gap between passes, oldest frame age): use it to tell whether missed taps come from too few or stale frames (e.g. two profiles streaming at once). The setting field appears in an existing profile only after its settings are reset or edited, and a patch zip carries only the Python part. It needs fresh frames many times a second, so `fishing_contest` runs with device streaming (~25-30 fps); with streaming disabled in the ADB settings it falls back to screencap (~2 fps) and will mostly miss.
 - Artifact Adventure templates: `artifact_adventure_start_button.png` (text of "Bắt Đầu Phiêu Lưu!"; the "1x" badge above is dynamic), `artifact_adventure_advance_button.png` ("Tiến Lên" text only; the torch icon changes with the torch type and the torch count below is dynamic, so both are excluded), `artifact_adventure_tap_to_continue.png` ("Chạm điểm bất kì để tiếp tục"). `artifact_adventure` loops over these three screens (plus the fight/retreat, reward and claim screens below); if none is seen for 60s it stops.
 - Claim popup (`artifact_adventure_claim_button.png`, "Nhận Ngay" text only, x 385-700, y 1735-1810): the "Bàn Tay Vàng" popup can appear mid-adventure; the loop taps the button to continue.
@@ -90,7 +173,7 @@ def my_event(self) -> None:
 
 When the user asks for a zip of this game to copy into their installed AdbAutoPlayer (`%LOCALAPPDATA%\AdbAutoPlayer`), build it with the layout below so the user can extract it straight over the install root.
 
-- Python code goes to `Lib/site-packages/adb_auto_player/games/clash_of_critters/`: every `.py` file of the folder (`__init__.py`, `main.py`, `settings.py`, `auto_battle.py`, `deploy.py`, `battle_layout.py`, `card_recognition.py`, `deployment_plan.py`, `formation.py`, `formation_view.py`, `formation_deploy.py`, `card_teaching.py`, `tatari_db.py`, `tatari_api.py`, `badge_dojo.py`, `rally.py`).
+- Python code goes to `Lib/site-packages/adb_auto_player/games/clash_of_critters/`: every `.py` file of the folder (`__init__.py`, `main.py`, `settings.py`, `auto_battle.py`, `deploy.py`, `battle_layout.py`, `card_recognition.py`, `deployment_plan.py`, `formation.py`, `formation_view.py`, `formation_deploy.py`, `card_teaching.py`, `tatari_db.py`, `tatari_api.py`, `badge_dojo.py`, `rally.py`, `zobo_hunt.py`) and the package `zobo_room/` (every `.py` file: `__init__.py`, `__main__.py`, `state.py`, `decision.py`, `watcher.py`, `reader.py`; never its `README.md`) and `quick_formation/rootshell.py` (the whole `quick_formation/` package is also needed).
 - Template images go to `games/clash_of_critters/templates/` (the install root, where Tauri bundles resources, per `src-tauri/tauri.bundle.templates.json`). This is the folder the app reads templates from.
 - Never include `__pycache__/`, `README.md`, `CLAUDE.md` or tests.
 - Default settings (`src-tauri/settings/ClashOfCritters.toml`) are compiled into the app and are not in the install folder; mention to the user that a new setting field only appears after the profile settings are reset or edited, and do not add the toml to the zip unless asked.

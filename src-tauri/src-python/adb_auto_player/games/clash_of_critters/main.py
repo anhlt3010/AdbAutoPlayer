@@ -11,6 +11,7 @@ from adb_auto_player.decorators import register_command, register_game
 from adb_auto_player.games.clash_of_critters.badge_dojo import BadgeDojoMixin
 from adb_auto_player.games.clash_of_critters.rally import RallyMixin
 from adb_auto_player.games.clash_of_critters.settings import Settings
+from adb_auto_player.games.clash_of_critters.zobo_hunt import ZoboHuntMixin
 from adb_auto_player.models.decorators import GameGUIMetadata, GUIMetadata
 from adb_auto_player.models.device import Resolution
 from adb_auto_player.models.geometry import Point
@@ -23,9 +24,6 @@ CAMP_TAB = "camp_tab.png"
 # Cat card on the pinball screen. Cropped to the ear/eye area only: the torch count,
 # the number in the middle and the "ends in N days" label all change.
 ARTIFACT_ADVENTURE_ICON = "artifact_adventure_icon.png"
-# Trophy card of the Zobo Hunt event on the pinball screen. Cropped to the Zobo face on
-# the trophy only: the coin bubble, the number and the "ends in N days" label change.
-ZOBO_HUNT_ICON = "zobo_hunt_icon.png"
 # Fish card of the Fishing Contest event on the pinball screen. Cropped to the fish
 # head and eye only: the rod count bubble, the number and the "ends in N days" label
 # change.
@@ -54,21 +52,6 @@ _GREY_MAX_SATURATION = 40
 _MIN_SATURATION, _MIN_VALUE = 100, 100
 _GREEN_HUE = range(35, 71)  # OpenCV hue, 0-179
 _PURPLE_HUE = range(125, 156)
-# Text of the "Bắt Đầu Ngay" button on the Zobo Hunt screen.
-ZOBO_HUNT_START_BUTTON = "zobo_hunt_start_button.png"
-# "X" close button at the bottom of the arena; shown for the whole hunt.
-ZOBO_HUNT_ARENA_CLOSE = "zobo_hunt_arena_close.png"
-# Buff labels. While a buff runs its label is replaced by a countdown, so a visible
-# label means the buff is ready to be pressed again.
-ZOBO_HUNT_RAGE_BUTTON = "zobo_hunt_rage_button.png"  # "Cuồng Nộ"
-ZOBO_HUNT_TARGET_LOCK_BUTTON = "zobo_hunt_target_lock_button.png"  # "Khóa Mục Tiêu"
-_ZOBO_HUNT_BUFF_LOG = {
-    ZOBO_HUNT_RAGE_BUTTON: "Activating Cuồng Nộ.",
-    ZOBO_HUNT_TARGET_LOCK_BUTTON: "Activating Khóa Mục Tiêu.",
-}
-# Holding the arena keeps shooting; buffs are re-checked after every hold.
-_ZOBO_HUNT_HOLD_POINT = Point(540, 950)
-_ZOBO_HUNT_HOLD_SECONDS = 3
 # "Tiến Lên" text of the button on the stage screen. The torch icon (changes with the
 # torch type) above it and the torch count below it are dynamic and excluded.
 ARTIFACT_ADVENTURE_ADVANCE_BUTTON = "artifact_adventure_advance_button.png"
@@ -438,7 +421,7 @@ def fishing_button_state(screenshot: np.ndarray) -> str | None:
     settings_file="ClashOfCritters.toml",
     gui_metadata=GameGUIMetadata(settings_class=Settings),
 )
-class ClashOfCritters(BadgeDojoMixin, RallyMixin):
+class ClashOfCritters(BadgeDojoMixin, RallyMixin, ZoboHuntMixin):
     def __init__(self) -> None:
         """Initialize ClashOfCritters."""
         super().__init__()
@@ -494,18 +477,15 @@ class ClashOfCritters(BadgeDojoMixin, RallyMixin):
             label="Săn Bắn Zobo",
             category="Events",
             tooltip=(
-                "Zobo Hunt event: start a hunt, keep Cuồng Nộ and Khóa Mục Tiêu "
-                "on and hold the screen to shoot."
+                "Zobo Hunt event: start a room and fight only when the top boss "
+                "is in it (read from the game memory, needs root): keep Cuồng Nộ "
+                "and Khóa Mục Tiêu on and hold the screen to shoot; leave the room "
+                "otherwise."
             ),
         )
     )
     def zobo_hunt(self) -> None:
-        self.open_eyes(device_streaming=False)
-        if self.find_any_template([ZOBO_HUNT_ARENA_CLOSE]) is None:
-            self._start_zobo_hunt()
-        else:
-            logging.info("Already in the Zobo Hunt arena.")
-        self._run_zobo_hunt()
+        self._zobo_hunt()
 
     @register_command(
         gui=GUIMetadata(
@@ -700,62 +680,6 @@ class ClashOfCritters(BadgeDojoMixin, RallyMixin):
             logging.info("Fish caught, pressing Nhận Ngay.")
             self.tap(result, log=False)
         return True
-
-    def _start_zobo_hunt(self) -> None:
-        """Open the Zobo Hunt event, wait for the user, then press Bắt Đầu Ngay.
-
-        Raises:
-            GameTimeoutError: The icon or the event screen was not found in time.
-        """
-        if self.find_any_template([ZOBO_HUNT_START_BUTTON]) is None:
-            self._open_pinball_screen()
-            icon = self.wait_for_template(
-                ZOBO_HUNT_ICON,
-                timeout=_EVENT_ICON_TIMEOUT_SECONDS,
-                timeout_message="Zobo Hunt icon not found on Pinball screen.",
-            )
-            logging.info("Opening Zobo Hunt.")
-            self.tap(icon, log=False)
-        else:
-            logging.info("Already on Zobo Hunt screen.")
-        start = self.wait_for_template(
-            ZOBO_HUNT_START_BUTTON,
-            timeout=_EVENT_ICON_TIMEOUT_SECONDS,
-            timeout_message="Zobo Hunt screen did not open.",
-        )
-        logging.info(
-            f"Chờ {_START_SCREEN_WAIT_SECONDS}s để người dùng thay đổi setting phù hợp"
-        )
-        sleep(_START_SCREEN_WAIT_SECONDS)
-        logging.info("Starting Zobo Hunt.")
-        self.tap(start, log=False)
-
-    def _run_zobo_hunt(self) -> None:
-        """Keep both buffs on and hold the arena to shoot until it closes.
-
-        Stops when the arena was not seen for a while (hunt over). Common buttons
-        ("OK", "Mở Tất Cả", ...) are pressed when they show up.
-        """
-        idle_since = monotonic()
-        while monotonic() - idle_since < _ADVENTURE_IDLE_LIMIT_SECONDS:
-            if self._tap_common_button():
-                idle_since = monotonic()
-                continue
-            if self.find_any_template([ZOBO_HUNT_ARENA_CLOSE]) is None:
-                sleep(_ADVENTURE_POLL_SECONDS)
-                continue
-
-            idle_since = monotonic()
-            for buff, message in _ZOBO_HUNT_BUFF_LOG.items():
-                result = self.find_any_template([buff])
-                if result is not None:
-                    logging.info(message)
-                    self.tap(result, log=False)
-            self.hold(
-                _ZOBO_HUNT_HOLD_POINT, duration=_ZOBO_HUNT_HOLD_SECONDS, log=False
-            )
-
-        logging.info("Zobo Hunt arena not seen anymore, stopping.")
 
     def _artifact_adventure(self, max_advances: int | None) -> None:
         """Open the Artifact Adventure event and play it.
