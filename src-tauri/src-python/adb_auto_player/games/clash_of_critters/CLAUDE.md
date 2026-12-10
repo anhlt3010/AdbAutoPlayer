@@ -7,7 +7,7 @@ Game module for Clash of Critters (`com.farlightgames.pgame.gp.vn`, base resolut
 | Category | Commands |
 | --- | --- |
 | Battle | `auto_battle` (Tự Động Chiến Đấu) |
-| Events | `artifact_adventure` (Phiêu Lưu Cổ Vật), `artifact_adventure_limited` (Phiêu Lưu Cổ Vật Giới Hạn), `zobo_hunt` (Săn Bắn Zobo), `fishing_contest` (Cuộc Thi Câu Cá), `auto_rally` (Tự Động Tổng Tấn Công) |
+| Events | `artifact_adventure` (Phiêu Lưu Cổ Vật), `artifact_adventure_limited` (Phiêu Lưu Cổ Vật Giới Hạn), `zobo_hunt` (Săn Bắn Zobo), `fishing_contest` (Cuộc Thi Câu Cá), `auto_rally` (Tự Động Tổng Tấn Công), `treasure_hunt` (Truy Tìm Kho Báu, only opens the event screen so far; icon `treasure_hunt_icon.png` (x 918-1040, y 548-612 of the pinball screen, badge and countdown excluded), title `treasure_hunt_title.png` (x 300-780, y 38-98): if the title is shown the pinball step is skipped, and after the tap the title confirms the screen opened). Then it waits up to 300 s for the user to pick a teammate; the dig screen is recognised only when both `treasure_dig_pickaxe.png` (big pickaxe of the top bar, x 160-300, y 100-240) and `treasure_dig_level_label.png` (the word "Màn", x 314-390, y 105-148; the level number after it changes and is excluded) are seen. On the other screens they score at most 0.52, so the check does not fire elsewhere) |
 | Chế Độ | `badge_dojo` (Võ Đường Huy Hiệu) |
 
 ## Auto Battle (Battle category)

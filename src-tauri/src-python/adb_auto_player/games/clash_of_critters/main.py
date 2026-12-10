@@ -8,6 +8,7 @@ from time import monotonic, sleep
 import cv2
 import numpy as np
 from adb_auto_player.decorators import register_command, register_game
+from adb_auto_player.exceptions import GameTimeoutError
 from adb_auto_player.games.clash_of_critters.badge_dojo import BadgeDojoMixin
 from adb_auto_player.games.clash_of_critters.rally import RallyMixin
 from adb_auto_player.games.clash_of_critters.settings import Settings
@@ -28,6 +29,22 @@ ARTIFACT_ADVENTURE_ICON = "artifact_adventure_icon.png"
 # head and eye only: the rod count bubble, the number and the "ends in N days" label
 # change.
 FISHING_CONTEST_ICON = "fishing_contest_icon.png"
+# Treasure bag card of the Treasure Hunt event ("Truy Tìm Kho Báu") on the pinball
+# screen. Cropped to the gold and the red bag only: the badge with the number and the
+# countdown below the picture change.
+TREASURE_HUNT_ICON = "treasure_hunt_icon.png"
+# "Truy Tìm Kho Báu" title of the event screen (x 300-780, y 38-98); the countdown
+# below it changes.
+TREASURE_HUNT_TITLE = "treasure_hunt_title.png"
+# Dig screen shown after the teammate was picked. Both templates sit in the top bar:
+# the big pickaxe (x 160-300, y 100-240) and the word "Màn" (x 314-390, y 105-148);
+# the level number after it changes, so it is not part of the templates. The dig
+# screen is recognised only when both are seen.
+TREASURE_DIG_PICKAXE = "treasure_dig_pickaxe.png"
+TREASURE_DIG_LEVEL_LABEL = "treasure_dig_level_label.png"
+# The user picks the teammate by hand; wait this long for the dig screen.
+_TREASURE_TEAMMATE_WAIT_SECONDS = 300
+_TREASURE_POLL_SECONDS = 1
 # "Cuộc Thi Câu Cá" title of the event screen.
 FISHING_CONTEST_TITLE = "fishing_contest_title.png"
 # "người chơi trên" text of the catch result screen ("Đánh bại N% người chơi trên
@@ -517,6 +534,65 @@ class ClashOfCritters(BadgeDojoMixin, RallyMixin, ZoboHuntMixin):
         else:
             logging.info("Already on Fishing Contest screen.")
         self._run_fishing_contest()
+
+    @register_command(
+        gui=GUIMetadata(
+            label="Truy Tìm Kho Báu",
+            category="Events",
+            tooltip=(
+                "Treasure Hunt event: opens the event screen from the pinball "
+                "screen (further steps not implemented yet)."
+            ),
+        )
+    )
+    def treasure_hunt(self) -> None:
+        self.open_eyes(device_streaming=False)
+        if self._on_treasure_dig_screen():
+            logging.info("Already on the Truy Tìm Kho Báu dig screen.")
+            return
+        if self.find_any_template([TREASURE_HUNT_TITLE]) is None:
+            self._open_pinball_screen()
+            icon = self.wait_for_template(
+                TREASURE_HUNT_ICON,
+                timeout=_EVENT_ICON_TIMEOUT_SECONDS,
+                timeout_message="Treasure Hunt icon not found on Pinball screen.",
+            )
+            logging.info("Opening Truy Tìm Kho Báu.")
+            self.tap(icon, log=False)
+            self.wait_for_template(
+                TREASURE_HUNT_TITLE,
+                timeout=_EVENT_ICON_TIMEOUT_SECONDS,
+                timeout_message="Treasure Hunt screen did not open.",
+            )
+        else:
+            logging.info("Already on Truy Tìm Kho Báu screen.")
+        self._wait_for_treasure_dig_screen()
+
+    def _on_treasure_dig_screen(self) -> bool:
+        """Tell whether the dig screen is shown (pickaxe and "Màn" label both seen)."""
+        return (
+            self.find_any_template([TREASURE_DIG_PICKAXE]) is not None
+            and self.find_any_template([TREASURE_DIG_LEVEL_LABEL]) is not None
+        )
+
+    def _wait_for_treasure_dig_screen(self) -> None:
+        """Wait for the user to pick a teammate, which opens the dig screen.
+
+        Raises:
+            GameTimeoutError: The dig screen did not show up in time.
+        """
+        logging.info(
+            "Chọn đồng đội để đào cùng "
+            f"(chờ tối đa {_TREASURE_TEAMMATE_WAIT_SECONDS}s)."
+        )
+        start = monotonic()
+        while not self._on_treasure_dig_screen():
+            if monotonic() - start > _TREASURE_TEAMMATE_WAIT_SECONDS:
+                raise GameTimeoutError(
+                    "Treasure Hunt dig screen not shown, no teammate picked?"
+                )
+            sleep(_TREASURE_POLL_SECONDS)
+        logging.info("Dig screen shown.")
 
     @register_command(
         gui=GUIMetadata(
