@@ -1,0 +1,613 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Tata formations API",
+    "version": "1.0.0",
+    "description": "API đội hình Clash of Critters cho bot/script. Mọi route /api/* trừ GET /api/health cần header `Authorization: Bearer lta-coc-...` (API key của user, lấy ở trang Profile của web). Role: user < editor < admin; user bị `blocked` nhận 403 ở mọi route. Bàn 5x5: row 1 = hàng đầu (phía địch), col 1 = cột trái. Các GET dữ liệu công khai trả ETag: gửi lại `If-None-Match` để nhận 304. Không gồm các route chỉ dành cho web (/api/auth/google, /api/auth/user-logout, /api/auth/config). Chi tiết đầy đủ: ENDPOINT.md."
+  },
+  "servers": [
+    {
+      "url": "{base}",
+      "variables": { "base": { "default": "http://localhost:8000", "description": "Production: https://<domain>" } }
+    }
+  ],
+  "security": [{ "apiKey": [] }],
+  "tags": [
+    { "name": "read", "description": "Đọc dữ liệu (mọi role)" },
+    { "name": "write", "description": "Thêm đội hình (role user trở lên)" },
+    { "name": "profile", "description": "Hồ sơ và API key của chính mình" },
+    { "name": "queue", "description": "Mapper: map đội hình từ ảnh (role editor trở lên)" },
+    { "name": "admin-users", "description": "Quản lý user (role admin)" },
+    { "name": "admin-formations", "description": "Quản lý đội hình (role admin)" },
+    { "name": "admin-import", "description": "Script crawl/import (role admin)" }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Server sống và truy cập được PostgreSQL",
+        "security": [],
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "type": "object", "properties": { "ok": { "type": "boolean" } } } } } },
+          "503": { "description": "Không kết nối được DB", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/api/stages": {
+      "get": {
+        "tags": ["read"],
+        "summary": "Danh sách stage story có dữ liệu",
+        "responses": {
+          "200": { "description": "Ví dụ [\"1-1\", \"5-7\"]", "headers": { "ETag": { "$ref": "#/components/headers/ETag" } }, "content": { "application/json": { "schema": { "type": "array", "items": { "type": "string" } } } } },
+          "304": { "$ref": "#/components/responses/NotModified" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        },
+        "parameters": [{ "$ref": "#/components/parameters/IfNoneMatch" }]
+      }
+    },
+    "/api/stages/{stage}": {
+      "get": {
+        "tags": ["read"],
+        "summary": "Các đội hình của một stage (endpoint chính cho bot)",
+        "description": "`formations` có thứ tự: bot thử lần lượt, đội trước thua thì thử đội kế.",
+        "parameters": [{ "$ref": "#/components/parameters/Stage" }, { "$ref": "#/components/parameters/IfNoneMatch" }],
+        "responses": {
+          "200": { "description": "OK", "headers": { "ETag": { "$ref": "#/components/headers/ETag" } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StageData" } } } },
+          "304": { "$ref": "#/components/responses/NotModified" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/dojo": {
+      "get": {
+        "tags": ["read"],
+        "summary": "Dojo có dữ liệu theo hệ",
+        "parameters": [{ "$ref": "#/components/parameters/IfNoneMatch" }],
+        "responses": {
+          "200": { "description": "Ví dụ {\"water\": [\"2-1\"], \"fire\": [\"1-1\"]}", "headers": { "ETag": { "$ref": "#/components/headers/ETag" } }, "content": { "application/json": { "schema": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } } } } } },
+          "304": { "$ref": "#/components/responses/NotModified" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/dojo/{element}/{stage}": {
+      "get": {
+        "tags": ["read"],
+        "summary": "Các đội hình của một stage dojo",
+        "parameters": [{ "$ref": "#/components/parameters/Element" }, { "$ref": "#/components/parameters/Stage" }, { "$ref": "#/components/parameters/IfNoneMatch" }],
+        "responses": {
+          "200": { "description": "OK", "headers": { "ETag": { "$ref": "#/components/headers/ETag" } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DojoData" } } } },
+          "304": { "$ref": "#/components/responses/NotModified" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/tatari": {
+      "get": {
+        "tags": ["read"],
+        "summary": "Toàn bộ tatari_db.json (tatari, tiến hóa, glitter, đường dẫn ảnh images/<file>.png)",
+        "parameters": [{ "$ref": "#/components/parameters/IfNoneMatch" }],
+        "responses": {
+          "200": { "description": "tatari_db.json", "headers": { "ETag": { "$ref": "#/components/headers/ETag" } }, "content": { "application/json": { "schema": { "type": "object", "additionalProperties": true } } } },
+          "304": { "$ref": "#/components/responses/NotModified" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/images/{file}": {
+      "get": {
+        "tags": ["read"],
+        "summary": "Ảnh tatari 100px (công khai, không cần key)",
+        "security": [],
+        "parameters": [{ "name": "file", "in": "path", "required": true, "schema": { "type": "string", "example": "water-1-2.png" } }],
+        "responses": {
+          "200": { "description": "PNG", "content": { "image/png": { "schema": { "type": "string", "format": "binary" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/me": {
+      "get": {
+        "tags": ["profile"],
+        "summary": "User của API key đang dùng (không chứa key)",
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "type": "object", "properties": { "user": { "$ref": "#/components/schemas/UserPublic" } } } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/profile": {
+      "get": {
+        "tags": ["profile"],
+        "summary": "Hồ sơ của mình, kèm API key",
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "allOf": [{ "$ref": "#/components/schemas/UserPublic" }, { "type": "object", "properties": { "api_key": { "type": "string" } } }] } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/profile/regenerate-key": {
+      "post": {
+        "tags": ["profile"],
+        "summary": "Tạo API key mới cho chính mình; key cũ mất hiệu lực ngay",
+        "responses": {
+          "200": { "$ref": "#/components/responses/NewKey" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/stages/{stage}/formations": {
+      "post": {
+        "tags": ["write"],
+        "summary": "Thêm đội vào stage story (cuối danh sách, source = manual)",
+        "description": "Đội trùng hoàn toàn (cùng tập row, col, evolution_id) bị bỏ qua (`duplicate`). Nếu một stage trong `stages` sai thì không stage nào được ghi.",
+        "parameters": [{ "$ref": "#/components/parameters/Stage" }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object",
+            "required": ["units"],
+            "properties": {
+              "level": { "type": "integer", "nullable": true },
+              "units": { "type": "array", "minItems": 1, "items": { "$ref": "#/components/schemas/UnitIn" } },
+              "stages": { "type": "array", "items": { "type": "string" }, "description": "Các stage khác cùng nhận đội này (cộng thêm stage trên URL)" }
+            }
+          } } }
+        },
+        "responses": {
+          "200": { "description": "Kết quả theo stage", "content": { "application/json": { "schema": { "type": "object", "properties": { "results": { "type": "object", "additionalProperties": { "type": "string", "enum": ["added", "duplicate"] } } } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/Invalid" }
+        }
+      }
+    },
+    "/api/dojo/{element}/{stage}/formations": {
+      "post": {
+        "tags": ["write"],
+        "summary": "Thêm đội vào dojo (source = manual)",
+        "parameters": [{ "$ref": "#/components/parameters/Element" }, { "$ref": "#/components/parameters/Stage" }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object",
+            "required": ["units"],
+            "properties": {
+              "level": { "type": "integer", "nullable": true },
+              "units": { "type": "array", "minItems": 1, "items": { "$ref": "#/components/schemas/UnitIn" } }
+            }
+          } } }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "type": "object", "properties": { "result": { "type": "string", "enum": ["added", "duplicate"] } } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/Invalid" }
+        }
+      }
+    },
+    "/api/queue": {
+      "get": {
+        "tags": ["queue"],
+        "summary": "Team chỉ có ảnh cần map, kèm trạng thái (role editor trở lên)",
+        "parameters": [{ "name": "chapter", "in": "query", "required": false, "description": "Số chapter hoặc `none`", "schema": { "type": "string" } }],
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/QueueEntry" } } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/queue/chapters": {
+      "get": {
+        "tags": ["queue"],
+        "summary": "Số lượng queue theo chapter (role editor trở lên)",
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "type": "array", "items": { "type": "object", "properties": {
+            "chapter": { "type": "string" }, "total": { "type": "integer" }, "pending": { "type": "integer" },
+            "review": { "type": "integer" }, "done": { "type": "integer" }, "skipped": { "type": "integer" }
+          } } } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/queue/{team_id}": {
+      "post": {
+        "tags": ["queue"],
+        "summary": "Map một team ảnh (role editor trở lên)",
+        "description": "`done`: ghi đội vào từng stage trong `stages` với source `tatadex-image` và đánh dấu đã map (một transaction). `review`: lưu nháp, không ghi đội hình. `skipped`: chỉ đánh dấu bỏ qua.",
+        "parameters": [{ "name": "team_id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object",
+            "required": ["status"],
+            "properties": {
+              "status": { "type": "string", "enum": ["done", "review", "skipped"] },
+              "stages": { "type": "array", "items": { "type": "string" } },
+              "level": { "type": "integer", "nullable": true },
+              "units": { "type": "array", "items": { "$ref": "#/components/schemas/UnitIn" } },
+              "note": { "type": "string", "maxLength": 500, "description": "Chỉ cho status review" },
+              "uncertain": { "type": "array", "items": { "type": "string", "example": "r3c5" }, "description": "Chỉ cho status review" }
+            }
+          } } }
+        },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "type": "object", "properties": {
+            "team_id": { "type": "string" }, "status": { "type": "string" },
+            "results": { "type": "object", "additionalProperties": { "type": "string", "enum": ["added", "duplicate"] } }
+          } } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/Invalid" }
+        }
+      }
+    },
+    "/api/admin/users": {
+      "get": {
+        "tags": ["admin-users"],
+        "summary": "Danh sách user (50/trang, sắp theo id)",
+        "parameters": [{ "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1, "default": 1 } }],
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "type": "object", "properties": {
+            "users": { "type": "array", "items": { "$ref": "#/components/schemas/AdminUser" } },
+            "total": { "type": "integer" }
+          } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/admin/users/{id}": {
+      "post": {
+        "tags": ["admin-users"],
+        "summary": "Sửa name / role / blocked (field nào gửi thì đổi field đó)",
+        "description": "Block user xóa mọi phiên đăng nhập của họ. 409: tự đổi role/blocked của mình, hoặc hạ/block admin cuối cùng.",
+        "parameters": [{ "$ref": "#/components/parameters/UserId" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+            "role": { "$ref": "#/components/schemas/Role" },
+            "blocked": { "type": "boolean" }
+          }
+        } } } },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminUser" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/api/admin/users/{id}/regenerate-key": {
+      "post": {
+        "tags": ["admin-users"],
+        "summary": "Tạo lại API key của user (key cũ mất hiệu lực ngay)",
+        "parameters": [{ "$ref": "#/components/parameters/UserId" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/NewKey" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/admin/users/{id}/delete-formations": {
+      "post": {
+        "tags": ["admin-users"],
+        "summary": "Xóa toàn bộ đội hình user đã đóng góp (không hoàn tác)",
+        "parameters": [{ "$ref": "#/components/parameters/UserId" }],
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "type": "object", "properties": { "deleted": { "type": "integer" } } } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/admin/users/{id}/delete": {
+      "post": {
+        "tags": ["admin-users"],
+        "summary": "Xóa user (không hoàn tác)",
+        "description": "`with_formations` phải là boolean thật. `false` (mặc định): giữ đội hình, user_id thành NULL. `true`: xóa kèm đội hình. 409 khi tự xóa mình hoặc xóa admin cuối cùng.",
+        "parameters": [{ "$ref": "#/components/parameters/UserId" }],
+        "requestBody": { "required": false, "content": { "application/json": { "schema": {
+          "type": "object", "properties": { "with_formations": { "type": "boolean", "default": false } }
+        } } } },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/api/admin/boards": {
+      "get": {
+        "tags": ["admin-formations"],
+        "summary": "Mọi dòng của một board (kể cả bản bị ẩn) để quản lý",
+        "parameters": [
+          { "name": "scope", "in": "query", "required": true, "schema": { "type": "string", "enum": ["story", "dojo"] } },
+          { "name": "element", "in": "query", "description": "Chỉ cho dojo", "schema": { "$ref": "#/components/schemas/Element" } },
+          { "name": "stage", "in": "query", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Sắp theo layer rồi id", "content": { "application/json": { "schema": { "type": "object", "properties": {
+            "shared_with": { "type": "string" },
+            "formations": { "type": "array", "items": { "$ref": "#/components/schemas/AdminFormation" } }
+          } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/admin/formations/{id}/edit": {
+      "post": {
+        "tags": ["admin-formations"],
+        "summary": "Sửa một đội hình (giữ layer/source/user_id)",
+        "description": "Lưu ý: sửa đội ở layer 0 (crawl) sẽ bị ghi đè khi crawl lại.",
+        "parameters": [{ "$ref": "#/components/parameters/FormationId" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["units"],
+          "properties": {
+            "units": { "type": "array", "minItems": 1, "items": { "$ref": "#/components/schemas/UnitIn" } },
+            "level": { "type": "integer", "nullable": true }
+          }
+        } } } },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminFormation" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/Invalid" }
+        }
+      }
+    },
+    "/api/admin/formations/{id}/delete": {
+      "post": {
+        "tags": ["admin-formations"],
+        "summary": "Xóa một đội hình (không hoàn tác)",
+        "parameters": [{ "$ref": "#/components/parameters/FormationId" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/admin/replace": {
+      "post": {
+        "tags": ["admin-import"],
+        "summary": "Thay dữ liệu crawl (layer 0) của các board (body tối đa 64 MB)",
+        "description": "Giữ lại đội có source trong `keep_sources`. Sai dữ liệu: 422 và không ghi gì.",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["scope", "boards"],
+          "properties": {
+            "scope": { "type": "string", "enum": ["story", "dojo"] },
+            "element": { "type": "string", "description": "Rỗng/bỏ trống cho story; một hệ cho dojo" },
+            "keep_sources": { "type": "array", "items": { "type": "string" }, "default": ["manual", "tatadex-image"] },
+            "boards": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["stage", "formations"], "properties": {
+              "stage": { "type": "string" },
+              "shared_with": { "type": "string" },
+              "formations": { "type": "array", "items": { "type": "object", "required": ["source", "units"], "properties": {
+                "source": { "type": "string" },
+                "level": { "type": "integer", "nullable": true },
+                "units": { "type": "array", "items": { "$ref": "#/components/schemas/UnitIn" } }
+              } } }
+            } } }
+          }
+        } } } },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "type": "object", "properties": { "boards": { "type": "integer" }, "formations": { "type": "integer" } } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/Invalid" }
+        }
+      }
+    },
+    "/api/admin/formations": {
+      "post": {
+        "tags": ["admin-import"],
+        "summary": "Thêm hàng loạt đội vào cuối các board, bỏ đội trùng (body tối đa 64 MB)",
+        "description": "Đội thêm qua route này mang user_id của admin gọi. `source` manual/tatadex-image vào layer ngoài, nguồn khác vào layer 0.",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["scope", "items"],
+          "properties": {
+            "scope": { "type": "string", "enum": ["story", "dojo"] },
+            "element": { "type": "string" },
+            "items": { "type": "array", "items": { "type": "object", "required": ["stage", "source", "units"], "properties": {
+              "stage": { "type": "string" },
+              "source": { "type": "string" },
+              "level": { "type": "integer", "nullable": true },
+              "shared_with": { "type": "string", "description": "Chỉ dùng khi board chưa tồn tại" },
+              "units": { "type": "array", "items": { "$ref": "#/components/schemas/UnitIn" } }
+            } } }
+          }
+        } } } },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "type": "object", "properties": { "added": { "type": "integer" }, "duplicates": { "type": "integer" } } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/Invalid" }
+        }
+      }
+    },
+    "/api/admin/queue": {
+      "post": {
+        "tags": ["admin-import"],
+        "summary": "Nạp mục vào hàng đợi map ảnh (body tối đa 64 MB)",
+        "description": "`replace: false` (mặc định): chỉ thêm mục có id chưa có. `replace: true`: xóa toàn bộ mục rồi nạp lại (tiến độ giữ nguyên).",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["entries"],
+          "properties": {
+            "entries": { "type": "array", "items": { "type": "object", "required": ["id"], "additionalProperties": true, "properties": { "id": { "type": "string" } } } },
+            "replace": { "type": "boolean", "default": false }
+          }
+        } } } },
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "type": "object", "properties": { "added": { "type": "integer" }, "total": { "type": "integer" } } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "apiKey": { "type": "http", "scheme": "bearer", "description": "API key của user, dạng lta-coc-<24 ký tự chữ/số> (trang Profile của web)." }
+    },
+    "headers": {
+      "ETag": { "description": "SHA-256 của body, dạng \"<32 hex>\"", "schema": { "type": "string" } }
+    },
+    "parameters": {
+      "Stage": { "name": "stage", "in": "path", "required": true, "description": "<chapter>-<số>, không có số 0 đứng đầu (vd 5-7). Dojo: <dojo>-<số> (vd 2-1).", "schema": { "type": "string", "pattern": "^[1-9][0-9]*-[1-9][0-9]*$", "example": "5-7" } },
+      "Element": { "name": "element", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Element" } },
+      "UserId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } },
+      "FormationId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } },
+      "IfNoneMatch": { "name": "If-None-Match", "in": "header", "required": false, "description": "ETag đã lưu; dữ liệu không đổi thì nhận 304 không body.", "schema": { "type": "string" } }
+    },
+    "responses": {
+      "NotModified": { "description": "Dữ liệu không đổi so với ETag đã gửi" },
+      "Ok": { "description": "OK", "content": { "application/json": { "schema": { "type": "object", "properties": { "ok": { "type": "boolean" } } } } } },
+      "NewKey": { "description": "Key mới", "content": { "application/json": { "schema": { "type": "object", "properties": { "api_key": { "type": "string", "example": "lta-coc-..." } } } } } },
+      "BadRequest": { "description": "JSON hỏng, thiếu/sai kiểu field, hoặc tên stage/element sai", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "Unauthorized": { "description": "Thiếu hoặc sai API key", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "Forbidden": { "description": "Role không đủ, hoặc user bị chặn", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "NotFound": { "description": "Không có dữ liệu / id", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "Conflict": { "description": "Thao tác admin lên chính mình, admin cuối cùng, hoặc đội hình sau khi sửa bị trùng", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "Invalid": { "description": "Dữ liệu ghi không hợp lệ (stage/unit/evolution_id sai); không có gì bị ghi", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+    },
+    "schemas": {
+      "Error": { "type": "object", "properties": { "error": { "type": "string" } }, "required": ["error"] },
+      "Role": { "type": "string", "enum": ["user", "editor", "admin"] },
+      "Element": { "type": "string", "enum": ["fire", "grass", "lightning", "rock", "water"] },
+      "UnitIn": {
+        "type": "object", "required": ["row", "col", "evolution_id"],
+        "description": "Ô trên bàn 5x5; không trùng ô. evolution_id lấy từ /api/tatari (glitter có hậu tố g, vd water-3-4g).",
+        "properties": {
+          "row": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "col": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "evolution_id": { "type": "string", "example": "water-1-2" }
+        }
+      },
+      "Unit": {
+        "allOf": [
+          { "$ref": "#/components/schemas/UnitIn" },
+          { "type": "object", "properties": {
+            "tatari_id": { "type": "string", "example": "water-1" },
+            "name": { "type": "string", "example": "Boldclaw" },
+            "tier": { "type": "integer" },
+            "glitter": { "type": "boolean" }
+          } }
+        ]
+      },
+      "Formation": {
+        "type": "object",
+        "properties": {
+          "source": { "type": "string", "enum": ["critterformations", "tatadex", "tatadex-community", "manual", "tatadex-image"] },
+          "level": { "type": "integer", "nullable": true },
+          "units": { "type": "array", "items": { "$ref": "#/components/schemas/Unit" } }
+        }
+      },
+      "StageData": {
+        "type": "object",
+        "properties": {
+          "chapter": { "type": "integer" },
+          "stage": { "type": "string" },
+          "shared_with": { "type": "string" },
+          "formations": { "type": "array", "items": { "$ref": "#/components/schemas/Formation" } }
+        }
+      },
+      "DojoData": {
+        "type": "object",
+        "properties": {
+          "element": { "$ref": "#/components/schemas/Element" },
+          "dojo": { "type": "integer" },
+          "stage": { "type": "string" },
+          "shared_with": { "type": "string" },
+          "formations": { "type": "array", "items": { "$ref": "#/components/schemas/Formation" } }
+        }
+      },
+      "QueueEntry": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "images": { "type": "array", "items": { "type": "string" } },
+          "stages": { "type": "array", "items": { "type": "string" } },
+          "level": { "type": "integer", "nullable": true },
+          "votes": { "type": "integer" },
+          "url": { "type": "string" },
+          "status": { "type": "string", "enum": ["pending", "review", "done", "skipped"] },
+          "mapped_stages": { "type": "array", "items": { "type": "string" } },
+          "mapped_units": { "type": "array", "items": { "$ref": "#/components/schemas/UnitIn" } },
+          "mapped_level": { "type": "integer", "nullable": true },
+          "review_note": { "type": "string" },
+          "review_cells": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "UserPublic": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "email": { "type": "string" },
+          "name": { "type": "string" },
+          "avatar_url": { "type": "string", "nullable": true },
+          "role": { "$ref": "#/components/schemas/Role" }
+        }
+      },
+      "AdminUser": {
+        "allOf": [
+          { "$ref": "#/components/schemas/UserPublic" },
+          { "type": "object", "properties": {
+            "blocked": { "type": "boolean" },
+            "created_at": { "type": "string" },
+            "last_login_at": { "type": "string", "nullable": true },
+            "formations": { "type": "integer", "description": "Số đội hình user đã đóng góp (chỉ có ở danh sách)" }
+          } }
+        ]
+      },
+      "AdminFormation": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "layer": { "type": "integer", "enum": [0, 1, 2] },
+          "source": { "type": "string" },
+          "level": { "type": "integer", "nullable": true },
+          "units": { "type": "array", "items": { "$ref": "#/components/schemas/Unit" } },
+          "user_id": { "type": "integer", "nullable": true },
+          "hidden": { "type": "boolean", "description": "Chỉ có ở GET /api/admin/boards: bản trùng với đội ở layer thấp hơn nên API đọc không trả" }
+        }
+      }
+    }
+  }
+}
