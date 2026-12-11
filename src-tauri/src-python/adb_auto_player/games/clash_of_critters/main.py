@@ -53,6 +53,9 @@ FISHING_CONTEST_TITLE = "fishing_contest_title.png"
 # dimmed top area closes it (a tap on the fish does not).
 FISHING_CONTEST_RESULT = "fishing_contest_result.png"
 _FISHING_RESULT_CLOSE = Point(540, 250)
+# Polls with the button dimmed and no known popup before the dimmed area is tapped:
+# any unknown screen after a catch (team record, ...) closes that way.
+_FISHING_UNKNOWN_POPUP_POLLS = 8
 # "Nhận Ngay" of the "Phần Thưởng!" screen shown after a catch. Text only (x 385-700,
 # y 1656-1731): the button sits higher than the one of the "Bàn Tay Vàng" popup, so
 # `ARTIFACT_ADVENTURE_CLAIM_BUTTON` only matches it at ~0.63.
@@ -632,6 +635,7 @@ class ClashOfCritters(BadgeDojoMixin, RallyMixin, ZoboHuntMixin):
         """
         idle_since = monotonic()
         cast_at: float | None = None
+        unknown_polls = 0
         while monotonic() - idle_since < _ADVENTURE_IDLE_LIMIT_SECONDS:
             screenshot = self.get_screenshot()
             state = fishing_button_state(screenshot)
@@ -640,10 +644,17 @@ class ClashOfCritters(BadgeDojoMixin, RallyMixin, ZoboHuntMixin):
                 # window is polled fast.
                 if self._close_fishing_popup():
                     idle_since = monotonic()
+                    unknown_polls = 0
                     sleep(_ADVENTURE_POLL_SECONDS)
                 else:
+                    unknown_polls += 1
+                    if unknown_polls >= _FISHING_UNKNOWN_POPUP_POLLS:
+                        logging.info("Unknown screen, tapping the dimmed area.")
+                        self.tap(_FISHING_RESULT_CLOSE, log=False)
+                        unknown_polls = 0
                     sleep(_FISHING_STATE_POLL_SECONDS)
                 continue
+            unknown_polls = 0
             idle_since = monotonic()
             if state == "cast":
                 if cast_at is None:

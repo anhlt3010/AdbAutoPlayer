@@ -123,6 +123,21 @@ def test_close_fishing_popup_presses_nhan_ngay_of_the_reward_screen():
     assert taps == [found]
 
 
+def test_unknown_popup_is_closed_by_tapping_the_dimmed_area(monkeypatch):
+    clock = [0.0]
+    monkeypatch.setattr(coc_main, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(coc_main, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+    taps = []
+    bot = SimpleNamespace(
+        get_screenshot=lambda: np.zeros((1920, 1080, 3), dtype=np.uint8),
+        _close_fishing_popup=lambda: False,
+        tap=lambda target, log=True: taps.append((target.x, target.y)),
+    )
+    ClashOfCritters._run_fishing_contest(bot)
+    assert taps
+    assert set(taps) == {(540, 250)}
+
+
 _L, _R, _V = 308, 806, 352.0  # the bobber: triangle wave, measured on MuMu
 _WIDTH = _R - _L
 _START_X = 700  # truth: x at game time 0, moving right
