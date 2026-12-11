@@ -84,6 +84,19 @@ const APP_SETTINGS_SCHEMA: &str = r##"
       "title": "Locale",
       "type": "string"
     },
+    "ApiSettings": {
+      "description": "API settings model.",
+      "properties": {
+        "api_key": {
+          "default": "",
+          "title": "API Key",
+          "description": "Key from the Profile page of the web (lta-coc-...).",
+          "type": "string"
+        }
+      },
+      "title": "ApiSettings",
+      "type": "object"
+    },
     "LogPanelPosition": {
       "description": "Log Panel Position Enum.",
       "enum": ["right", "bottom"],
@@ -173,7 +186,8 @@ const APP_SETTINGS_SCHEMA: &str = r##"
     "ui": { "$ref": "#/$defs/UISettings", "title": "User Interface" },
     "notifications": { "$ref": "#/$defs/NotificationSettings", "title": "Notifications" },
     "logging": { "$ref": "#/$defs/LoggingSettings", "title": "Logging" },
-    "advanced": { "$ref": "#/$defs/AdvancedSettings", "title": "Advanced" }
+    "advanced": { "$ref": "#/$defs/AdvancedSettings", "title": "Advanced" },
+    "api": { "$ref": "#/$defs/ApiSettings", "title": "API Key" }
   },
   "title": "AppSettings",
   "type": "object"
@@ -261,6 +275,13 @@ pub struct NotificationSettings {
 
     #[serde(default)]
     pub discord_webhook: String,
+}
+
+// ---------- ApiSettings ----------
+#[derive(Default, Debug, Clone, Serialize, Deserialize)]
+pub struct ApiSettings {
+    #[serde(default)]
+    pub api_key: String,
 }
 
 // ---------- ProfileSettings ----------
@@ -363,6 +384,9 @@ pub struct AppSettings {
 
     #[serde(default)]
     pub advanced: AdvancedSettings,
+
+    #[serde(default)]
+    pub api: ApiSettings,
 }
 
 impl AppSettings {

@@ -15,6 +15,7 @@ import json
 import logging
 import os
 import time
+import tomllib
 import urllib.error
 import urllib.request
 from collections.abc import Callable
@@ -38,10 +39,15 @@ _IMAGE_WORKERS = 8
 _NOT_FOUND = 404
 _NOT_MODIFIED = 304
 _ETAG_SUFFIX = ".etag"
+_APP_SETTINGS_FILE = "App.toml"
 MEMO_SECONDS = 30.0
 
 # Returns the body, or None when the server answers 404; raises OSError otherwise.
 Fetch = Callable[[str], bytes | None]
+
+
+class ApiKeyError(RuntimeError):
+    """The API key is not set in the App settings."""
 
 
 @dataclass(frozen=True)
@@ -87,12 +93,13 @@ def http_get(url: str) -> bytes | None:
         raise OSError(f"{url}: {error.reason}") from error
 
 
-def http_get_conditional(url: str, etag: str | None = None) -> Reply:
+def http_get_conditional(url: str, etag: str | None = None, api_key: str = "") -> Reply:
     """Download a URL, asking the server to skip the body if the ETag is current.
 
     Args:
         url: The address to read.
         etag: The ETag of the copy already held, if any.
+        api_key: Sent as ``Authorization: Bearer`` (the API needs it for /api/*).
 
     Returns:
         The reply: a body with its ETag, ``not_modified``, or no body (404).
@@ -101,6 +108,8 @@ def http_get_conditional(url: str, etag: str | None = None) -> Reply:
         OSError: The server cannot be reached or answers an error.
     """
     headers = {"User-Agent": "AdbAutoPlayer"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
     if etag:
         headers["If-None-Match"] = etag
     request = urllib.request.Request(url, headers=headers)
@@ -134,6 +143,7 @@ class TatariApi:
         fetch: Fetch = http_get,
         fetch_json: ConditionalFetch | None = None,
         clock: Callable[[], float] = time.monotonic,
+        api_key: str = "",
     ) -> None:
         """Set up the client.
 
@@ -146,6 +156,8 @@ class TatariApi:
                 ``fetch`` that knows no ETag.
             clock: Seconds counter that ages the in-memory copies (replaced in
                 tests).
+            api_key: Key of the user (App settings > API Key). Required by the
+                real requests: without it they raise ``ApiKeyError``.
         """
         self._cache_dir = cache_dir
         url = base_url or os.environ.get(BASE_URL_ENV) or DEFAULT_BASE_URL
@@ -154,12 +166,20 @@ class TatariApi:
         if fetch_json is not None:
             self._fetch_json = fetch_json
         elif fetch is http_get:
-            self._fetch_json = http_get_conditional
+            self._fetch_json = self._authorized_fetch
         else:
             self._fetch_json = lambda url, _etag: Reply(fetch(url))
         self._clock = clock
+        self._api_key = api_key.strip()
         self._memo: dict[str, tuple[float, dict | None]] = {}
         self._db: TatariDb | None = None
+
+    def _authorized_fetch(self, url: str, etag: str | None) -> Reply:
+        if not self._api_key:
+            raise ApiKeyError(
+                "API key is empty: enter it in Settings > API Key (App settings)."
+            )
+        return http_get_conditional(url, etag, self._api_key)
 
     @property
     def db_root(self) -> Path:
@@ -285,10 +305,23 @@ def _image_names(data: dict) -> list[str]:
 
 
 @cache
-def _api_for(cache_dir: Path) -> TatariApi:
-    return TatariApi(cache_dir)
+def _api_for(cache_dir: Path, api_key: str) -> TatariApi:
+    return TatariApi(cache_dir, api_key=api_key)
+
+
+def _read_api_key() -> str:
+    """Read ``[api] api_key`` of ``App.toml`` ("" when missing or unreadable)."""
+    path = SettingsLoader.get_app_config_dir().parent / _APP_SETTINGS_FILE
+    try:
+        with path.open("rb") as file:
+            key = tomllib.load(file).get("api", {}).get("api_key", "")
+    except (OSError, ValueError):
+        return ""
+    return key if isinstance(key, str) else ""
 
 
 def get_api() -> TatariApi:
     """Return the API client of the current profile (one per config dir)."""
-    return _api_for(SettingsLoader.get_app_config_dir() / CACHE_DIR_NAME)
+    return _api_for(
+        SettingsLoader.get_app_config_dir() / CACHE_DIR_NAME, _read_api_key()
+    )

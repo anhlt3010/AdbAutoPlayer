@@ -146,6 +146,16 @@ class AdvancedSettings(BaseModel):
     )
 
 
+class ApiSettings(BaseModel):
+    """API settings model."""
+
+    api_key: str = Field(
+        "",
+        title="API Key",
+        description="Key from the Profile page of the web (lta-coc-...).",
+    )
+
+
 class AppSettings(TomlSettings):
     """App Settings model."""
 
@@ -158,6 +168,7 @@ class AppSettings(TomlSettings):
     advanced: AdvancedSettings = Field(
         default_factory=AdvancedSettings, title="Advanced"
     )
+    api: ApiSettings = Field(default_factory=ApiSettings, title="API Key")
 
 
 if __name__ == "__main__":

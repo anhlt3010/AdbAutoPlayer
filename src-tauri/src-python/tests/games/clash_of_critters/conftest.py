@@ -1,18 +1,22 @@
 """Shared fixtures of the Clash of Critters tests."""
 
+import os
+
 import pytest
-from adb_auto_player.games.clash_of_critters.tatari_api import TatariApi
+from adb_auto_player.games.clash_of_critters.tatari_api import ApiKeyError, TatariApi
 from adb_auto_player.games.clash_of_critters.tatari_db import TatariDb
 
 
 @pytest.fixture(scope="session")
 def real_api(tmp_path_factory: pytest.TempPathFactory) -> TatariApi:
-    """The live API with an empty cache; skips the test when it is unreachable."""
-    api = TatariApi(tmp_path_factory.mktemp("coc_api"))
+    """The live API (key in env COC_API_KEY); skips when unreachable or no key."""
+    api = TatariApi(
+        tmp_path_factory.mktemp("coc_api"), api_key=os.environ.get("COC_API_KEY", "")
+    )
     try:
         api.db()
-    except FileNotFoundError:
-        pytest.skip("Tatari API not reachable")
+    except (FileNotFoundError, ApiKeyError):
+        pytest.skip("Tatari API not reachable or COC_API_KEY not set")
     return api
 
 

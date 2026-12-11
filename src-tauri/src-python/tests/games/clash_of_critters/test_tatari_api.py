@@ -5,7 +5,9 @@ from pathlib import Path
 
 import pytest
 from adb_auto_player.games.clash_of_critters.formation import StageId
+from adb_auto_player.games.clash_of_critters import tatari_api
 from adb_auto_player.games.clash_of_critters.tatari_api import (
+    ApiKeyError,
     MEMO_SECONDS,
     Reply,
     TatariApi,
@@ -219,3 +221,24 @@ def test_a_sprite_path_outside_images_is_ignored(tmp_path: Path) -> None:
     server = _Server({"api/tatari": json.dumps(data).encode()})
     _api(tmp_path, server).db()
     assert not any("evil" in call for call in server.calls)
+
+
+def test_real_requests_need_an_api_key(tmp_path: Path) -> None:
+    with pytest.raises(ApiKeyError):
+        TatariApi(tmp_path, base_url=BASE).stage("1-1")
+
+
+def test_real_requests_send_the_api_key(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen: list[str] = []
+
+    def fake(url: str, etag: str | None, api_key: str = "") -> Reply:
+        seen.append(api_key)
+        return Reply(json.dumps(STAGE_DATA).encode())
+
+    monkeypatch.setattr(tatari_api, "http_get_conditional", fake)
+    api = TatariApi(tmp_path, base_url=BASE, api_key=" lta-coc-x ")
+
+    assert api.stage("1-1") == STAGE_DATA
+    assert seen == ["lta-coc-x"]
